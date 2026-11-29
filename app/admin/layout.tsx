@@ -20,7 +20,7 @@ export default function AdminLayout({
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-sand">
+    <div className="flex min-h-screen bg-gray-50 text-black">
       <AdminSidebar
         onToggle={(c: boolean) =>
           window.dispatchEvent(

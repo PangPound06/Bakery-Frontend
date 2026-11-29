@@ -49,6 +49,24 @@ const METHOD_LABELS: Record<string, string> = {
 export const paymentStatusBadge = (status?: string | null): Badge =>
   STATUS_BADGES[status ?? ""] ?? { text: status || "-", className: "bg-sand text-body" };
 
+/**
+ * ป้ายสถานะการจ่ายของหลังร้าน — ชุดสีเดิม (amber/gray) ตามที่เจ้าของร้านต้องการ
+ * หน้าลูกค้าใช้ paymentStatusBadge (token) — ข้อความต้องตรงกันทั้งสองชุด
+ */
+const ADMIN_STATUS_COLORS: Record<string, string> = {
+  [PAYMENT_STATUS.PAID]: "bg-green-100 text-green-700",
+  [PAYMENT_STATUS.AWAITING]: "bg-amber-100 text-amber-700",
+  [PAYMENT_STATUS.VERIFYING]: "bg-orange-100 text-orange-700",
+  [PAYMENT_STATUS.FAILED]: "bg-red-100 text-red-700",
+  [PAYMENT_STATUS.EXPIRED]: "bg-gray-100 text-gray-600",
+  pending: "bg-yellow-100 text-yellow-700",
+};
+
+export const adminPaymentStatusBadge = (status?: string | null): Badge => ({
+  text: paymentStatusBadge(status).text,
+  className: ADMIN_STATUS_COLORS[status ?? ""] ?? "bg-gray-100 text-gray-700",
+});
+
 /** ค่าที่ไม่รู้จักแสดงตามที่เก็บไว้ — ห้ามเดาว่าเป็นบัตร */
 export const paymentMethodLabel = (method?: string | null): string =>
   METHOD_LABELS[method ?? ""] ?? (method || "-");
