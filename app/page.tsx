@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ButtonLink, cx, Spinner } from "@/components/ds";
 import PopularCarousel from "@/components/ui/PopularCarousel";
 import { productHref } from "@/components/ui/ProductCard";
+import { BranchArt, DineInArt, MenuArt, ReserveArt } from "@/components/home/TileArt";
 import { formatBaht } from "@/lib/dineIn";
 import type { ApiProduct, Category } from "@/types/product";
 
@@ -140,10 +141,10 @@ export default function HomePage() {
             </div>
           )}
 
-          <ShortcutTile href="/reservation" tone="dark" title="จองโต๊ะ" description="เลือกวัน เวลา จำนวนคน" icon={<CalendarIcon />} />
-          <ShortcutTile href="/location" tone="green" title="สาขาของเรา" description="ที่อยู่ เวลาเปิด และแผนที่" icon={<PinIcon />} />
-          <ShortcutTile href="/order-mode" tone="light" title="ทานที่ร้าน" description="นั่งโต๊ะแล้วสั่งได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล" />
-          <ShortcutTile href="/menu" tone="light" title="เมนูทั้งหมด" description={`${products.length} รายการ`} />
+          <ShortcutTile href="/reservation" tone="dark" title="จองโต๊ะ" description="เลือกวัน เวลา จำนวนคน" Art={ReserveArt} />
+          <ShortcutTile href="/location" tone="green" title="สาขาของเรา" description="ที่อยู่ เวลาเปิด และแผนที่" Art={BranchArt} />
+          <ShortcutTile href="/order-mode" tone="light" title="ทานที่ร้าน" description="นั่งโต๊ะแล้วสั่งได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล" Art={DineInArt} />
+          <ShortcutTile href="/menu" tone="light" title="เมนูทั้งหมด" description={`${products.length} รายการ`} Art={MenuArt} />
         </div>
       </section>
 
@@ -273,50 +274,37 @@ const TILE_TONES = {
   light: "border border-line bg-white text-ink",
 } as const;
 
+/**
+ * การ์ดทางลัด — ภาพประกอบอยู่ช่องบน ข้อความอยู่ช่องล่าง ไม่ซ้อนกัน (BUSINESS_RULES.md ข้อ 7)
+ */
 function ShortcutTile({
   href,
   tone,
   title,
   description,
-  icon,
+  Art,
 }: {
   href: string;
   tone: keyof typeof TILE_TONES;
   title: string;
   description: string;
-  icon?: React.ReactNode;
+  Art: (props: { className?: string }) => React.ReactNode;
 }) {
   return (
     <Link
       href={href}
       className={cx(
-        "flex min-h-[200px] flex-col justify-between rounded-[32px] p-7 transition-[transform,box-shadow] duration-300 hover:shadow-[0_18px_40px_rgba(31,26,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-1",
+        "group flex min-h-[220px] flex-col gap-4 overflow-hidden rounded-[32px] p-6 transition-[transform,box-shadow] duration-300 hover:shadow-[0_18px_40px_rgba(31,26,22,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-1 sm:p-7",
         TILE_TONES[tone],
       )}
     >
-      <span aria-hidden="true">{icon ?? "→"}</span>
+      <span className="flex min-h-0 flex-1 items-center justify-center">
+        <Art className="h-24 w-auto max-w-full transition-transform duration-500 motion-safe:group-hover:scale-105 lg:h-[104px]" />
+      </span>
       <span>
-        <span className="block font-display text-[28px] font-bold">{title}</span>
-        <span className={cx("mt-1.5 block text-[15px]", tone === "dark" ? "text-mist" : "opacity-80")}>{description}</span>
+        <span className="block font-display text-[26px] leading-tight font-bold">{title}</span>
+        <span className={cx("mt-1 block text-[15px]", tone === "dark" ? "text-mist" : "opacity-80")}>{description}</span>
       </span>
     </Link>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </svg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
   );
 }
