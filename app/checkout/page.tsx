@@ -459,16 +459,15 @@ function CheckoutInner() {
           </div>
 
           <aside
-            className="flex w-full min-w-0 flex-col gap-5 rounded-[32px] bg-ink p-6 text-cream sm:p-7 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_380px]"
+            className="flex w-full min-w-0 flex-col gap-5 rounded-[28px] border border-line bg-white p-5 sm:p-7 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_380px]"
             aria-label="ชำระเงิน"
           >
             <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-2 p-0 text-sm text-mist">วิธีชำระเงิน</legend>
+              <legend className="mb-2 p-0 text-sm font-semibold text-muted">วิธีชำระเงิน</legend>
               <div role="radiogroup" aria-label="วิธีชำระเงิน" className="flex flex-col gap-2">
                 {METHODS.map((m) => (
                   <ChoiceCard
                     key={m.value}
-                    tone="dark"
                     checked={method === m.value}
                     onSelect={() => setMethod(m.value)}
                     title={m.title}
@@ -478,19 +477,19 @@ function CheckoutInner() {
               </div>
             </fieldset>
 
-            <dl className={cx("m-0 flex flex-col gap-2 border-t border-ink-line pt-4", summaryLoading && "opacity-60")}>
+            <dl className={cx("m-0 flex flex-col gap-2 border-t border-line pt-4", summaryLoading && "opacity-60")}>
               <Line label="ยอดสินค้า" value={formatBaht(summary?.subtotal ?? 0)} />
               <Line
                 label={pickup ? "ค่าส่ง (มารับที่ร้าน)" : "ค่าจัดส่ง"}
                 value={(summary?.shipping ?? 0) === 0 ? "ฟรี" : formatBaht(summary?.shipping ?? 0)}
               />
               <div className="flex items-baseline justify-between pt-1">
-                <dt>ยอดชำระ</dt>
-                <dd className="m-0 text-[30px] font-bold">{formatBaht(summary?.total ?? 0)}</dd>
+                <dt className="font-semibold">ยอดชำระ</dt>
+                <dd className="m-0 text-[28px] font-bold">{formatBaht(summary?.total ?? 0)}</dd>
               </div>
             </dl>
 
-            <Button variant="primaryOnDark" size="lg" block disabled={missing !== null} loading={starting} onClick={startPayment}>
+            <Button size="lg" block disabled={missing !== null} loading={starting} onClick={startPayment}>
               {missing ?? `${PAY_LABEL[method as CheckoutMethod]} · ${formatBaht(summary?.total ?? 0)}`}
             </Button>
           </aside>
@@ -511,9 +510,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Line({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between text-mist">
+    <div className="flex justify-between text-muted">
       <dt>{label}</dt>
-      <dd className="m-0 text-cream">{value}</dd>
+      <dd className="m-0 text-ink">{value}</dd>
     </div>
   );
 }

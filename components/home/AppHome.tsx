@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { cx } from "@/components/ds";
 import NavIcon from "@/components/layout/NavIcon";
 import ProductCard, { productHref } from "@/components/ui/ProductCard";
 import { authHeaders, getToken } from "@/lib/auth";
@@ -214,7 +213,7 @@ export default function AppHome({ products, categories, popular }: Props) {
             sub="จัดส่ง หรือมารับที่ร้าน"
             icon="bag"
           />
-          <ModeTile href="/order-mode?step=dine" title="ทานที่ร้าน" sub="เลือกโต๊ะ แล้วสั่งเป็นรอบ" icon="table" dark />
+          <ModeTile href="/order-mode?step=dine" title="ทานที่ร้าน" sub="เลือกโต๊ะ แล้วสั่งเป็นรอบ" icon="table" />
         </nav>
 
         {categories.length > 0 && (
@@ -280,38 +279,19 @@ export default function AppHome({ products, categories, popular }: Props) {
   );
 }
 
-function ModeTile({
-  href,
-  title,
-  sub,
-  icon,
-  dark,
-}: {
-  href: string;
-  title: string;
-  sub: string;
-  icon: "bag" | "table";
-  dark?: boolean;
-}) {
+/** ทางเข้าแบบการสั่ง — สองใบหน้าตาเหมือนกัน (การ์ดขาว ไอคอนพื้นส้มอ่อน) */
+function ModeTile({ href, title, sub, icon }: { href: string; title: string; sub: string; icon: "bag" | "table" }) {
   return (
     <Link
       href={href}
-      className={cx(
-        "flex min-h-[68px] items-center gap-3 rounded-[22px] p-3.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-0.5 md:min-h-[84px] md:p-4",
-        dark ? "bg-ink text-cream" : "border border-line bg-white text-ink",
-      )}
+      className="flex min-h-[68px] items-center gap-3 rounded-[22px] border border-line bg-white p-3.5 text-ink transition-transform hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-0.5 md:min-h-[84px] md:p-4"
     >
-      <span
-        className={cx(
-          "flex size-10 flex-none items-center justify-center rounded-[14px]",
-          dark ? "bg-ink-line text-apricot" : "bg-warn-soft text-warn-ink",
-        )}
-      >
+      <span className="flex size-10 flex-none items-center justify-center rounded-[14px] bg-warn-soft text-warn-ink">
         <NavIcon name={icon} size={20} />
       </span>
       <span className="min-w-0">
         <span className="block text-[15px] leading-normal font-bold sm:text-base">{title}</span>
-        <span className={cx("block text-xs leading-snug", dark ? "text-mist" : "text-muted")}>{sub}</span>
+        <span className="block text-xs leading-snug text-muted">{sub}</span>
       </span>
     </Link>
   );

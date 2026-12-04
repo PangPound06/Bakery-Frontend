@@ -68,36 +68,12 @@ export default function PopularCarousel({
 
   return (
     <div className="relative">
-      {/* ปุ่มเลื่อนซ้าย/ขวา (โชว์เฉพาะ ≥ sm) */}
-      <button
-        type="button"
-        onClick={() => {
-          setPaused(true);
-          go(current - 1);
-        }}
-        aria-label="ก่อนหน้า"
-        className="hidden sm:flex absolute -left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-white/90 backdrop-blur shadow-md text-ink hover:bg-white hover:scale-105 transition-all"
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setPaused(true);
-          go(current + 1);
-        }}
-        aria-label="ถัดไป"
-        className="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-white/90 backdrop-blur shadow-md text-ink hover:bg-white hover:scale-105 transition-all"
-      >
-        ›
-      </button>
-
       {/* แทร็คเลื่อน */}
       <div
         ref={trackRef}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="flex gap-3 sm:gap-5 overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-smooth pb-2"
+        className="flex gap-3 sm:gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-smooth pb-2"
       >
         {items.map((item) => (
           <div
@@ -109,8 +85,18 @@ export default function PopularCarousel({
         ))}
       </div>
 
-      {/* จุด (dots) + ปุ่มหยุด/เล่น */}
+      {/* ปุ่มเลื่อน + จุด (dots) + ปุ่มหยุด/เล่น — อยู่ใต้การ์ด ไม่ลอยทับการ์ด (BUSINESS_RULES.md ข้อ 7)
+          ปุ่มเลื่อนสีส้มอ่อน ให้ต่างจากการ์ดสีขาวบนพื้นมืด */}
       <div className="flex items-center justify-center gap-2 mt-5">
+        <ArrowButton
+          label="ก่อนหน้า"
+          onClick={() => {
+            setPaused(true);
+            go(current - 1);
+          }}
+        >
+          ‹
+        </ArrowButton>
         {items.map((_, i) => (
           <button
             key={i}
@@ -135,7 +121,29 @@ export default function PopularCarousel({
         >
           {paused ? "▶" : "❚❚"}
         </button>
+        <ArrowButton
+          label="ถัดไป"
+          onClick={() => {
+            setPaused(true);
+            go(current + 1);
+          }}
+        >
+          ›
+        </ArrowButton>
       </div>
     </div>
+  );
+}
+
+function ArrowButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="hidden size-10 items-center justify-center rounded-full bg-apricot text-xl leading-none text-ink transition-colors hover:bg-apricot-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apricot sm:flex"
+    >
+      {children}
+    </button>
   );
 }

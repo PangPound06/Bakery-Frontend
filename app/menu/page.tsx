@@ -279,7 +279,7 @@ export default function MenuPage() {
                   onClick={() => setSelectedType(tp)}
                   className={cx(
                     "min-h-9 rounded-full px-4 text-sm transition-colors",
-                    selectedType === tp ? "bg-sand font-semibold text-ink" : "text-muted hover:text-ink",
+                    selectedType === tp ? "border border-ink bg-ink font-semibold text-cream" : "border border-line-strong bg-white text-body hover:border-ink",
                   )}
                 >
                   {tp === "All" ? "ทั้งหมด" : tp}
