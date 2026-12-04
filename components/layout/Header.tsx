@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import UserMenu from "@/components/ui/UserMenu";
-import Swal from "sweetalert2";
+import AppNav from "@/components/layout/AppNav";
 import type { ApiProduct } from "@/types/product";
 import { authHeaders } from "@/lib/auth";
 import { CART_PAGE } from "@/lib/cart";
@@ -115,11 +115,9 @@ export default function Header() {
   const [categories, setCategories] = useState<Category[]>([]);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [showSearch, setShowSearch] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [allProducts, setAllProducts] = useState<SearchResult[]>([]);
   const searchRef = useRef<HTMLDivElement>(null);
-  const mobileSearchRef = useRef<HTMLDivElement>(null);
 
   // ✅ Build nav links dynamically (เดสก์ท็อป: Home + หมวดหมู่ + ตะกร้า)
   const userNavLinks = [
@@ -131,17 +129,6 @@ export default function Header() {
     })),
     { href: cartHref, label: "Cart", icon: "🛒" },
   ];
-
-  // ✅ เมนูบัญชีผู้ใช้ (แสดงเมื่อกด hamburger บนมือถือ) — ตรงกับ UserMenu
-  const accountMenuItems = [
-    { href: "/user/profile", label: "ข้อมูลส่วนตัว", icon: "👤" },
-    { href: "/user/orders", label: "รายการสั่งซื้อ", icon: "📦" },
-    { href: "/user/search-order", label: "ค้นหาคำสั่งซื้อ", icon: "🔍" },
-    { href: "/user/reservations", label: "การจองคิว", icon: "📅" },
-    { href: "/user/favorites", label: "รายการโปรด", icon: "❤️" },
-    { href: "/user/settings", label: "ตั้งค่า", icon: "⚙️" },
-  ];
-
 
   // ✅ Build page search results dynamically
   const userPages = useMemo<SearchablePage[]>(
@@ -269,12 +256,7 @@ export default function Header() {
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const t = e.target as Node;
-      const inDesktop = searchRef.current?.contains(t);
-      const inMobile = mobileSearchRef.current?.contains(t);
-      if (!inDesktop && !inMobile) {
-        setShowResults(false);
-        setShowSearch(false);
-      }
+      if (!searchRef.current?.contains(t)) setShowResults(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -315,7 +297,6 @@ export default function Header() {
   const handleSearchSelect = (product: SearchResult) => {
     setSearchQuery("");
     setShowResults(false);
-    setShowSearch(false);
     router.push(
       `/${product.category.toLowerCase()}/${product.name.replace(/\s+/g, "-")}`,
     );
@@ -324,7 +305,6 @@ export default function Header() {
   const handlePageSelect = (page: PageResult) => {
     setSearchQuery("");
     setShowResults(false);
-    setShowSearch(false);
     router.push(page.href);
   };
 
@@ -333,7 +313,6 @@ export default function Header() {
     if (searchQuery.trim().toUpperCase().startsWith("ORD")) {
       setSearchQuery("");
       setShowResults(false);
-      setShowSearch(false);
       router.push(
         `/user/profile/search-order?q=${searchQuery.trim().toUpperCase()}`,
       );
@@ -343,50 +322,13 @@ export default function Header() {
     else if (searchResults.length > 0) handleSearchSelect(searchResults[0]);
   };
 
-  // ✅ ออกจากระบบ (ใช้ในเมนู hamburger บนมือถือ)
-  const handleLogout = async () => {
-    setIsMenuOpen(false);
-    const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "คุณต้องการออกจากระบบหรือไม่?",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#a84a0e",
-      cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
-    });
-    if (result.isConfirmed) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userStatusChanged"));
-      window.location.href = "/login";
-    }
-  };
-
-  const getInitials = () => {
-    if (user?.fullname) {
-      return user.fullname
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2);
-    }
-    return user?.email.charAt(0).toUpperCase() ?? "U";
-  };
-
   const navLinks = isAdmin ? adminNavLinks : userNavLinks;
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname?.startsWith(href);
-  const onMenuPage = pathname?.startsWith("/menu") ?? false;
-  // หน้า Menu/Cart/Search (ปลายทาง Bottom Nav) → Header เหลือแค่ hamburger
-  const minimalHeader =
-    onMenuPage || (pathname?.startsWith(cartHref) ?? false) || showSearch;
   const hasAnyResults = searchResults.length > 0 || pageResults.length > 0;
 
   const mounted = useIsClient();
-  if (!mounted) return <nav className="sticky top-0 z-50 h-[72px] border-b border-line bg-cream/80 backdrop-blur-xl" />;
+  if (!mounted) return <nav className="sticky top-0 z-50 hidden h-[72px] border-b border-line bg-cream/80 backdrop-blur-xl xl:block" />;
   if (pathname?.startsWith("/admin")) return null;
 
   const renderSearchDropdown = () => {
@@ -475,7 +417,8 @@ export default function Header() {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 bg-cream/80 backdrop-blur-xl backdrop-saturate-150 border-b border-line text-ink font-body">
+      {/* แถบบน — จอคอม (xl) เท่านั้น มือถือ/iPad ใช้ AppNav; ผู้ดูแลเห็นทุกขนาดจอเหมือนเดิม */}
+      <nav className={`sticky top-0 z-50 bg-cream/80 backdrop-blur-xl backdrop-saturate-150 border-b border-line text-ink font-body ${isAdmin ? "" : "hidden xl:block"}`}>
         <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-3 sm:py-4">
             <Link
@@ -539,25 +482,6 @@ export default function Header() {
                       </svg>
                     </form>
                   </div>
-                  <button
-                    onClick={() => setShowSearch(!showSearch)}
-                    className={`${minimalHeader ? "hidden" : "xl:hidden"} p-2 rounded-full hover:bg-sand transition-colors`}
-                    aria-label="ค้นหา"
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                      />
-                    </svg>
-                  </button>
                   {showResults && (
                     <div className="absolute right-0 xl:left-0 top-full mt-2 w-80 z-50 hidden xl:block">
                       {renderSearchDropdown()}
@@ -614,29 +538,6 @@ export default function Header() {
                 </Link>
               )}
 
-              {/* ✅ ตะกร้าสินค้า — มือถือ/แท็บเล็ต อยู่ข้างปุ่มค้นหา */}
-              {!isAdmin && (
-                <Link
-                  href={cartHref}
-                  aria-label="ตะกร้าสินค้า"
-                  className={`${minimalHeader ? "hidden" : "xl:hidden"} p-2 rounded-full transition-colors hover:bg-sand hover:text-ink ${isActive(cartHref) ? "bg-ink text-cream" : ""}`}
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                    />
-                  </svg>
-                </Link>
-              )}
-
               {/* ✅ Hamburger → เปิดเมนูบัญชีผู้ใช้ */}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -676,108 +577,9 @@ export default function Header() {
             </div>
           </div>
 
-          {showSearch && !isAdmin && (
-            <div ref={mobileSearchRef} className="xl:hidden pb-3">
-              <form onSubmit={handleSearchSubmit} className="relative">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  onFocus={() => searchQuery.trim() && setShowResults(true)}
-                  placeholder="ค้นหาสินค้า, หน้า..."
-                  autoFocus
-                  className="w-full px-4 py-2.5 pl-9 rounded-full bg-white border border-line text-ink placeholder-faint/50 text-base focus:outline-none focus:ring-2 focus:ring-brick"
-                />
-                <svg
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-body/70"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-              </form>
-              {showResults && (
-                <div className="mt-2">
-                  {renderSearchDropdown()}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ✅ เมนู hamburger (มือถือ) → ข้อมูล/เมนูบัญชีผู้ใช้ */}
+          {/* เมนู hamburger — ผู้ดูแลบนจอเล็ก (ลูกค้าบนมือถือ/iPad ใช้ AppNav แทน) */}
           {isMenuOpen && (
             <div className="xl:hidden pb-4 border-t border-line">
-              {!isAdmin ? (
-                user ? (
-                  <div className="mt-4 bg-white rounded-xl shadow-2xl overflow-hidden">
-                    {/* หัวการ์ด: โปรไฟล์ */}
-                    <div className="px-4 py-3 border-b border-line bg-cream   flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 overflow-hidden bg-brick border-line-strong">
-                        {user.profileImage ? (
-                          <img
-                            src={user.profileImage}
-                            alt="avatar"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          getInitials()
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-body truncate">
-                          {user.fullname || "ผู้ใช้งาน"}
-                        </p>
-                        <p className="text-xs text-brick truncate">
-                          {user.email}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* รายการเมนู */}
-                    <div className="py-1">
-                      {accountMenuItems.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setIsMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-body hover:bg-warn-bg transition-colors"
-                        >
-                          <span className="w-6 text-center text-lg">
-                            {item.icon}
-                          </span>
-                          <span className="font-medium">{item.label}</span>
-                        </Link>
-                      ))}
-                    </div>
-
-                    {/* ออกจากระบบ */}
-                    <div className="border-t border-line py-1">
-                      <button
-                        onClick={handleLogout}
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-error hover:bg-danger-soft transition-colors w-full"
-                      >
-                        <span className="w-6 text-center text-lg">🚪</span>
-                        <span className="font-semibold">ออกจากระบบ</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <Link
-                    href="/login"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="mt-4 w-full bg-brick hover:bg-brick-hover text-white px-4 py-3 rounded-full font-semibold transition-colors flex items-center justify-center gap-2"
-                  >
-                    🔐 Login
-                  </Link>
-                )
-              ) : (
-                /* admin: คงเมนูเดิม (ลิงก์ผู้ดูแล + UserMenu) */
                 <ul className="flex flex-col gap-2 mt-4">
                   {navLinks.map((link) => (
                     <li key={link.href}>
@@ -800,9 +602,8 @@ export default function Header() {
                     </li>
                   )}
                 </ul>
-              )}
 
-              {/* ที่ตั้งร้าน — มือถือ (โชว์ทุกคนในเมนู hamburger) */}
+              {/* ที่ตั้งร้าน — จอเล็ก */}
               <Link
                 href="/location"
                 onClick={() => setIsMenuOpen(false)}
@@ -816,76 +617,8 @@ export default function Header() {
         </div>
       </nav>
 
-      {/* ✅ Bottom Navigation — Home / Menu / Cart / Search (มือถือ/แท็บเล็ต) */}
-      {!isAdmin && (
-        <nav className="xl:hidden fixed inset-x-0 bottom-0 z-40 bg-cream/95 backdrop-blur-xl backdrop-saturate-150 border-t border-line font-body pb-[env(safe-area-inset-bottom)]">
-          <div className="flex">
-            {/* Home */}
-            <Link
-              href="/"
-              aria-label="Home"
-              className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${pathname === "/" ? "text-brick" : "text-muted hover:text-ink"}`}
-            >
-              {pathname === "/" && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-brick" />
-              )}
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h3v-6h4v6h3a1 1 0 001-1v-9" />
-              </svg>
-              <span className="text-[10px] font-medium leading-none">Home</span>
-            </Link>
-
-            {/* Menu */}
-            <Link
-              href="/menu"
-              aria-label="Menu"
-              className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${onMenuPage ? "text-brick" : "text-muted hover:text-ink"}`}
-            >
-              {onMenuPage && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-brick" />
-              )}
-              <svg className="w-6 h-6 transition-transform active:scale-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3.5 18.5h17" />
-                <path d="M5.5 18.5C5.5 12 8.4 8.5 12 8.5C15.6 8.5 18.5 12 18.5 18.5" />
-                <path d="M12 8.5V6" />
-                <circle cx="12" cy="4.9" r="1.15" fill="currentColor" stroke="none" />
-              </svg>
-              <span className="text-[10px] font-medium leading-none">Menu</span>
-            </Link>
-
-            {/* Cart */}
-            <Link
-              href={cartHref}
-              aria-label="Cart"
-              className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${isActive(cartHref) ? "text-brick" : "text-muted hover:text-ink"}`}
-            >
-              {isActive(cartHref) && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-brick" />
-              )}
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span className="text-[10px] font-medium leading-none">Cart</span>
-            </Link>
-
-            {/* Search */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowSearch(true);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              aria-label="Search"
-              className="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-colors text-muted hover:text-ink"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <span className="text-[10px] font-medium leading-none">Search</span>
-            </button>
-          </div>
-        </nav>
-      )}
+      {/* แถบนำทางแบบแอป — มือถือ / iPad (จอคอมใช้แถบบนด้านบน) */}
+      {!isAdmin && <AppNav />}
     </>
   );
-}
+}

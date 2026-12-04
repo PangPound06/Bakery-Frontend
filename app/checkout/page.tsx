@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, ChoiceCard, cx, Spinner, TextField } from "@/components/ds";
+import PageHeader from "@/components/layout/PageHeader";
 import { shippingFeeFor } from "@/components/cart/cartUtils";
 import CheckoutSteps from "@/components/checkout/CheckoutSteps";
 import PaymentPanel from "@/components/checkout/PaymentPanel";
@@ -314,8 +315,8 @@ function CheckoutInner() {
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
       <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-28 sm:px-6 lg:pt-12 lg:pb-24">
+        <PageHeader className="mb-4" title="ชำระเงิน" backHref="/cart" backLabel="กลับไปตะกร้า" />
         <CheckoutSteps current={2} />
-        <h1 className="m-0 mb-6 font-display text-[32px] font-bold sm:text-[52px] lg:mb-9">ชำระเงิน</h1>
 
         {blockOnline && (
           <Banner tone="warn">

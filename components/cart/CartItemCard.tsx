@@ -30,7 +30,9 @@ export default function CartItemCard({ item, allItems, busy, onQuantity, onRemov
       </span>
       <div className="min-w-0 flex-[1_1_180px]">
         <p className="m-0 text-lg font-semibold break-words">{item.productName}</p>
-        <p className="m-0 mt-1 text-sm text-muted">{[item.selectedOption, stockNote].filter(Boolean).join(" · ")}</p>
+        {(item.selectedOption || stockNote) && (
+          <p className="m-0 mt-1 text-sm text-muted">{[item.selectedOption, stockNote].filter(Boolean).join(" · ")}</p>
+        )}
         <p className="m-0 mt-2.5 font-semibold">{formatBaht(item.subtotal)}</p>
         {pound && <p className="m-0 mt-1 text-xs text-muted">เค้กปอนด์เปลี่ยนจำนวนไม่ได้ — ลบแล้วเลือกขนาดใหม่ที่หน้าสินค้า</p>}
       </div>

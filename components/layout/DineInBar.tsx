@@ -8,7 +8,7 @@ import { DINE_KEYS } from "@/lib/dineIn";
 import { useOrderMode, useStoredValue } from "@/lib/useOrderMode";
 
 /**
- * ป้ายลอยมุมขวาบนระหว่างทานที่ร้าน — บอกโต๊ะ เวลาบุฟเฟต์ และพากลับไปหน้าสั่ง/เช็กบิล
+ * ป้ายโต๊ะระหว่างทานที่ร้าน (จอคอมลอยมุมขวาบน มือถือ/iPad อยู่บนสุดของหน้า) — บอกโต๊ะ เวลาบุฟเฟต์ และพากลับไปหน้าสั่ง/เช็กบิล
  *
  * ซ่อนในหน้า /dine-in* (มีแถบของตัวเองแล้ว) และหน้า admin
  */
@@ -23,7 +23,8 @@ export default function DineInBar() {
   if (hidden) return null;
 
   return (
-    <div className="fixed top-[72px] right-4 z-50 flex flex-col items-end gap-1.5 font-body md:right-8 lg:right-10">
+    // มือถือ/iPad: แถบอยู่บนสุดของหน้าในแนวปกติ (ไม่ลอยทับหัวข้อ) · จอคอม: ลอยมุมขวาบนใต้แถบบน
+    <div className="flex flex-col items-end gap-1.5 px-4 pt-3 font-body sm:px-6 xl:fixed xl:top-[72px] xl:right-10 xl:z-50 xl:px-0 xl:pt-0">
       {timer && <BuffetTimerChip timer={timer} tone="light" />}
       <span className="flex gap-2">
         <Link

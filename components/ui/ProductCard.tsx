@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cx } from "@/components/ds";
+import NavIcon from "@/components/layout/NavIcon";
 import { formatBaht } from "@/lib/dineIn";
+import { FRESH_STOCK_VALUE, servingUnit } from "@/lib/utils";
 
 interface ProductOption {
   name: string;
@@ -21,7 +23,6 @@ interface Product {
   options?: string | null;
 }
 
-const FRESH_STOCK_VALUE = 9999;
 /** เหลือน้อยกว่าหรือเท่านี้ บอกจำนวนที่เหลือ */
 const LOW_STOCK = 5;
 
@@ -41,11 +42,12 @@ export const productHref = (category: string, name: string) => `/${category}/${n
 /**
  * การ์ดสินค้า — ทั้งใบกดไปหน้าสินค้า (เลือกขนาด/ตัวเลือกแล้วเพิ่มลงตะกร้าที่นั่น)
  *
- * ของหมด: รูปจางและมีป้าย "หมดชั่วคราว" · เหลือน้อย: บอกจำนวนที่เหลือ
+ * รูปอยู่ช่องบน ข้อความอยู่ช่องล่าง (ไม่มีป้ายทับรูป — BUSINESS_RULES.md ข้อ 7)
+ * ปุ่ม + อยู่มุมขวาล่างคู่กับราคา พร้อมรายละเอียดย่อยใต้ชื่อ
+ * ของหมด: รูปจางและบอก "หมดชั่วคราว" · เหลือน้อย: บอกจำนวนที่เหลือ
  */
 export default function ProductCard({
   name,
-  type,
   category,
   price,
   img,
@@ -59,14 +61,14 @@ export default function ProductCard({
   const low = !fresh && !soldOut && stockQuantity <= LOW_STOCK;
   const hasChoices = category === "cake" || optionCount(options) > 0;
 
-  const note = soldOut ? "หมดชั่วคราว" : low ? `เหลือ ${stockQuantity} ชิ้น` : fresh ? "ทำสดทุกแก้ว" : hasChoices ? "มีให้เลือก" : "";
+  const note = soldOut ? "หมดชั่วคราว" : low ? `เหลือ ${stockQuantity} ชิ้น` : fresh ? `ทำสดทุก${servingUnit(category)}` : hasChoices ? "มีให้เลือก" : "";
 
   return (
     <Link
       href={productHref(category, name)}
-      className="group relative flex h-full flex-col gap-3.5 rounded-[28px] border border-line bg-white px-2.5 pt-2.5 pb-4.5 text-ink transition-[transform,box-shadow] duration-300 hover:shadow-[0_16px_36px_rgba(31,26,22,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-1"
+      className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white text-ink transition-[transform,box-shadow] duration-300 hover:shadow-[0_16px_36px_rgba(31,26,22,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-1 sm:rounded-[26px]"
     >
-      <span className={cx("block aspect-[4/5] overflow-hidden rounded-[20px] bg-sand", soldOut && "opacity-45")}>
+      <span className={cx("block aspect-[4/3] overflow-hidden bg-sand", soldOut && "opacity-45")}>
         {img && (
           // รูปสินค้ามาจากหลายโดเมน (ตั้งค่าใน admin) — ใช้ img ธรรมดา
           <img
@@ -77,31 +79,26 @@ export default function ProductCard({
           />
         )}
       </span>
-      <span className="absolute top-[22px] left-[22px] flex flex-wrap gap-1.5">
-        {soldOut ? (
-          <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-cream">หมดชั่วคราว</span>
-        ) : (
-          type && <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink">{type}</span>
+      <span className="flex flex-1 flex-col gap-1 px-3 pt-3 pb-3 sm:px-4 sm:pt-3.5 sm:pb-4">
+        <span className="line-clamp-2 text-[15px] leading-snug font-semibold break-words sm:text-[17px]">{name}</span>
+        {description && <span className="line-clamp-2 text-xs leading-normal text-muted sm:text-[13px]">{description}</span>}
+        {note && (
+          <span className={cx("text-xs font-semibold", soldOut || low ? "text-danger" : "text-muted")}>{note}</span>
         )}
-      </span>
-      <span className="flex items-center justify-between gap-3 px-2">
-        <span className="min-w-0">
-          <span className="block text-[17px] font-semibold break-words">{name}</span>
-          <span className="mt-1 block text-[15px] text-muted">
+        <span className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <span className="min-w-0 text-[15px] font-bold sm:text-base">
             {hasChoices ? "เริ่ม " : ""}
             {formatBaht(price)}
           </span>
-          {note && <span className={cx("mt-0.5 block text-xs", soldOut || low ? "text-danger" : "text-muted")}>{note}</span>}
-          {description && <span className="sr-only">{description}</span>}
-        </span>
-        <span
-          aria-hidden="true"
-          className={cx(
-            "flex size-11 flex-none items-center justify-center rounded-full text-xl transition-colors",
-            soldOut ? "bg-line text-faint" : "bg-ink text-white group-hover:bg-brick",
-          )}
-        >
-          →
+          <span
+            aria-hidden="true"
+            className={cx(
+              "flex size-9 flex-none items-center justify-center rounded-full transition-colors sm:size-10",
+              soldOut ? "bg-line text-faint" : "bg-ink text-cream group-hover:bg-brick",
+            )}
+          >
+            <NavIcon name="plus" size={18} />
+          </span>
         </span>
       </span>
     </Link>

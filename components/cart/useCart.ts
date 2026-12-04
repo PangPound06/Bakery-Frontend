@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authHeaders, getToken } from "@/lib/auth";
-import { cartUrl, type CartMode } from "@/lib/cart";
+import { cartUrl, notifyCartUpdated, type CartMode } from "@/lib/cart";
 import type { CartResponse } from "@/types/cart";
 
 /**
@@ -59,6 +59,7 @@ export function useCart(mode: CartMode) {
         setError(typeof data.error === "string" ? data.error : "ทำรายการไม่สำเร็จ กรุณาลองใหม่");
       }
       await refresh();
+      notifyCartUpdated();
     } catch {
       setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
     } finally {

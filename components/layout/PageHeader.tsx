@@ -1,0 +1,47 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { cx } from "@/components/ds";
+import NavIcon from "./NavIcon";
+
+interface Props {
+  title: ReactNode;
+  /** บรรทัดเล็กใต้หัวข้อ — เยื้องให้ตรงกับตัวอักษรแรกของหัวข้อเมื่อมีปุ่มย้อนกลับ */
+  sub?: ReactNode;
+  /** มีค่า = แสดงปุ่ม "<" หน้าหัวข้อ (ไม่มีวงกลมรอบ ตามดีไซน์) */
+  backHref?: string;
+  backLabel?: string;
+  /** ปุ่ม/ป้ายชิดขวาของหัวข้อ */
+  right?: ReactNode;
+  className?: string;
+}
+
+/**
+ * หัวหน้าแบบแอป: [<] หัวข้อ ······ [ปุ่มขวา]
+ *
+ * ลูกศรอยู่บรรทัดเดียวกับหัวข้อเท่านั้น (จัดกึ่งกลางกับบรรทัดหัวข้อ ไม่ใช่ทั้งก้อน)
+ * พื้นที่กดของลูกศรสูง 44px แต่ไม่ดันความสูงบรรทัด (margin ติดลบ)
+ */
+export default function PageHeader({ title, sub, backHref, backLabel = "ย้อนกลับ", right, className }: Props) {
+  return (
+    <div className={cx("flex items-start gap-3", className)}>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-0.5">
+          {backHref && (
+            <Link
+              href={backHref}
+              aria-label={backLabel}
+              className="-my-1 -ml-2.5 flex h-11 w-9 flex-none items-center justify-center text-ink hover:text-brick focus-visible:outline-2 focus-visible:outline-brick"
+            >
+              <NavIcon name="back" size={24} className="-translate-y-px" />
+            </Link>
+          )}
+          <h1 className="m-0 min-w-0 flex-1 font-display text-[26px] leading-normal font-bold break-words sm:text-[32px]">
+            {title}
+          </h1>
+        </div>
+        {sub && <p className={cx("m-0 text-[13px] text-muted sm:text-sm", backHref && "pl-7")}>{sub}</p>}
+      </div>
+      {right && <div className="flex flex-none items-center pt-1">{right}</div>}
+    </div>
+  );
+}

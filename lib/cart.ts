@@ -23,3 +23,9 @@ export const CART_PAGE: Record<CartMode, string> = {
   online: "/cart",
   dinein: "/dine-in",
 };
+
+/** ตะกร้าเปลี่ยน (เพิ่ม/แก้/ลบ/ล้าง/จ่ายแล้ว) — ตัวเลขบนแถบนำทางฟัง event นี้ */
+export const CART_UPDATED = "cartUpdated";
+
+/** บอกทุกจุดที่แสดงจำนวนในตะกร้าให้โหลดใหม่ */
+export const notifyCartUpdated = () => window.dispatchEvent(new Event(CART_UPDATED));

@@ -4,6 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
+import { Button, cx } from "@/components/ds";
+import PageHeader from "@/components/layout/PageHeader";
+import ActiveOrders, { isActiveOrder } from "@/components/orders/ActiveOrders";
 import CancelRequestModal from "@/components/orders/CancelRequestModal";
 import Pagination from "@/components/ui/Pagination";
 import { receiveSummary } from "@/lib/receive";
@@ -114,6 +117,8 @@ export default function OrdersPage() {
   >("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
+  // แท็บ: ออเดอร์ที่ยังไม่จบ (มีขั้นตอนย่อย) / ประวัติทั้งหมด (ตัวกรองแบบเดิม)
+  const [tab, setTab] = useState<"active" | "history">("active");
   const selectedOrderRef = useRef<Order | null>(null);
 
   useEffect(() => {
@@ -404,6 +409,7 @@ export default function OrdersPage() {
    *
    * ลูกค้าคนเดียวไม่มีทางมีออเดอร์ถึงหลักล้าน ดึง 500 ใบล่าสุดมาพอ
    */
+  const activeOrders = orders.filter(isActiveOrder);
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
   const pagedOrders = filteredOrders.slice(
@@ -433,20 +439,15 @@ export default function OrdersPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="text-brick hover:text-body flex items-center gap-2 mb-4"
-          >
-            ← กลับหน้าหลัก
-          </Link>
-          <h1 className="text-3xl font-bold text-ink">
-            📋 รายการสั่งซื้อ
-          </h1>
-          <p className="text-brick mt-1">
-            คำสั่งซื้อทั้งหมด {filteredOrders.length} รายการ
-          </p>
-        </div>
+        <PageHeader
+          className="mb-5 sm:mb-8"
+          title="ออเดอร์"
+          sub={
+            tab === "active"
+              ? `กำลังดำเนินการ ${activeOrders.length} รายการ`
+              : `คำสั่งซื้อทั้งหมด ${filteredOrders.length} รายการ`
+          }
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}
@@ -494,6 +495,51 @@ export default function OrdersPage() {
           </div>
 
           <div className="md:col-span-3 space-y-4">
+            <div role="tablist" aria-label="ออเดอร์" className="grid grid-cols-2 rounded-full bg-sand p-1">
+              {(
+                [
+                  ["active", "กำลังดำเนินการ"],
+                  ["history", "ประวัติ"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  onClick={() => setTab(key)}
+                  className={cx(
+                    "min-h-10 rounded-full text-sm transition-colors",
+                    tab === key ? "bg-white font-bold text-ink shadow-[0_1px_3px_rgba(31,26,22,0.08)]" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {tab === "active" ? (
+              <ActiveOrders
+                orders={activeOrders}
+                actions={(o) => {
+                  const order = orders.find((x) => x.id === o.id);
+                  if (!order) return null;
+                  return (
+                    <>
+                      <Button variant="secondary" size="sm" onClick={() => fetchOrderDetail(order.id)}>
+                        ดูรายละเอียด
+                      </Button>
+                      {canCancel(order) && (
+                        <Button variant="danger" size="sm" onClick={() => startCancel(order)}>
+                          {isPaid(order.paymentStatus) ? "ขอยกเลิก" : "ยกเลิก"}
+                        </Button>
+                      )}
+                    </>
+                  );
+                }}
+              />
+            ) : (
+            <>
             {/* ✅ ช่วงเวลา */}
             <div className="bg-white rounded-2xl shadow-lg p-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -668,6 +714,8 @@ export default function OrdersPage() {
                   }}
                 />
               </div>
+            )}
+            </>
             )}
           </div>
         </div>
@@ -927,4 +975,4 @@ export default function OrdersPage() {
       )}
     </div>
   );
-}
+}

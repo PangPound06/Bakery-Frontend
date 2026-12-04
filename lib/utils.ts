@@ -27,6 +27,10 @@ export const isFresh = (stockQuantity: number): boolean =>
 export const getMaxQty = (stockQuantity: number): number =>
   isFresh(stockQuantity) ? FRESH_MAX_QTY : stockQuantity;
 
+/** หน่วยนับของสินค้าตามหมวด — เครื่องดื่ม "แก้ว" · อาหาร "จาน" · เบเกอรี่/เค้ก "ชิ้น" */
+export const servingUnit = (category?: string | null): string =>
+  category === "drink" ? "แก้ว" : category === "food" ? "จาน" : "ชิ้น";
+
 // คำนวณค่าจัดส่ง
 export const getShippingFee = (total: number): number => {
   if (total < 100) return 50;

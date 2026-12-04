@@ -1,0 +1,331 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { cx } from "@/components/ds";
+import NavIcon from "@/components/layout/NavIcon";
+import ProductCard, { productHref } from "@/components/ui/ProductCard";
+import { authHeaders, getToken } from "@/lib/auth";
+import { displayNameOf, useStoredUser } from "@/lib/useStoredUser";
+import { BUFFET_MINUTES, BUFFET_PRICE_PER_PERSON, formatBaht, MAX_BUFFET_PAX } from "@/lib/dineIn";
+import type { Category, Product } from "@/types/product";
+import HomeCarousel, { type Slide } from "./HomeCarousel";
+
+const HERO = {
+  food: "/images/hero/Food.jpg",
+  cake: "/images/hero/Cake.jpg",
+};
+
+/** ออเดอร์ล่าสุดที่ใช้หา "สั่งอีกครั้ง" (โหลดรายละเอียดทีละใบ จึงจำกัดไว้) */
+const REORDER_ORDERS = 3;
+const REORDER_LIMIT = 6;
+const SEARCH_LIMIT = 6;
+
+/**
+ * สินค้าที่ลูกค้าเคยสั่ง (จากออเดอร์ที่จ่ายแล้ว 3 ใบล่าสุด) จับคู่กับสินค้าที่ยังขายอยู่
+ * ไม่ได้ login หรือโหลดไม่ได้ = ไม่แสดงส่วนนี้
+ */
+function useReorder(products: Product[]) {
+  const [names, setNames] = useState<string[]>([]);
+
+  useEffect(() => {
+    const token = getToken();
+    let email = "";
+    try {
+      email = (JSON.parse(localStorage.getItem("user") || "{}") as { email?: string }).email ?? "";
+    } catch {
+      /* ไม่มีข้อมูลผู้ใช้ */
+    }
+    if (!token || !email) return;
+    let cancelled = false;
+    const api = process.env.NEXT_PUBLIC_API_URL;
+    (async () => {
+      try {
+        const res = await fetch(`${api}/api/orders/user/${encodeURIComponent(email)}?size=20`, { headers: authHeaders() });
+        if (!res.ok) return;
+        const data: unknown = await res.json();
+        const list = (Array.isArray(data) ? data : ((data as { content?: unknown[] }).content ?? [])) as {
+          id: number;
+          paymentStatus?: string;
+          orderStatus?: string;
+        }[];
+        const recent = list
+          .filter((o) => o.paymentStatus === "paid" && o.orderStatus !== "cancelled")
+          .slice(0, REORDER_ORDERS);
+        const details = await Promise.all(
+          recent.map((o) =>
+            fetch(`${api}/api/orders/${o.id}`, { headers: authHeaders() })
+              .then((r) => (r.ok ? r.json() : { items: [] }))
+              .catch(() => ({ items: [] })),
+          ),
+        );
+        const seen: string[] = [];
+        for (const d of details as { items?: { productName: string }[] }[]) {
+          for (const item of d.items ?? []) if (!seen.includes(item.productName)) seen.push(item.productName);
+        }
+        if (!cancelled) setNames(seen);
+      } catch {
+        /* ไม่แสดงส่วน "สั่งอีกครั้ง" */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return useMemo(
+    () =>
+      names
+        .map((n) => products.find((p) => p.name === n && p.isAvailable !== false))
+        .filter((p): p is Product => !!p)
+        .slice(0, REORDER_LIMIT),
+    [names, products],
+  );
+}
+
+interface Props {
+  products: Product[];
+  categories: Category[];
+  popular: Product[];
+}
+
+/**
+ * หน้าแรกแบบแอป (iPhone / iPad — จอเล็กกว่า xl) ตามดีไซน์ "ดีไซน์ใหม่สำหรับ iPhone และ iPad"
+ *
+ * ทักทาย → ทางเข้าสาขา → ค้นหา → สั่งกลับบ้าน / ทานที่ร้าน → หมวด → สไลด์ → สั่งอีกครั้ง → ขายดี
+ * (กระดิ่งแจ้งเตือนยังไม่แสดง — มาพร้อมระบบแจ้งเตือนในรอบถัดไป)
+ */
+export default function AppHome({ products, categories, popular }: Props) {
+  const router = useRouter();
+  // ทักด้วยชื่อแรกของผู้ใช้ (ไม่ได้ login = ทักเฉย ๆ)
+  const firstName = displayNameOf(useStoredUser()).split(/\s+/)[0] ?? "";
+  const reorder = useReorder(products);
+  const [query, setQuery] = useState("");
+
+  const q = query.trim().toLowerCase();
+  const results = q
+    ? products.filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)).slice(0, SEARCH_LIMIT)
+    : [];
+
+  const slides: Slide[] = [
+    {
+      key: "buffet",
+      href: "/order-mode?step=dine",
+      tag: "ทานที่ร้าน",
+      title: `บุฟเฟต์ ${BUFFET_PRICE_PER_PERSON.toLocaleString("th-TH")}\u00a0฿\u00a0ต่อ\u2060คน`,
+      sub: `สั่งได้ไม่อั้น ${BUFFET_MINUTES} นาที · สูงสุด ${MAX_BUFFET_PAX} คน`,
+      image: HERO.food,
+    },
+    {
+      key: "reserve",
+      href: "/reservation",
+      tag: "จองโต๊ะ",
+      title: "จองโต๊ะล่วงหน้า",
+      sub: "เลือกวัน เวลา และจำนวนคน",
+      image: HERO.cake,
+    },
+    ...popular.slice(0, 2).map((p) => ({
+      key: `p${p.id}`,
+      href: productHref(p.category, p.name),
+      tag: "ขายดีของร้าน",
+      title: p.name,
+      sub: formatBaht(p.price),
+      image: p.img,
+    })),
+  ];
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (results.length > 0) router.push(productHref(results[0].category, results[0].name));
+    else if (q) router.push(`/menu?q=${encodeURIComponent(query.trim())}`);
+  };
+
+  return (
+    <div className="min-h-screen bg-cream font-body text-ink">
+      <main className="mx-auto flex max-w-[920px] flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 md:gap-6 md:pt-10">
+        <header className="flex flex-col gap-1.5">
+          <p className="m-0 text-xs font-semibold tracking-[0.08em] text-brick sm:text-[13px]">
+            {firstName ? `สวัสดี คุณ${firstName}` : "สวัสดี"}
+          </p>
+          <h1 className="m-0 font-display text-[26px] leading-normal font-bold sm:text-[32px]">วันนี้อยากทานอะไรดี</h1>
+        </header>
+
+        <div className="grid gap-[18px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-4">
+          <Link
+            href="/location"
+            className="flex min-h-[60px] items-center gap-3 rounded-[20px] border border-line bg-white px-3.5 py-2.5 hover:border-line-strong"
+          >
+            <span className="flex size-10 flex-none items-center justify-center rounded-[14px] bg-warn-soft text-warn-ink">
+              <NavIcon name="store" size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] text-muted">มารับที่ร้าน · ทานที่ร้าน</span>
+              <span className="block truncate text-[15px] font-semibold">สาขาและเวลาเปิดร้าน</span>
+            </span>
+            <NavIcon name="chev" size={18} className="text-faint" />
+          </Link>
+
+          <form role="search" onSubmit={submitSearch} className="relative">
+            <label className="flex h-12 items-center gap-2.5 rounded-full bg-sand px-4 text-muted md:h-[60px]">
+              <NavIcon name="search" size={18} />
+              <span className="sr-only">ค้นหาเมนู</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="ค้นหาเค้ก ขนมปัง เครื่องดื่ม…"
+                className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink placeholder:text-faint focus:outline-none"
+              />
+            </label>
+            {q && (
+              <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-[20px] border border-line bg-white shadow-[0_16px_36px_rgba(31,26,22,0.12)]">
+                {results.length === 0 ? (
+                  <p className="m-0 px-4 py-5 text-center text-sm text-muted">ไม่พบเมนู &quot;{query.trim()}&quot;</p>
+                ) : (
+                  <ul className="m-0 list-none p-0">
+                    {results.map((p) => (
+                      <li key={p.id}>
+                        <Link
+                          href={productHref(p.category, p.name)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-warn-bg"
+                        >
+                          {p.img ? (
+                            <img src={p.img} alt="" className="size-10 flex-none rounded-xl object-cover" />
+                          ) : (
+                            <span className="size-10 flex-none rounded-xl bg-sand" />
+                          )}
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
+                          <span className="flex-none text-sm font-semibold">{formatBaht(p.price)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </form>
+        </div>
+
+        <nav aria-label="แบบการสั่ง" className="grid grid-cols-2 gap-3 md:gap-4">
+          <ModeTile
+            href="/order-mode?step=online"
+            title="สั่งกลับบ้าน"
+            sub="จัดส่ง หรือมารับที่ร้าน"
+            icon="bag"
+          />
+          <ModeTile href="/order-mode?step=dine" title="ทานที่ร้าน" sub="เลือกโต๊ะ แล้วสั่งเป็นรอบ" icon="table" dark />
+        </nav>
+
+        {categories.length > 0 && (
+          <nav
+            aria-label="หมวดหมู่"
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
+          >
+            <Link href="/menu" className="flex h-[38px] flex-none items-center rounded-full bg-ink px-[18px] text-sm font-semibold text-cream">
+              ทั้งหมด
+            </Link>
+            {categories.map((c) => (
+              <Link
+                key={c.id}
+                href={`/menu?cat=${encodeURIComponent(c.slug)}`}
+                className="flex h-[38px] flex-none items-center rounded-full border border-line-strong bg-white px-4 text-sm whitespace-nowrap text-body hover:border-ink"
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        <HomeCarousel slides={slides} />
+
+        {reorder.length > 0 && (
+          <section aria-labelledby="home-reorder" className="flex flex-col gap-3">
+            <SectionTitle id="home-reorder" title="สั่งอีกครั้ง" href="/user/orders" link="ออเดอร์ทั้งหมด" />
+            <ul className="-mx-5 m-0 flex list-none gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
+              {reorder.map((p) => (
+                <li key={p.id} className="w-[240px] flex-none">
+                  <Link
+                    href={productHref(p.category, p.name)}
+                    className="flex items-center gap-3 rounded-[20px] border border-line bg-white p-2.5 hover:border-line-strong"
+                  >
+                    {p.img ? (
+                      <img src={p.img} alt="" loading="lazy" className="size-14 flex-none rounded-[14px] object-cover" />
+                    ) : (
+                      <span className="size-14 flex-none rounded-[14px] bg-sand" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{p.name}</span>
+                      <span className="block text-[13px] text-muted">{formatBaht(p.price)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {popular.length > 0 && (
+          <section aria-labelledby="home-popular-app" className="flex flex-col gap-3">
+            <SectionTitle id="home-popular-app" title="ขายดีของร้าน" href="/menu" link="ดูทั้งหมด" />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+              {popular.slice(0, 6).map((p) => (
+                <ProductCard key={p.id} {...p} />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function ModeTile({
+  href,
+  title,
+  sub,
+  icon,
+  dark,
+}: {
+  href: string;
+  title: string;
+  sub: string;
+  icon: "bag" | "table";
+  dark?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cx(
+        "flex min-h-[68px] items-center gap-3 rounded-[22px] p-3.5 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-0.5 md:min-h-[84px] md:p-4",
+        dark ? "bg-ink text-cream" : "border border-line bg-white text-ink",
+      )}
+    >
+      <span
+        className={cx(
+          "flex size-10 flex-none items-center justify-center rounded-[14px]",
+          dark ? "bg-ink-line text-apricot" : "bg-warn-soft text-warn-ink",
+        )}
+      >
+        <NavIcon name={icon} size={20} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[15px] leading-normal font-bold sm:text-base">{title}</span>
+        <span className={cx("block text-xs leading-snug", dark ? "text-mist" : "text-muted")}>{sub}</span>
+      </span>
+    </Link>
+  );
+}
+
+function SectionTitle({ id, title, href, link }: { id: string; title: string; href: string; link: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="m-0 font-display text-[19px] font-bold sm:text-2xl">
+        {title}
+      </h2>
+      <Link href={href} className="text-[13px] font-semibold text-muted hover:text-brick">
+        {link}
+      </Link>
+    </div>
+  );
+}

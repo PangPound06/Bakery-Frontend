@@ -5,7 +5,9 @@ import { useStoreStatus } from "@/lib/useStoreStatus";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import NavIcon from "@/components/layout/NavIcon";
 import { cartUrl } from "@/lib/cart";
+import { servingUnit } from "@/lib/utils";
 
 interface ProductOption {
   name: string;
@@ -76,9 +78,8 @@ export default function ProductDetail({
   );
   const [cakeSize, setCakeSize] = useState<"slice" | "1lb" | "2lb">("slice");
 
-  // ✅ declare unit ใน component scope — ใช้ได้ทั้ง handleAddToCart และ render
-  const unit =
-    category === "drink" ? "แก้ว" : category === "food" ? "จาน" : "ชิ้น";
+  // หน่วยนับตามหมวด — ใช้ทั้งใน handleAddToCart และตอนแสดงผล
+  const unit = servingUnit(category);
 
   const checkFavorite = async (productId: number) => {
     try {
@@ -325,7 +326,15 @@ export default function ProductDetail({
   return (
     <div className="min-h-screen bg-cream   ">
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <nav className="flex items-center gap-2 text-sm text-muted">
+        {/* มือถือ/iPad: ปุ่มย้อนกลับไปหมวดของสินค้า · จอคอม: breadcrumb แบบเดิม */}
+        <Link
+          href={`/menu?cat=${encodeURIComponent(category)}`}
+          className="-ml-2.5 inline-flex min-h-11 items-center gap-0.5 pr-2 text-[15px] font-semibold text-ink hover:text-brick xl:hidden"
+        >
+          <NavIcon name="back" size={24} className="-translate-y-px" />
+          {categoryLabel || "เมนู"}
+        </Link>
+        <nav className="hidden items-center gap-2 text-sm text-muted xl:flex">
           <Link href="/" className="hover:text-brick transition-colors">
             หน้าหลัก
           </Link>
@@ -664,4 +673,4 @@ export default function ProductDetail({
       </div>
     </div>
   );
-}
+}

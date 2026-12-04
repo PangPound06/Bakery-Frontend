@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BottomSheet, Button, cx, Spinner } from "@/components/ds";
 import ChoiceDialog from "@/components/dinein/ChoiceDialog";
+import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
 import DineInTopBar from "@/components/dinein/DineInTopBar";
 import MenuTile from "@/components/dinein/MenuTile";
 import RoundPanel from "@/components/dinein/RoundPanel";
@@ -209,9 +210,9 @@ export default function DineInMenuPage() {
         </div>
       </main>
 
-      {/* แถบล่างบนมือถือ — อยู่เหนือแถบนำทางของเว็บ (Header, xl:hidden) */}
-      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-cream/90 px-4 py-3 backdrop-blur-lg lg:hidden">
-        <Button size="lg" block disabled={loading} onClick={() => setSheetOpen(true)} variant={count > 0 ? "primary" : "secondary"}>
+      {/* ปุ่มลอยบนมือถือ/iPad แนวตั้ง — วางเหนือแถบนำทางลอยของ AppNav (lg:hidden) ความกว้างเท่ากัน */}
+      <div className={cx(ABOVE_APP_NAV, "rounded-full bg-cream")}>
+        <Button size="lg" block className="shadow-[0_10px_24px_rgba(31,26,22,0.18)]" disabled={loading} onClick={() => setSheetOpen(true)} variant={count > 0 ? "primary" : "secondary"}>
           {count > 0 ? `ดูรอบที่ ${rounds.length + 1} · ${count} รายการ` : `รอบที่ ${rounds.length + 1} · ยังไม่มีรายการ`}
         </Button>
       </div>

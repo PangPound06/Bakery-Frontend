@@ -6,7 +6,9 @@ import { ButtonLink, cx, Spinner } from "@/components/ds";
 import PopularCarousel from "@/components/ui/PopularCarousel";
 import { productHref } from "@/components/ui/ProductCard";
 import { BranchArt, DineInArt, MenuArt, ReserveArt } from "@/components/home/TileArt";
+import AppHome from "@/components/home/AppHome";
 import { formatBaht } from "@/lib/dineIn";
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { ApiProduct, Category } from "@/types/product";
 
 interface Product {
@@ -52,12 +54,14 @@ const toProduct = (item: ApiProduct): Product => ({
 const inStock = (p: Product) => p.isAvailable && (p.stockQuantity > 0 || p.stockQuantity === 9999);
 
 /**
- * หน้าแรก — หัวเรื่อง + ปุ่มเริ่มสั่ง, กล่องลัด (เมนูแนะนำ จองโต๊ะ สาขา ทานที่ร้าน),
+ * หน้าแรก (จอคอม) — หัวเรื่อง + ปุ่มเริ่มสั่ง, กล่องลัด (เมนูแนะนำ จองโต๊ะ สาขา ทานที่ร้าน),
  * หมวดหมู่ และเมนูขายดีจากยอดขายจริง (GET /api/orders/stats/top-products)
  */
 export default function HomePage() {
   const { products, categories, popular, loading } = useHomeData();
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  // มือถือ / iPad ใช้หน้าแรกแบบแอป (AppHome) — จอคอมใช้หน้าแบบเดิมด้านล่าง
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   if (loading)
     return (
@@ -65,6 +69,8 @@ export default function HomePage() {
         <Spinner className="size-10" />
       </div>
     );
+
+  if (!isDesktop) return <AppHome products={products} categories={categories} popular={popular} />;
 
   const featuredList = (popular.length > 0 ? popular : products.filter(inStock)).slice(0, FEATURED_LIMIT);
   const featured = featuredList[Math.min(featuredIndex, featuredList.length - 1)];

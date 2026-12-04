@@ -19,13 +19,14 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  // lg ถึงก่อน xl (iPad แนวนอน) มีแถบนำทางด้านซ้ายกว้าง 96px (AppNav) — เลื่อนทั้งหน้าไปทางขวาเท่านั้น
   return (
-    <>
+    <div className="lg:max-xl:pl-24">
       <Header />
       <StoreClosedBanner />
-      {children}
       <DineInBar />
+      {children}
       <Footer />
-    </>
+    </div>
   );
-}
+}

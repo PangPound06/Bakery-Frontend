@@ -1,8 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { cx, Spinner } from "@/components/ds";
+import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
+import NavIcon from "@/components/layout/NavIcon";
+import { useCartCount } from "@/components/layout/useCartCount";
 import ProductCard from "@/components/ui/ProductCard";
+import { CART_PAGE } from "@/lib/cart";
+import { formatBaht } from "@/lib/dineIn";
+import { readQueryParam } from "@/lib/queryParam";
+import { useOrderMode } from "@/lib/useOrderMode";
 import type { ApiProduct } from "@/types/product";
 
 interface Category {
@@ -84,6 +92,19 @@ const CATEGORY_STORY: Record<
   },
 };
 
+const toProduct = (item: ApiProduct): Product => ({
+  id: item.id,
+  name: item.name,
+  type: item.type || "Other",
+  category: item.category,
+  price: item.price,
+  img: item.image,
+  description: item.description,
+  stockQuantity: item.stockQuantity,
+  isAvailable: item.isAvailable,
+  options: item.options,
+});
+
 export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>("");
@@ -91,6 +112,12 @@ export default function MenuPage() {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [selectedType, setSelectedType] = useState<string>("All");
   const [loading, setLoading] = useState(true);
+  // ค้นหาข้ามทุกหมวด — มีคำค้นอยู่ = แสดงผลค้นหาแทนหมวดที่เลือก
+  // ค่าเริ่มจากลิงก์ /menu?q=… (หน้าแรกส่งมา) — อ่านครั้งเดียว ตอน hydrate หน้านี้ยังแสดงตัวโหลดอยู่ จึงไม่ต่างจาก server
+  const [query, setQuery] = useState(() => readQueryParam("q"));
+  const [allProducts, setAllProducts] = useState<Product[] | null>(null);
+  const mode = useOrderMode();
+  const cart = useCartCount(mode, "menu");
 
   // โหลดหมวดหมู่ แล้วเลือกอันแรกเป็นค่าเริ่มต้น
   useEffect(() => {
@@ -102,7 +129,9 @@ export default function MenuPage() {
         if (res.ok) {
           const data: Category[] = await res.json();
           setCategories(data);
-          if (data.length > 0) setSelectedSlug(data[0].slug);
+          const wanted = readQueryParam("cat");
+          const start = data.find((c) => c.slug === wanted) ?? data[0];
+          if (start) setSelectedSlug(start.slug);
           else setLoading(false);
         } else {
           setLoading(false);
@@ -124,21 +153,8 @@ export default function MenuPage() {
         `${process.env.NEXT_PUBLIC_API_URL}/api/products/category/${slug}`,
       );
       if (res.ok) {
-        const data = await res.json();
-        setProducts(
-          data.map((item: ApiProduct) => ({
-            id: item.id,
-            name: item.name,
-            type: item.type || "Other",
-            category: item.category,
-            price: item.price,
-            img: item.image,
-            description: item.description,
-            stockQuantity: item.stockQuantity,
-            isAvailable: item.isAvailable,
-            options: item.options,
-          })),
-        );
+        const data: ApiProduct[] = await res.json();
+        setProducts(data.map(toProduct));
       }
     } catch (e) {
       console.error(e);
@@ -155,6 +171,29 @@ export default function MenuPage() {
     }
   }, [selectedSlug]);
 
+  // โหลดสินค้าทุกหมวดครั้งเดียวเมื่อเริ่มค้นหา
+  const searching = query.trim() !== "";
+  useEffect(() => {
+    if (!searching || allProducts) return;
+    let cancelled = false;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: ApiProduct[]) => {
+        if (!cancelled) setAllProducts(data.map(toProduct));
+      })
+      .catch(() => {
+        if (!cancelled) setAllProducts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searching, allProducts]);
+
+  const q = query.trim().toLowerCase();
+  const searchResults = searching
+    ? (allProducts ?? []).filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+    : [];
+
   const story = CATEGORY_STORY[selectedSlug];
   const heroImage = HERO_IMAGES[selectedSlug];
   const displayName =
@@ -164,10 +203,12 @@ export default function MenuPage() {
     "All",
     ...new Set(products.map((p) => p.type).filter(Boolean)),
   ];
-  const filtered =
-    selectedType === "All"
+  const filtered = searching
+    ? searchResults
+    : selectedType === "All"
       ? products
       : products.filter((p) => p.type === selectedType);
+  const listLoading = searching ? allProducts === null : loadingProducts;
 
   if (loading)
     return (
@@ -178,26 +219,45 @@ export default function MenuPage() {
 
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
-      <main className="mx-auto max-w-[1240px] px-4 pt-10 pb-28 sm:px-6 lg:pt-14">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 lg:mb-8">
-          <div>
-            <p className="m-0 mb-2 text-sm text-muted">{loadingProducts ? "กำลังโหลด…" : `${filtered.length} รายการ`}</p>
-            <h1 className="m-0 font-display text-[40px] leading-tight font-bold sm:text-[64px]">{displayName || "เมนู"}</h1>
+      <main className="mx-auto max-w-[1240px] px-5 pt-8 pb-44 sm:px-6 lg:pt-14 lg:pb-28">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-6">
+          <div className="min-w-0">
+            <p className="m-0 mb-1 text-[13px] text-muted sm:mb-2 sm:text-sm">
+              {listLoading ? "กำลังโหลด…" : `${filtered.length} รายการ`}
+            </p>
+            <h1 className="m-0 font-display text-[30px] leading-snug font-bold break-words sm:text-[48px] xl:text-[64px]">
+              {searching ? `ค้นหา “${query.trim()}”` : displayName || "เมนู"}
+            </h1>
           </div>
         </div>
+
+        <label className="mb-4 flex h-12 max-w-xl items-center gap-2.5 rounded-full bg-sand px-4 text-muted">
+          <NavIcon name="search" size={18} />
+          <span className="sr-only">ค้นหาเมนูทุกหมวด</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="ค้นหาเค้ก ขนมปัง เครื่องดื่ม…"
+            className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink placeholder:text-faint focus:outline-none"
+          />
+        </label>
 
         {/* หมวดหมู่ — มือถือเลื่อนซ้ายขวาได้ */}
         <div className="-mx-4 mb-6 px-4 sm:mx-0 sm:px-0">
           <div role="tablist" aria-label="หมวดหมู่" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((cat) => {
-              const active = cat.slug === selectedSlug;
+              const active = !searching && cat.slug === selectedSlug;
               return (
                 <button
                   key={cat.id}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setSelectedSlug(cat.slug)}
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedSlug(cat.slug);
+                  }}
                   className={cx(
                     "min-h-11 flex-none rounded-full border-[1.5px] px-5 text-[15px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
                     active ? "border-ink bg-ink text-cream" : "border-line bg-white text-ink hover:border-line-strong",
@@ -208,7 +268,7 @@ export default function MenuPage() {
               );
             })}
           </div>
-          {types.length > 2 && (
+          {!searching && types.length > 2 && (
             <div role="radiogroup" aria-label="ประเภท" className="mt-2 flex flex-wrap gap-2">
               {types.map((tp) => (
                 <button
@@ -229,16 +289,19 @@ export default function MenuPage() {
           )}
         </div>
 
-        {loadingProducts ? (
+        {listLoading ? (
           <div className="flex justify-center py-20 text-brick">
             <Spinner className="size-8" />
           </div>
-        ) : products.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <p className="rounded-[28px] border-[1.5px] border-dashed border-line-strong px-6 py-16 text-center text-muted">
-            ยังไม่มีเมนูในหมวดนี้
+            {searching ? `ไม่พบเมนู “${query.trim()}” ลองคำอื่น` : "ยังไม่มีเมนูในหมวดนี้"}
           </p>
         ) : (
-          <div key={`${selectedSlug}-${selectedType}`} className="grid grid-cols-2 gap-3 motion-safe:animate-rise sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] sm:gap-6">
+          <div
+            key={searching ? "search" : `${selectedSlug}-${selectedType}`}
+            className="grid grid-cols-2 gap-3 motion-safe:animate-rise sm:gap-4 md:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] xl:gap-6"
+          >
             {filtered.map((p) => (
               <ProductCard key={p.id} {...p} />
             ))}
@@ -246,8 +309,26 @@ export default function MenuPage() {
         )}
       </main>
 
+      {/* แถบสรุปตะกร้า — มือถือ/iPad แนวตั้ง ลอยเหนือแถบนำทาง (มีของในตะกร้าเท่านั้น) */}
+      {cart.items > 0 && (
+        <Link
+          href={CART_PAGE[mode]}
+          className={cx(
+            ABOVE_APP_NAV,
+            "flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-brick py-2 pr-2 pl-5 font-semibold text-white shadow-[0_10px_24px_rgba(168,74,14,0.28)] hover:bg-brick-hover",
+          )}
+        >
+          <span>
+            {cart.items} ชิ้น · {formatBaht(cart.total)}
+          </span>
+          <span className="flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-4 text-sm">
+            ดูตะกร้า <NavIcon name="chev" size={16} />
+          </span>
+        </Link>
+      )}
+
       {/* ── ที่มาของหมวดที่เลือก ── */}
-      {story && (
+      {!searching && story && (
         <section className="bg-white">
           <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-20">
             <div className="order-2 lg:order-1">

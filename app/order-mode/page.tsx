@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, ChoiceCard, cx, QuantityStepper } from "@/components/ds";
+import PageHeader from "@/components/layout/PageHeader";
+import { readQueryParam } from "@/lib/queryParam";
 import { authHeaders, getToken } from "@/lib/auth";
 import {
   BUFFET_MINUTES,
@@ -29,6 +31,13 @@ interface OpenMeal {
 type Step = "mode" | "dine";
 
 /**
+ * ทางลัดจากหน้าแรก: /order-mode?step=dine เปิดหน้าเลือกโต๊ะเลย · ?step=online ไปหน้าเมนูแบบสั่งกลับบ้าน
+ * (ทั้งสองทางยังเช็กมื้อที่ยังไม่จ่ายก่อนเสมอ — มีมื้อค้าง = ต้องกลับโต๊ะเดิม)
+ */
+const readStepParam = () => readQueryParam("step");
+const subscribeNothing = () => () => {};
+
+/**
  * เลือกว่าจะสั่งกลับบ้าน หรือทานที่ร้าน (เลือกโต๊ะ → ประเภท → จำนวนคน)
  *
  * ทุกช่องเป็นปุ่มให้เลือก ไม่มีช่องพิมพ์ — เลือกครบแล้วปุ่มเริ่มสั่งถึงจะกดได้
@@ -36,7 +45,10 @@ type Step = "mode" | "dine";
  */
 export default function OrderModePage() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("mode");
+  // ค่าจากลิงก์อ่านผ่าน useSyncExternalStore — ตอน hydrate ได้ค่าเดียวกับ server ("") แล้วค่อยเปลี่ยน
+  const stepParam = useSyncExternalStore(subscribeNothing, readStepParam, () => "");
+  const [chosenStep, setStep] = useState<Step | null>(null);
+  const step: Step = chosenStep ?? (stepParam === "dine" ? "dine" : "mode");
   const [openMeal, setOpenMeal] = useState<OpenMeal | null>(null);
   const [table, setTable] = useState<number | null>(null);
   const [dineType, setDineType] = useState<DineType | null>(null);
@@ -44,24 +56,34 @@ export default function OrderModePage() {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (!getToken()) return;
+    const wantOnline = readStepParam() === "online";
+    const toMenu = () => {
+      switchToOnline();
+      router.replace("/menu");
+    };
+    if (!getToken()) {
+      if (wantOnline) toMenu();
+      return;
+    }
     let cancelled = false;
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/dinein/my-orders`, { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : []))
       .then((data: unknown) => {
-        if (cancelled || !Array.isArray(data)) return;
-        const open = (data as { tableNo?: string; dineType?: string | null; orderStatus?: string }[]).find(
+        if (cancelled) return;
+        const open = (Array.isArray(data) ? (data as { tableNo?: string; dineType?: string | null; orderStatus?: string }[]) : []).find(
           (o) => o.orderStatus !== "cancelled" && o.tableNo,
         );
         if (open?.tableNo) setOpenMeal({ tableNo: open.tableNo, dineType: parseDineType(open.dineType) });
+        else if (wantOnline) toMenu();
       })
       .catch(() => {
         /* เช็กไม่ได้ก็เลือกโหมดตามปกติ — backend กันเปิดบิลซ้อนอยู่แล้ว */
+        if (!cancelled && wantOnline) toMenu();
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [router]);
 
   const capacity = table ? Math.min(tableCapacity(table), MAX_BUFFET_PAX) : 1;
   const ready = table !== null && dineType !== null;
@@ -74,7 +96,7 @@ export default function OrderModePage() {
   const goOnline = () => {
     setLeaving(true);
     switchToOnline();
-    router.push("/");
+    router.push("/menu");
   };
 
   const startDineIn = () => {
@@ -93,17 +115,12 @@ export default function OrderModePage() {
   return (
     <div className="min-h-screen bg-cream px-4 py-10 font-body text-ink sm:py-16">
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <Link href="/" className="self-start text-sm font-semibold text-muted hover:text-brick">
-            ← Pound Bakery
-          </Link>
-          <h1 className="m-0 font-display text-[32px] font-bold sm:text-[44px]">
-            {step === "mode" ? "วันนี้สั่งแบบไหนดี" : "ทานที่ร้าน"}
-          </h1>
-          <p className="m-0 text-subtle">
-            {step === "mode" ? "เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้" : "เลือกโต๊ะและแบบการทาน แล้วเริ่มสั่งได้เลย"}
-          </p>
-        </header>
+        <PageHeader
+          title={step === "mode" ? "วันนี้สั่งแบบไหนดี" : "ทานที่ร้าน"}
+          sub={step === "mode" ? "เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้" : "เลือกโต๊ะ แบบการทาน และจำนวนคน แล้วเริ่มสั่งได้เลย"}
+          backHref="/"
+          backLabel="กลับหน้าแรก"
+        />
 
         {openMeal ? (
           <section className="flex flex-col gap-4 rounded-[28px] bg-ink p-6 text-cream sm:p-7" aria-label="มื้อที่ยังไม่ชำระ">

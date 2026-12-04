@@ -33,8 +33,8 @@ export default function Footer() {
   if (pathname?.startsWith("/admin")) return null;
 
   return (
-    // pb-24 บนมือถือ — เว้นที่ให้แถบนำทางด้านล่างของ Header (xl:hidden)
-    <footer className="bg-ink px-4 pt-16 pb-24 font-body text-mist sm:px-6 xl:pb-10">
+    // มือถือ / iPad แนวตั้ง: เว้นล่างให้แถบนำทางลอยของ AppNav (lg:hidden) ไม่ให้บังข้อความท้ายหน้า
+    <footer className="bg-ink px-4 pt-16 pb-[calc(112px+env(safe-area-inset-bottom))] font-body text-mist sm:px-6 lg:pb-10">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-12">
         <div className="flex flex-wrap justify-between gap-10">
           <div className="flex-[1_1_280px]">

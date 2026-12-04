@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink, Dialog, Spinner } from "@/components/ds";
+import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
+import PageHeader from "@/components/layout/PageHeader";
 import CartItemCard from "@/components/cart/CartItemCard";
 import { shippingFeeFor } from "@/components/cart/cartUtils";
 import { useCart } from "@/components/cart/useCart";
@@ -55,18 +57,19 @@ export default function OnlineCartPage() {
 
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
-      <main className="mx-auto max-w-[1240px] px-4 pt-10 pb-28 sm:px-6 lg:pt-14 lg:pb-24">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-3 lg:mb-10">
-          <div>
-            <h1 className="m-0 font-display text-[40px] font-bold sm:text-[56px]">ตะกร้า</h1>
-            <p className="m-0 mt-1 text-muted">{count} ชิ้น · เลือกจัดส่งหรือมารับที่ร้านได้ตอนชำระเงิน</p>
-          </div>
-          {items.length > 0 && (
-            <Button variant="danger" size="sm" disabled={busyId !== null} onClick={() => setPending({ kind: "all" })}>
-              ล้างตะกร้า
-            </Button>
-          )}
-        </div>
+      <main className="mx-auto max-w-[1240px] px-5 pt-8 pb-44 sm:px-6 lg:pt-14 lg:pb-24">
+        <PageHeader
+          className="mb-5 lg:mb-10"
+          title="ตะกร้า"
+          sub={`${count} ชิ้น · เลือกจัดส่งหรือมารับที่ร้านได้ตอนชำระเงิน`}
+          right={
+            items.length > 0 && (
+              <Button variant="danger" size="sm" disabled={busyId !== null} onClick={() => setPending({ kind: "all" })}>
+                ล้างตะกร้า
+              </Button>
+            )
+          }
+        />
 
         {error && (
           <p role="alert" className="m-0 mb-5 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-danger">
@@ -126,6 +129,15 @@ export default function OnlineCartPage() {
           </div>
         )}
       </main>
+
+      {/* มือถือ/iPad แนวตั้ง: ปุ่มไปชำระเงินลอยเหนือแถบนำทาง ไม่ต้องเลื่อนลงไปหากล่องสรุป */}
+      {items.length > 0 && (
+        <div className={ABOVE_APP_NAV}>
+          <ButtonLink href="/checkout" size="lg" block className="shadow-[0_10px_24px_rgba(168,74,14,0.28)]">
+            ไปชำระเงิน · {count} ชิ้น
+          </ButtonLink>
+        </div>
+      )}
 
       <Dialog
         open={pending !== null}

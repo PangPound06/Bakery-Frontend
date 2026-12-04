@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "@/components/layout/PageHeader";
 import Link from "next/link";
 import { authHeaders } from "@/lib/auth";
 import { paymentMethodLabel, paymentStatusBadge } from "@/lib/payment";
@@ -161,17 +162,7 @@ export default function SearchOrderPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="text-brick hover:text-body flex items-center gap-2 mb-4"
-          >
-            ← กลับหน้าหลัก
-          </Link>
-          <h1 className="text-3xl font-bold text-ink">
-            🔍 ค้นหาคำสั่งซื้อ
-          </h1>
-        </div>
+        <PageHeader className="mb-5 sm:mb-8" title="ค้นหาคำสั่งซื้อ" backHref="/user" backLabel="กลับไปหน้าบัญชี" />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}

@@ -75,14 +75,15 @@ export default function RoundPanel({
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {items.map((item) => {
             const pound = isPoundOption(item.selectedOption);
-            const detail = [item.selectedOption, buffet ? "รวมในบุฟเฟต์" : formatBaht(item.subtotal)]
+            // บุฟเฟต์: ไม่ต้องบอกราคาหรือ "รวมในบุฟเฟต์" ทุกแถว — มีแค่ตัวเลือก (ถ้ามี) ไม่มีก็ไม่แสดงบรรทัดนี้
+            const detail = [item.selectedOption, buffet ? null : formatBaht(item.subtotal)]
               .filter(Boolean)
               .join(" · ");
             return (
               <li key={item.id} className="flex items-center gap-2.5">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold break-words">{item.productName}</span>
-                  <span className="block text-[13px] text-faint">{detail}</span>
+                  {detail && <span className="block text-[13px] text-faint">{detail}</span>}
                 </span>
                 {pound ? (
                   // เค้กปอนด์เปลี่ยนจำนวนไม่ได้ (นับเป็นชิ้นใน stock) — เอาออกแล้วเลือกใหม่

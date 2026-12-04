@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import PageHeader from "@/components/layout/PageHeader";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -103,18 +104,8 @@ export default function FavoritesPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="text-brick hover:text-body flex items-center gap-2 mb-4"
-          >
-            ← กลับหน้าหลัก
-          </Link>
-          <h1 className="text-3xl font-bold text-ink">❤️ รายการโปรด</h1>
-          <p className="text-brick mt-1">
-            สินค้าที่คุณชอบ {favorites.length} รายการ
-          </p>
-        </div>
+        <PageHeader className="mb-5 sm:mb-8" title="รายการโปรด" backHref="/user" backLabel="กลับไปหน้าบัญชี"
+          sub={`สินค้าที่คุณชอบ ${favorites.length} รายการ`} />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}
