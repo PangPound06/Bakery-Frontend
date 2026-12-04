@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Swal from "sweetalert2";
+import { t } from "@/lib/i18n";
 
 interface UserMenuProps {
   user: {
@@ -38,14 +39,14 @@ export default function UserMenu({ user }: UserMenuProps) {
 
   const handleLogout = async () => {
     const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "คุณต้องการออกจากระบบหรือไม่?",
+      title: t("ออกจากระบบ?"),
+      text: t("คุณต้องการออกจากระบบหรือไม่?"),
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#a84a0e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
+      confirmButtonText: t("ออกจากระบบ"),
+      cancelButtonText: t("ยกเลิก"),
     });
 
     if (result.isConfirmed) {
@@ -53,8 +54,8 @@ export default function UserMenu({ user }: UserMenuProps) {
       localStorage.removeItem("user");
 
       await Swal.fire({
-        title: "ออกจากระบบสำเร็จ!",
-        text: "ขอบคุณที่ใช้บริการ 👋",
+        title: t("ออกจากระบบสำเร็จ!"),
+        text: t("ขอบคุณที่ใช้บริการ 👋"),
         icon: "success",
         timer: 1500,
         showConfirmButton: false,
@@ -77,16 +78,16 @@ export default function UserMenu({ user }: UserMenuProps) {
   };
 
   const userMenuItems = [
-    { href: "/user/profile", label: "ข้อมูลส่วนตัว", icon: "profile" },
-    { href: "/user/orders", label: "รายการสั่งซื้อ", icon: "orders" },
-    { href: "/user/search-order", label: "ค้นหาคำสั่งซื้อ", icon: "search" },
-    { href: "/user/reservations", label: "การจองคิว", icon: "reservations" },
-    { href: "/user/favorites", label: "รายการโปรด", icon: "favorites" },
-    { href: "/user/settings", label: "ตั้งค่า", icon: "settings" },
+    { href: "/user/profile", label: t("ข้อมูลส่วนตัว"), icon: "profile" },
+    { href: "/user/orders", label: t("รายการสั่งซื้อ"), icon: "orders" },
+    { href: "/user/search-order", label: t("ค้นหาคำสั่งซื้อ"), icon: "search" },
+    { href: "/user/reservations", label: t("การจองคิว"), icon: "reservations" },
+    { href: "/user/favorites", label: t("รายการโปรด"), icon: "favorites" },
+    { href: "/user/settings", label: t("ตั้งค่า"), icon: "settings" },
   ];
 
   const adminMenuItems = [
-    { href: "/admin/account", label: "ข้อมูลส่วนตัว", icon: "profile" },
+    { href: "/admin/account", label: t("ข้อมูลส่วนตัว"), icon: "profile" },
     { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard" },
   ];
 
@@ -305,7 +306,7 @@ export default function UserMenu({ user }: UserMenuProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-body truncate">
-                  {user.fullname || "ผู้ใช้งาน"}
+                  {user.fullname || t("ผู้ใช้งาน")}
                 </p>
                 <p className="text-xs text-muted truncate">{user.email}</p>
                 {isAdmin && (
@@ -351,7 +352,7 @@ export default function UserMenu({ user }: UserMenuProps) {
                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                 />
               </svg>
-              <span className="font-semibold">ออกจากระบบ</span>
+              <span className="font-semibold">{t("ออกจากระบบ")}</span>
             </button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { Button, ChoiceCard, Dialog } from "@/components/ds";
 import { formatBaht } from "@/lib/dineIn";
 import type { CartItem } from "@/types/cart";
 import { choiceFits, choicesFor, type MenuChoice, type MenuProduct } from "./menu";
+import { t } from "@/lib/i18n";
 
 interface Props {
   product: MenuProduct;
@@ -35,16 +36,16 @@ export default function ChoiceDialog({ product, items, buffet, busy, onConfirm, 
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            ยกเลิก
+            {t("ยกเลิก")}
           </Button>
           <Button disabled={!selected} loading={busy} onClick={() => selected && onConfirm(selected)}>
-            เพิ่มลงรอบนี้
+            {t("เพิ่มลงรอบนี้")}
           </Button>
         </>
       }
     >
-      <p className="m-0 text-[15px] text-subtle">{isCake ? "เลือกขนาดก่อนเพิ่มลงรอบนี้" : "เลือกตัวเลือกก่อนเพิ่มลงรอบนี้"}</p>
-      <div role="radiogroup" aria-label={isCake ? "ขนาด" : "ตัวเลือก"} className="flex flex-col gap-2">
+      <p className="m-0 text-[15px] text-subtle">{isCake ? t("เลือกขนาดก่อนเพิ่มลงรอบนี้") : t("เลือกตัวเลือกก่อนเพิ่มลงรอบนี้")}</p>
+      <div role="radiogroup" aria-label={isCake ? t("ขนาด") : t("ตัวเลือก")} className="flex flex-col gap-2">
         {choices.map((c) => {
           const fits = choiceFits(product, c, items);
           return (
@@ -54,8 +55,8 @@ export default function ChoiceDialog({ product, items, buffet, busy, onConfirm, 
               onSelect={() => setSelectedId(c.id)}
               disabled={!fits}
               title={c.title}
-              description={fits ? c.description : "มีไม่พอสำหรับขนาดนี้"}
-              trailing={buffet ? "รวมในบุฟเฟต์" : formatBaht(c.unitPrice)}
+              description={fits ? c.description : t("มีไม่พอสำหรับขนาดนี้")}
+              trailing={buffet ? t("รวมในบุฟเฟต์") : formatBaht(c.unitPrice)}
             />
           );
         })}

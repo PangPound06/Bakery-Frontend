@@ -7,6 +7,7 @@ import { Button, cx, Dialog } from "@/components/ds";
 import NavIcon, { type NavIconName } from "@/components/layout/NavIcon";
 import PageHeader from "@/components/layout/PageHeader";
 import { displayNameOf, useStoredUser } from "@/lib/useStoredUser";
+import { t } from "@/lib/i18n";
 
 const TILES: { href: string; title: string; sub: string; icon: NavIconName; tone: string; iconTone: string }[] = [
   { href: "/user/reservations", title: "การจองคิว", sub: "การจองของฉัน", icon: "calendar", tone: "bg-warn-soft", iconTone: "text-warn-ink" },
@@ -35,7 +36,7 @@ export default function AccountPage() {
     if (!localStorage.getItem("token")) router.replace("/login");
   }, [router]);
 
-  const name = displayNameOf(user) || "ผู้ใช้งาน";
+  const name = displayNameOf(user) || t("ผู้ใช้งาน");
   const initial = (displayNameOf(user) || user?.email || "?").charAt(0).toUpperCase();
 
   const logout = () => {
@@ -48,9 +49,9 @@ export default function AccountPage() {
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
       <main className="mx-auto flex max-w-[720px] flex-col gap-5 px-5 pt-8 pb-10 sm:px-6 lg:pt-12">
-        <PageHeader title="บัญชี" />
+        <PageHeader title={t("บัญชี")} />
 
-        <section className="flex items-center gap-4 rounded-[24px] border border-line bg-white p-4 sm:p-5" aria-label="โปรไฟล์">
+        <section className="flex items-center gap-4 rounded-[24px] border border-line bg-white p-4 sm:p-5" aria-label={t("โปรไฟล์")}>
           <span className="flex size-14 flex-none items-center justify-center overflow-hidden rounded-full bg-ink text-xl font-bold text-cream">
             {user?.profileImage ? <img src={user.profileImage} alt="" className="size-full object-cover" /> : initial}
           </span>
@@ -62,26 +63,26 @@ export default function AccountPage() {
             href="/user/profile"
             className="flex min-h-10 flex-none items-center rounded-full border border-line-strong px-4 text-[13px] font-semibold hover:border-ink"
           >
-            แก้ไข
+            {t("แก้ไข")}
           </Link>
         </section>
 
-        <nav aria-label="ทางลัดบัญชี" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {TILES.map((t) => (
+        <nav aria-label={t("ทางลัดบัญชี")} className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {TILES.map((tile) => (
             <Link
-              key={t.href}
-              href={t.href}
+              key={tile.href}
+              href={tile.href}
               className={cx(
                 "flex min-h-[112px] flex-col justify-between gap-3 rounded-[22px] p-4 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-0.5",
-                t.tone,
+                tile.tone,
               )}
             >
-              <span className={cx("flex size-10 items-center justify-center rounded-[14px] bg-white", t.iconTone)}>
-                <NavIcon name={t.icon} size={20} />
+              <span className={cx("flex size-10 items-center justify-center rounded-[14px] bg-white", tile.iconTone)}>
+                <NavIcon name={tile.icon} size={20} />
               </span>
               <span>
-                <span className="block text-[15px] leading-normal font-bold">{t.title}</span>
-                <span className="block text-xs text-subtle">{t.sub}</span>
+                <span className="block text-[15px] leading-normal font-bold">{t(tile.title)}</span>
+                <span className="block text-xs text-subtle">{t(tile.sub)}</span>
               </span>
             </Link>
           ))}
@@ -92,7 +93,7 @@ export default function AccountPage() {
             <li key={r.href} className="border-b border-line">
               <Link href={r.href} className="flex min-h-14 items-center gap-3 px-1 text-[15px] hover:text-brick">
                 <NavIcon name={r.icon} size={20} className="text-subtle" />
-                <span className="flex-1">{r.label}</span>
+                <span className="flex-1">{t(r.label)}</span>
                 <NavIcon name="chev" size={18} className="text-faint" />
               </Link>
             </li>
@@ -104,7 +105,7 @@ export default function AccountPage() {
               className="flex min-h-14 w-full items-center gap-3 px-1 text-left text-[15px] font-semibold text-danger"
             >
               <NavIcon name="logout" size={20} />
-              ออกจากระบบ
+              {t("ออกจากระบบ")}
             </button>
           </li>
         </ul>
@@ -113,19 +114,19 @@ export default function AccountPage() {
       <Dialog
         open={confirmLogout}
         onClose={() => setConfirmLogout(false)}
-        title="ออกจากระบบ?"
+        title={t("ออกจากระบบ?")}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirmLogout(false)}>
-              ยกเลิก
+            <Button variant="secondary" onClick={() => setConfirmLogout(false)}>
+              {t("ยกเลิก")}
             </Button>
-            <Button variant="danger" onClick={logout}>
-              ออกจากระบบ
+            <Button variant="dangerSolid" onClick={logout}>
+              {t("ออกจากระบบ")}
             </Button>
           </>
         }
       >
-        <p className="m-0 text-subtle">ตะกร้าและออเดอร์ของคุณยังอยู่ครบ เข้าสู่ระบบใหม่เมื่อไหร่ก็เห็นเหมือนเดิม</p>
+        <p className="m-0 text-subtle">{t("ตะกร้าและออเดอร์ของคุณยังอยู่ครบ เข้าสู่ระบบใหม่เมื่อไหร่ก็เห็นเหมือนเดิม")}</p>
       </Dialog>
     </div>
   );

@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Branch } from "./StoreLocationMap";
+import { t } from "@/lib/i18n";
 
 const StoreLocationMap = dynamic(() => import("./StoreLocationMap"), {
   ssr: false,
   loading: () => (
     <div className="h-full w-full flex items-center justify-center bg-warn-bg text-body text-sm">
-      กำลังโหลดแผนที่...
+      {t("กำลังโหลดแผนที่...")}
     </div>
   ),
 });
@@ -45,30 +46,30 @@ export default function StoreLocationSection() {
           href="/"
           className="inline-flex items-center gap-2 text-brick hover:text-body mb-4"
         >
-          ← กลับหน้าหลัก
+          {t("← กลับหน้าหลัก")}
         </Link>
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <span>📍</span>
           <span className="bg-brick   bg-clip-text text-transparent">
-            ที่ตั้งร้าน
+            {t("ที่ตั้งร้าน")}
           </span>
         </h1>
         <p className="text-brick mt-1">
-          ทั้งหมด {branches.length} สาขา
+          {t("ทั้งหมด")} {branches.length} {t("สาขา")}
         </p>
       </div>
 
       {loading ? (
         <div className="h-[420px] rounded-2xl bg-white/60 flex items-center justify-center text-body">
-          กำลังโหลด...
+          {t("กำลังโหลด...")}
         </div>
       ) : loadFailed ? (
         <div className="h-[200px] rounded-2xl bg-white/60 flex items-center justify-center text-error">
-          โหลดข้อมูลสาขาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง
+          {t("โหลดข้อมูลสาขาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง")}
         </div>
       ) : branches.length === 0 ? (
         <div className="h-[200px] rounded-2xl bg-white/60 flex items-center justify-center text-muted">
-          ยังไม่มีข้อมูลสาขา
+          {t("ยังไม่มีข้อมูลสาขา")}
         </div>
       ) : (
         <div className="grid lg:grid-cols-3 gap-6">
@@ -120,7 +121,7 @@ export default function StoreLocationSection() {
                     onClick={(e) => e.stopPropagation()}
                     className="inline-block mt-3 px-4 py-1.5 rounded-lg bg-brick hover:bg-brick-hover text-white text-sm font-semibold transition-colors"
                   >
-                    นำทางไปสาขานี้
+                    {t("นำทางไปสาขานี้")}
                   </a>
                 </div>
               );

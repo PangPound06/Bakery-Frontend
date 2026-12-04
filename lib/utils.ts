@@ -1,8 +1,9 @@
 import type { ProductOption } from "@/types/product";
+import { t, dateLocale } from "@/lib/i18n";
 
 // แปลงราคาเป็นรูปแบบไทย เช่น 1,234.00
 export const formatPrice = (price: number): string =>
-  price.toLocaleString("th-TH", {
+  price.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -29,7 +30,7 @@ export const getMaxQty = (stockQuantity: number): number =>
 
 /** หน่วยนับของสินค้าตามหมวด — เครื่องดื่ม "แก้ว" · อาหาร "จาน" · เบเกอรี่/เค้ก "ชิ้น" */
 export const servingUnit = (category?: string | null): string =>
-  category === "drink" ? "แก้ว" : category === "food" ? "จาน" : "ชิ้น";
+  category === "drink" ? t("แก้ว") : category === "food" ? t("จาน") : t("ชิ้น");
 
 // คำนวณค่าจัดส่ง
 export const getShippingFee = (total: number): number => {

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import PageHeader from "@/components/layout/PageHeader";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { t, dateLocale } from "@/lib/i18n";
 
 interface FavoriteItem {
   id: number;
@@ -17,7 +18,7 @@ interface FavoriteItem {
 }
 
 const formatPrice = (price: number) =>
-  price.toLocaleString("th-TH", {
+  price.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -95,7 +96,7 @@ export default function FavoritesPage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -104,8 +105,8 @@ export default function FavoritesPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <PageHeader className="mb-5 sm:mb-8" title="รายการโปรด" backHref="/user" backLabel="กลับไปหน้าบัญชี"
-          sub={`สินค้าที่คุณชอบ ${favorites.length} รายการ`} />
+        <PageHeader className="mb-5 sm:mb-8" title={t("รายการโปรด")} backHref="/user" backLabel={t("กลับไปหน้าบัญชี")}
+          sub={t("สินค้าที่คุณชอบ {length} รายการ", { length: favorites.length })} />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}
@@ -116,37 +117,37 @@ export default function FavoritesPage() {
                   href="/user/profile"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>👤</span> ข้อมูลส่วนตัว
+                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
                 </Link>
                 <Link
                   href="/user/orders"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📋</span> รายการสั่งซื้อ
+                  <span>📋</span> {t("รายการสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/search-order"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>🔍</span> ค้นหาคำสั่งซื้อ
+                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/reservations"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📅</span> การจองคิว
+                  <span>📅</span> {t("การจองคิว")}
                 </Link>
                 <Link
                   href="/user/favorites"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
                 >
-                  <span>❤️</span> รายการโปรด
+                  <span>❤️</span> {t("รายการโปรด")}
                 </Link>
                 <Link
                   href="/user/settings"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>⚙️</span> ตั้งค่า
+                  <span>⚙️</span> {t("ตั้งค่า")}
                 </Link>
               </nav>
             </div>
@@ -163,16 +164,16 @@ export default function FavoritesPage() {
                 <div className="text-center py-12">
                   <div className="text-6xl mb-4">💔</div>
                   <h3 className="text-xl font-semibold text-body mb-2">
-                    ยังไม่มีรายการโปรด
+                    {t("ยังไม่มีรายการโปรด")}
                   </h3>
                   <p className="text-muted mb-4">
-                    กดหัวใจ ❤️ ที่หน้ารายละเอียดสินค้าเพื่อเพิ่มเข้ารายการโปรด
+                    {t("กดหัวใจ ❤️ ที่หน้ารายละเอียดสินค้าเพื่อเพิ่มเข้ารายการโปรด")}
                   </p>
                   <Link
                     href="/"
                     className="inline-block px-6 py-3 bg-brick text-white rounded-lg hover:bg-brick-hover"
                   >
-                    🛒 ดูสินค้าทั้งหมด
+                    {t("🛒 ดูสินค้าทั้งหมด")}
                   </Link>
                 </div>
               ) : (
@@ -191,7 +192,7 @@ export default function FavoritesPage() {
                         <button
                           onClick={() => removeFavorite(item.productId)}
                           className="absolute top-2 right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-danger-soft transition-colors"
-                          title="ลบออกจากรายการโปรด"
+                          title={t("ลบออกจากรายการโปรด")}
                         >
                           ❤️
                         </button>
@@ -211,14 +212,14 @@ export default function FavoritesPage() {
                           {item.productName}
                         </h3>
                         <p className="text-lg font-bold text-brick mb-3">
-                          ฿{formatPrice(item.price)}
+                          {t("฿")}{formatPrice(item.price)}
                         </p>
                         <div className="flex gap-2">
                           <Link
                             href={`/${item.category}/${item.productName.replace(/\s+/g, "-")}`}
                             className="flex-1 py-2 text-center border border-line-strong text-body rounded-lg hover:bg-warn-bg transition-colors text-sm font-medium"
                           >
-                            ดูสินค้า
+                            {t("ดูสินค้า")}
                           </Link>
                         </div>
                       </div>

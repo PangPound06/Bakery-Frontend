@@ -5,6 +5,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import Link from "next/link";
 import { authHeaders } from "@/lib/auth";
 import { paymentMethodLabel, paymentStatusBadge } from "@/lib/payment";
+import { t, dateLocale, tIn } from "@/lib/i18n";
 
 interface OrderItem {
   id?: number;
@@ -33,7 +34,7 @@ interface Order {
 }
 
 const formatPrice = (price: number) =>
-  price.toLocaleString("th-TH", {
+  price.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -50,7 +51,7 @@ export default function SearchOrderPage() {
 
   const handleSearch = async () => {
     if (!searchInput.trim()) {
-      setError("กรุณากรอกหมายเลขคำสั่งซื้อ");
+      setError(t("กรุณากรอกหมายเลขคำสั่งซื้อ"));
       return;
     }
     setLoading(true);
@@ -66,9 +67,9 @@ export default function SearchOrderPage() {
       if (data.success) {
         setOrder(data.order);
         setItems(data.items || []);
-      } else setError(data.message || "ไม่พบคำสั่งซื้อ");
+      } else setError(data.message || t("ไม่พบคำสั่งซื้อ"));
     } catch {
-      setError("เกิดข้อผิดพลาด กรุณาลองใหม่");
+      setError(t("เกิดข้อผิดพลาด กรุณาลองใหม่"));
     } finally {
       setLoading(false);
     }
@@ -78,36 +79,36 @@ export default function SearchOrderPage() {
     switch (status) {
       case "pending":
         return {
-          text: "รอดำเนินการ",
+          text: t("รอดำเนินการ"),
           bg: "bg-warn-soft text-body",
           icon: "⏳",
         };
       case "confirmed":
         return {
-          text: "ยืนยันแล้ว",
+          text: t("ยืนยันแล้ว"),
           bg: "bg-new-soft text-new-ink",
           icon: "✅",
         };
       case "preparing":
         return {
-          text: "กำลังเตรียม",
+          text: t("กำลังเตรียม"),
           bg: "bg-new-soft text-new-ink",
           icon: "👨‍🍳",
         };
       case "shipping":
         return {
-          text: "กำลังจัดส่ง",
+          text: t("กำลังจัดส่ง"),
           bg: "bg-new-soft text-new-ink",
           icon: "🚚",
         };
       case "delivered":
         return {
-          text: "จัดส่งแล้ว",
+          text: t("จัดส่งแล้ว"),
           bg: "bg-success-soft text-success",
           icon: "📦",
         };
       case "cancelled":
-        return { text: "ยกเลิก", bg: "bg-danger-soft text-danger", icon: "❌" };
+        return { text: t("ยกเลิก"), bg: "bg-danger-soft text-danger", icon: "❌" };
       default:
         return { text: status, bg: "bg-sand text-body", icon: "📋" };
     }
@@ -117,7 +118,7 @@ export default function SearchOrderPage() {
     const dateObj = new Date(dateStr);
 
     // 1. ดึงเฉพาะส่วนวันที่ (ที่ทำงานได้ตรงเวลา)
-    const datePart = dateObj.toLocaleString("th-TH", {
+    const datePart = dateObj.toLocaleString(dateLocale(), {
       day: "2-digit", // หรือ "numeric" ตามต้องการ
       month: "short",
       year: "numeric",
@@ -125,7 +126,7 @@ export default function SearchOrderPage() {
     });
 
     // 2. ดึงเฉพาะส่วนเวลา (ที่ทำงานได้ตรงเวลา)
-    const timePart = dateObj.toLocaleString("th-TH", {
+    const timePart = dateObj.toLocaleString(dateLocale(), {
       hour: "2-digit",
       minute: "2-digit",
       timeZone: "Asia/Bangkok",
@@ -153,7 +154,7 @@ export default function SearchOrderPage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -162,7 +163,7 @@ export default function SearchOrderPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <PageHeader className="mb-5 sm:mb-8" title="ค้นหาคำสั่งซื้อ" backHref="/user" backLabel="กลับไปหน้าบัญชี" />
+        <PageHeader className="mb-5 sm:mb-8" title={t("ค้นหาคำสั่งซื้อ")} backHref="/user" backLabel={t("กลับไปหน้าบัญชี")} />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}
@@ -173,37 +174,37 @@ export default function SearchOrderPage() {
                   href="/user/profile"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>👤</span> ข้อมูลส่วนตัว
+                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
                 </Link>
                 <Link
                   href="/user/orders"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📋</span> รายการสั่งซื้อ
+                  <span>📋</span> {t("รายการสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/search-order"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
                 >
-                  <span>🔍</span> ค้นหาคำสั่งซื้อ
+                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/reservations"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📅</span> การจองคิว
+                  <span>📅</span> {t("การจองคิว")}
                 </Link>
                 <Link
                   href="/user/favorites"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>❤️</span> รายการโปรด
+                  <span>❤️</span> {t("รายการโปรด")}
                 </Link>
                 <Link
                   href="/user/settings"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>⚙️</span> ตั้งค่า
+                  <span>⚙️</span> {t("ตั้งค่า")}
                 </Link>
               </nav>
             </div>
@@ -212,7 +213,7 @@ export default function SearchOrderPage() {
           <div className="md:col-span-3 space-y-4">
             <div className="bg-white rounded-2xl shadow-lg p-6">
               <label className="block text-sm font-medium text-body mb-2">
-                กรอกหมายเลขคำสั่งซื้อ
+                {t("กรอกหมายเลขคำสั่งซื้อ")}
               </label>
               <div className="flex gap-3">
                 <input
@@ -220,7 +221,7 @@ export default function SearchOrderPage() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                  placeholder="เช่น ORD123456789"
+                  placeholder={t("เช่น ORD123456789")}
                   className="flex-1 px-4 py-3 bg-warn-bg border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-brick text-ink placeholder-faint"
                 />
                 <button
@@ -228,7 +229,7 @@ export default function SearchOrderPage() {
                   disabled={loading}
                   className="px-6 py-3 bg-brick hover:bg-brick-hover text-white rounded-full font-medium transition-all disabled:opacity-50"
                 >
-                  {loading ? "⏳" : "ค้นหา"}
+                  {loading ? "⏳" : t("ค้นหา")}
                 </button>
               </div>
               {error && <p className="text-error text-sm mt-2">⚠️ {error}</p>}
@@ -238,7 +239,7 @@ export default function SearchOrderPage() {
               <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
                 <div className="flex items-center justify-between p-5 bg-brick">
                   <h2 className="text-lg font-bold text-white">
-                    📋 คำสั่งซื้อ #{ordCode}
+                    {t("📋 คำสั่งซื้อ #")}{ordCode}
                   </h2>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadge(order.orderStatus).bg}`}
@@ -250,7 +251,7 @@ export default function SearchOrderPage() {
 
                 <div className="p-6 space-y-5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted">วันที่สั่งซื้อ</span>
+                    <span className="text-muted">{t("วันที่สั่งซื้อ")}</span>
                     <span className="font-medium text-body">
                       {formatDate(order.createdAt)}
                     </span>
@@ -258,7 +259,7 @@ export default function SearchOrderPage() {
 
                   <div>
                     <p className="text-sm font-semibold text-body mb-3">
-                      🛒 รายการสินค้า
+                      {t("🛒 รายการสินค้า")}
                     </p>
                     <div className="space-y-2">
                       {items.map((item, i) => {
@@ -280,12 +281,12 @@ export default function SearchOrderPage() {
                                 </span>
                               )}
                               <p className="text-xs text-muted mt-0.5">
-                                ฿{formatPrice(item.price)} × {item.quantity}{" "}
-                                {isPound ? "ออเดอร์" : "ชิ้น"}
+                                {t("฿")}{formatPrice(item.price)} × {item.quantity}{" "}
+                                {isPound ? tIn("หน่วย", "ออเดอร์") : t("ชิ้น")}
                               </p>
                             </div>
                             <p className="font-semibold text-brick">
-                              ฿{formatPrice(displayTotal)}
+                              {t("฿")}{formatPrice(displayTotal)}
                             </p>
                           </div>
                         );
@@ -295,39 +296,39 @@ export default function SearchOrderPage() {
 
                   <div className="border-t pt-4 space-y-2">
                     <div className="flex justify-between text-sm text-ink">
-                      <span>ยอดรวมสินค้า</span>
-                      <span>฿{formatPrice(order.subtotal ?? order.total)}</span>
+                      <span>{t("ยอดรวมสินค้า")}</span>
+                      <span>{t("฿")}{formatPrice(order.subtotal ?? order.total)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-ink">
-                      <span>ค่าจัดส่ง</span>
+                      <span>{t("ค่าจัดส่ง")}</span>
                       <span
                         className={
                           order.shipping > 0 ? "text-error" : "text-ok"
                         }
                       >
                         {order.shipping > 0
-                          ? `฿${order.shipping.toLocaleString()}`
-                          : "ฟรี"}
+                          ? t("฿{v0}", { v0: order.shipping.toLocaleString() })
+                          : t("ฟรี")}
                       </span>
                     </div>
                     <div className="flex justify-between text-lg font-bold border-t pt-2">
-                      <span className="text-ink">ยอดรวมทั้งหมด</span>
+                      <span className="text-ink">{t("ยอดรวมทั้งหมด")}</span>
                       <span className="text-brick">
-                        ฿{formatPrice(order.total)}
+                        {t("฿")}{formatPrice(order.total)}
                       </span>
                     </div>
                   </div>
 
                   <div className="border-t pt-4">
                     <p className="text-sm font-semibold text-body mb-2">
-                      💰 การชำระเงิน
+                      {t("💰 การชำระเงิน")}
                     </p>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted">วิธีชำระเงิน</span>
+                      <span className="text-muted">{t("วิธีชำระเงิน")}</span>
                       <span>{paymentMethodLabel(order.paymentMethod)}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm mt-1">
-                      <span className="text-muted">สถานะ</span>
+                      <span className="text-muted">{t("สถานะ")}</span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${paymentStatusBadge(order.paymentStatus).className}`}
                       >
@@ -338,30 +339,30 @@ export default function SearchOrderPage() {
 
                   <div className="border-t pt-4">
                     <p className="text-sm font-semibold text-body mb-2">
-                      📦 ข้อมูลการจัดส่ง
+                      {t("📦 ข้อมูลการจัดส่ง")}
                     </p>
                     <div className="bg-sand rounded-lg p-3 space-y-1 text-sm">
                       <p>
-                        <span className="text-muted">ชื่อผู้รับ:</span>{" "}
+                        <span className="text-muted">{t("ชื่อผู้รับ:")}</span>{" "}
                         <span className="font-medium">
                           {order.receiverName}
                         </span>
                       </p>
                       <p>
-                        <span className="text-muted">เบอร์โทร:</span>{" "}
+                        <span className="text-muted">{t("เบอร์โทร:")}</span>{" "}
                         <span className="font-medium">
                           {order.receiverPhone}
                         </span>
                       </p>
                       <p>
-                        <span className="text-muted">ที่อยู่:</span>{" "}
+                        <span className="text-muted">{t("ที่อยู่:")}</span>{" "}
                         <span className="font-medium">
-                          {order.receiverAddress ?? "แสดงเฉพาะเจ้าของคำสั่งซื้อที่เข้าสู่ระบบ"}
+                          {order.receiverAddress ?? t("แสดงเฉพาะเจ้าของคำสั่งซื้อที่เข้าสู่ระบบ")}
                         </span>
                       </p>
                       {order.note && (
                         <p>
-                          <span className="text-muted">หมายเหตุ:</span>{" "}
+                          <span className="text-muted">{t("หมายเหตุ:")}</span>{" "}
                           <span className="font-medium">{order.note}</span>
                         </p>
                       )}

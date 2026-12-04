@@ -1,4 +1,5 @@
 import type { CartItem } from "@/types/cart";
+import { dateLocale } from "@/lib/i18n";
 
 /** stock 9999 = สินค้าทำสด ไม่นับ stock */
 export const FRESH_STOCK = 9999;
@@ -6,7 +7,7 @@ export const FRESH_STOCK = 9999;
 export const FRESH_MAX_PER_PRODUCT = 10;
 
 export const formatPrice = (price: number) =>
-  price.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  price.toLocaleString(dateLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** เค้กปอนด์เปลี่ยนจำนวนในตะกร้าไม่ได้ — ต้องกลับไปเลือกขนาดใหม่ที่หน้าสินค้า */
 export const isPoundOption = (option?: string | null) => option?.includes("ปอนด์") ?? false;

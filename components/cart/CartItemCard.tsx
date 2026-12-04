@@ -4,6 +4,7 @@ import { QuantityStepper, Spinner } from "@/components/ds";
 import { formatBaht } from "@/lib/dineIn";
 import type { CartItem } from "@/types/cart";
 import { canIncrease, FRESH_STOCK, isPoundOption } from "./cartUtils";
+import { t } from "@/lib/i18n";
 
 interface Props {
   item: CartItem;
@@ -18,7 +19,7 @@ interface Props {
 /** สินค้า 1 แถวในตะกร้า — เค้กปอนด์เปลี่ยนจำนวนไม่ได้ ต้องลบแล้วเลือกขนาดใหม่ */
 export default function CartItemCard({ item, allItems, busy, onQuantity, onRemove }: Props) {
   const pound = isPoundOption(item.selectedOption);
-  const stockNote = item.stock === FRESH_STOCK ? "ทำสด · สูงสุด 10" : `เหลือ ${item.stock} ชิ้น`;
+  const stockNote = item.stock === FRESH_STOCK ? t("ทำสด · สูงสุด 10") : t("เหลือ {stock} ชิ้น", { stock: item.stock });
 
   return (
     <li className="flex flex-wrap items-center gap-4 rounded-[28px] border border-line bg-white p-3.5 sm:gap-5">
@@ -34,7 +35,7 @@ export default function CartItemCard({ item, allItems, busy, onQuantity, onRemov
           <p className="m-0 mt-1 text-sm text-muted">{[item.selectedOption, stockNote].filter(Boolean).join(" · ")}</p>
         )}
         <p className="m-0 mt-2.5 font-semibold">{formatBaht(item.subtotal)}</p>
-        {pound && <p className="m-0 mt-1 text-xs text-muted">เค้กปอนด์เปลี่ยนจำนวนไม่ได้ — ลบแล้วเลือกขนาดใหม่ที่หน้าสินค้า</p>}
+        {pound && <p className="m-0 mt-1 text-xs text-muted">{t("เค้กปอนด์เปลี่ยนจำนวนไม่ได้ — ลบแล้วเลือกขนาดใหม่ที่หน้าสินค้า")}</p>}
       </div>
       <div className="flex items-center gap-3">
         {busy && <Spinner className="size-4 text-brick" />}
@@ -52,7 +53,7 @@ export default function CartItemCard({ item, allItems, busy, onQuantity, onRemov
         )}
         <button
           type="button"
-          aria-label={`ลบ ${item.productName}`}
+          aria-label={t("ลบ {productName}", { productName: item.productName })}
           onClick={onRemove}
           disabled={busy}
           className="flex size-11 items-center justify-center rounded-full bg-sand text-muted transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick disabled:opacity-50"

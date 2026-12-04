@@ -16,6 +16,7 @@ import {
   paymentMethodLabel,
   paymentStatusBadge,
 } from "@/lib/payment";
+import { t, dateLocale, tIn } from "@/lib/i18n";
 
 interface OrderItem {
   id: number;
@@ -52,7 +53,7 @@ interface Order {
 }
 
 const formatPrice = (price: number) =>
-  price.toLocaleString("th-TH", {
+  price.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -210,14 +211,14 @@ export default function OrdersPage() {
 
   const handleCancelOrder = async (orderId: number) => {
     const result = await Swal.fire({
-      title: "ยกเลิกคำสั่งซื้อ?",
-      text: "ต้องการยกเลิกคำสั่งซื้อนี้หรือไม่?",
+      title: t("ยกเลิกคำสั่งซื้อ?"),
+      text: t("ต้องการยกเลิกคำสั่งซื้อนี้หรือไม่?"),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#b3261e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ยืนยันยกเลิก",
-      cancelButtonText: "ไม่ยกเลิก",
+      confirmButtonText: t("ยืนยันยกเลิก"),
+      cancelButtonText: t("ไม่ยกเลิก"),
     });
     if (!result.isConfirmed) return;
     try {
@@ -232,8 +233,8 @@ export default function OrdersPage() {
       const data = await response.json();
       if (data.success) {
         await Swal.fire({
-          title: "ยกเลิกสำเร็จ!",
-          text: "ยกเลิกคำสั่งซื้อเรียบร้อยแล้ว",
+          title: t("ยกเลิกสำเร็จ!"),
+          text: t("ยกเลิกคำสั่งซื้อเรียบร้อยแล้ว"),
           icon: "success",
           confirmButtonColor: "#a84a0e",
           timer: 2000,
@@ -243,16 +244,16 @@ export default function OrdersPage() {
         setSelectedOrder(null);
       } else {
         await Swal.fire({
-          title: "เกิดข้อผิดพลาด",
-          text: data.error || data.message || "ไม่สามารถยกเลิกได้",
+          title: t("เกิดข้อผิดพลาด"),
+          text: data.error || data.message || t("ไม่สามารถยกเลิกได้"),
           icon: "error",
           confirmButtonColor: "#a84a0e",
         });
       }
     } catch {
       await Swal.fire({
-        title: "เกิดข้อผิดพลาด",
-        text: "ไม่สามารถยกเลิกได้",
+        title: t("เกิดข้อผิดพลาด"),
+        text: t("ไม่สามารถยกเลิกได้"),
         icon: "error",
         confirmButtonColor: "#a84a0e",
       });
@@ -285,8 +286,8 @@ export default function OrdersPage() {
       setCancelTarget(order);
     } catch {
       await Swal.fire({
-        title: "โหลดรายการสินค้าไม่สำเร็จ",
-        text: "ลองใหม่อีกครั้ง",
+        title: t("โหลดรายการสินค้าไม่สำเร็จ"),
+        text: t("ลองใหม่อีกครั้ง"),
         icon: "error",
         confirmButtonColor: "#a84a0e",
       });
@@ -297,42 +298,42 @@ export default function OrdersPage() {
     switch (status) {
       case "pending":
         return {
-          text: "รอดำเนินการ",
+          text: t("รอดำเนินการ"),
           bg: "bg-warn-soft text-body",
           icon: "⏳",
         };
       case "confirmed":
         return {
-          text: "ยืนยันแล้ว",
+          text: t("ยืนยันแล้ว"),
           bg: "bg-new-soft text-new-ink",
           icon: "✅",
         };
       case "preparing":
         return {
-          text: "กำลังเตรียม",
+          text: t("กำลังเตรียม"),
           bg: "bg-new-soft text-new-ink",
           icon: "👨‍🍳",
         };
       case "shipping":
         return {
-          text: "กำลังจัดส่ง",
+          text: t("กำลังจัดส่ง"),
           bg: "bg-new-soft text-new-ink",
           icon: "🚚",
         };
       case "delivered":
         return {
-          text: "จัดส่งแล้ว",
+          text: t("จัดส่งแล้ว"),
           bg: "bg-success-soft text-success",
           icon: "📦",
         };
       case "cancel_requested":
         return {
-          text: "รอร้านพิจารณาคำขอยกเลิก",
+          text: t("รอร้านพิจารณาคำขอยกเลิก"),
           bg: "bg-warn-soft text-body",
           icon: "⏸️",
         };
       case "cancelled":
-        return { text: "ยกเลิก", bg: "bg-danger-soft text-danger", icon: "❌" };
+        return { text: t("ยกเลิก"), bg: "bg-danger-soft text-danger", icon: "❌" };
       default:
         return { text: status, bg: "bg-sand text-body", icon: "📋" };
     }
@@ -342,7 +343,7 @@ export default function OrdersPage() {
     const dateObj = new Date(dateStr);
 
     // 1. ดึงเฉพาะส่วนวันที่ (ที่ทำงานได้ตรงเวลา)
-    const datePart = dateObj.toLocaleString("th-TH", {
+    const datePart = dateObj.toLocaleString(dateLocale(), {
       day: "2-digit", // หรือ "numeric" ตามต้องการ
       month: "short",
       year: "numeric",
@@ -350,7 +351,7 @@ export default function OrdersPage() {
     });
 
     // 2. ดึงเฉพาะส่วนเวลา (ที่ทำงานได้ตรงเวลา)
-    const timePart = dateObj.toLocaleString("th-TH", {
+    const timePart = dateObj.toLocaleString(dateLocale(), {
       hour: "2-digit",
       minute: "2-digit",
       timeZone: "Asia/Bangkok",
@@ -430,7 +431,7 @@ export default function OrdersPage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -441,11 +442,11 @@ export default function OrdersPage() {
       <div className="max-w-4xl mx-auto px-4">
         <PageHeader
           className="mb-5 sm:mb-8"
-          title="ออเดอร์"
+          title={t("ออเดอร์")}
           sub={
             tab === "active"
-              ? `กำลังดำเนินการ ${activeOrders.length} รายการ`
-              : `คำสั่งซื้อทั้งหมด ${filteredOrders.length} รายการ`
+              ? t("กำลังดำเนินการ {length} รายการ", { length: activeOrders.length })
+              : t("คำสั่งซื้อทั้งหมด {length} รายการ", { length: filteredOrders.length })
           }
         />
 
@@ -458,48 +459,48 @@ export default function OrdersPage() {
                   href="/user/profile"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>👤</span> ข้อมูลส่วนตัว
+                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
                 </Link>
                 <Link
                   href="/user/orders"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
                 >
-                  <span>📋</span> รายการสั่งซื้อ
+                  <span>📋</span> {t("รายการสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/search-order"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>🔍</span> ค้นหาคำสั่งซื้อ
+                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/reservations"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📅</span> การจองคิว
+                  <span>📅</span> {t("การจองคิว")}
                 </Link>
                 <Link
                   href="/user/favorites"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>❤️</span> รายการโปรด
+                  <span>❤️</span> {t("รายการโปรด")}
                 </Link>
                 <Link
                   href="/user/settings"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>⚙️</span> ตั้งค่า
+                  <span>⚙️</span> {t("ตั้งค่า")}
                 </Link>
               </nav>
             </div>
           </div>
 
           <div className="md:col-span-3 space-y-4">
-            <div role="tablist" aria-label="ออเดอร์" className="grid grid-cols-2 rounded-full bg-sand p-1">
+            <div role="tablist" aria-label={t("ออเดอร์")} className="grid grid-cols-2 rounded-full bg-sand p-1">
               {(
                 [
-                  ["active", "กำลังดำเนินการ"],
-                  ["history", "ประวัติ"],
+                  ["active", t("กำลังดำเนินการ")],
+                  ["history", t("ประวัติ")],
                 ] as const
               ).map(([key, label]) => (
                 <button
@@ -527,11 +528,11 @@ export default function OrdersPage() {
                   return (
                     <>
                       <Button variant="secondary" size="sm" onClick={() => fetchOrderDetail(order.id)}>
-                        ดูรายละเอียด
+                        {t("ดูรายละเอียด")}
                       </Button>
                       {canCancel(order) && (
                         <Button variant="danger" size="sm" onClick={() => startCancel(order)}>
-                          {isPaid(order.paymentStatus) ? "ขอยกเลิก" : "ยกเลิก"}
+                          {isPaid(order.paymentStatus) ? t("ขอยกเลิก") : t("ยกเลิก")}
                         </Button>
                       )}
                     </>
@@ -544,16 +545,16 @@ export default function OrdersPage() {
             <div className="bg-white rounded-2xl shadow-lg p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-ink flex items-center gap-1 mr-1">
-                  📅 ช่วงเวลา:
+                  {t("📅 ช่วงเวลา:")}
                 </span>
                 {[
-                  { key: "today", label: "วันนี้" },
-                  { key: "7d", label: "7 วัน" },
-                  { key: "30d", label: "30 วัน" },
-                  { key: "month", label: "เดือนนี้" },
-                  { key: "year", label: "ปีนี้" },
-                  { key: "all", label: "ทั้งหมด" },
-                  { key: "custom", label: "กำหนดเอง" },
+                  { key: "today", label: t("วันนี้") },
+                  { key: "7d", label: t("7 วัน") },
+                  { key: "30d", label: t("30 วัน") },
+                  { key: "month", label: t("เดือนนี้") },
+                  { key: "year", label: t("ปีนี้") },
+                  { key: "all", label: t("ทั้งหมด") },
+                  { key: "custom", label: t("กำหนดเอง") },
                 ].map((r) => (
                   <button
                     key={r.key}
@@ -571,7 +572,7 @@ export default function OrdersPage() {
               {dateRange === "custom" && (
                 <div className="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-line">
                   <label className="text-sm text-subtle flex items-center gap-2">
-                    จาก
+                    {t("จาก")}
                     <input
                       type="date"
                       value={customFrom}
@@ -580,7 +581,7 @@ export default function OrdersPage() {
                     />
                   </label>
                   <label className="text-sm text-subtle flex items-center gap-2">
-                    ถึง
+                    {t("ถึง")}
                     <input
                       type="date"
                       value={customTo}
@@ -595,12 +596,12 @@ export default function OrdersPage() {
             <div className="bg-white rounded-2xl shadow-lg p-4">
               <div className="flex flex-wrap gap-2">
                 {[
-                  { value: "all", label: "ทั้งหมด" },
-                  { value: "pending", label: "⏳ รอดำเนินการ" },
-                  { value: "confirmed", label: "✅ ยืนยันแล้ว" },
-                  { value: "shipping", label: "🚚 กำลังจัดส่ง" },
-                  { value: "delivered", label: "📦 คำสั่งซื้อเสร็จสิ้น" },
-                  { value: "cancelled", label: "❌ ยกเลิก" },
+                  { value: "all", label: t("ทั้งหมด") },
+                  { value: "pending", label: t("⏳ รอดำเนินการ") },
+                  { value: "confirmed", label: t("✅ ยืนยันแล้ว") },
+                  { value: "shipping", label: t("🚚 กำลังจัดส่ง") },
+                  { value: "delivered", label: t("📦 คำสั่งซื้อเสร็จสิ้น") },
+                  { value: "cancelled", label: t("❌ ยกเลิก") },
                 ].map((filter) => (
                   <button
                     key={filter.value}
@@ -619,12 +620,12 @@ export default function OrdersPage() {
             {filteredOrders.length === 0 ? (
               <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
                 <div className="text-6xl mb-4">📭</div>
-                <p className="text-muted text-lg">ไม่มีคำสั่งซื้อ</p>
+                <p className="text-muted text-lg">{t("ไม่มีคำสั่งซื้อ")}</p>
                 <Link
                   href="/"
                   className="inline-block mt-4 px-6 py-3 bg-brick text-white rounded-xl hover:bg-brick-hover transition-colors"
                 >
-                  🛒 เลือกซื้อสินค้า
+                  {t("🛒 เลือกซื้อสินค้า")}
                 </Link>
               </div>
             ) : (
@@ -636,26 +637,27 @@ export default function OrdersPage() {
                     key={order.id}
                     className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
                   >
-                    <div className="flex items-center justify-between p-4 bg-sand border-b">
-                      <div className="flex items-center gap-3">
+                    {/* มือถือ: เลข/วันที่บรรทัดบน ป้ายสถานะเรียงบรรทัดล่าง (ป้ายไม่ตัดคำ) · จอกว้าง: อยู่บรรทัดเดียวกัน */}
+                    <div className="flex flex-col gap-3 p-4 bg-sand border-b sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-center gap-3">
                         <span className="text-2xl">{status.icon}</span>
                         <div>
                           <p className="font-semibold text-body">
-                            คำสั่งซื้อ #{order.ordCode}
+                            {t("คำสั่งซื้อ #")}{order.ordCode}
                           </p>
                           <p className="text-xs text-muted">
                             {formatDate(order.createdAt)}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${status.bg}`}
+                          className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium ${status.bg}`}
                         >
                           {status.text}
                         </span>
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${payment.className}`}
+                          className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium ${payment.className}`}
                         >
                           {payment.text}
                         </span>
@@ -668,12 +670,12 @@ export default function OrdersPage() {
                             {paymentMethodLabel(order.paymentMethod)}
                           </p>
                           <p className="text-sm text-muted">
-                            จัดส่งถึง: {order.receiverName}
+                            {t("จัดส่งถึง:")} {order.receiverName}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="text-2xl font-bold text-brick">
-                            ฿{formatPrice(order.total)}
+                            {t("฿")}{formatPrice(order.total)}
                           </p>
                         </div>
                       </div>
@@ -682,14 +684,14 @@ export default function OrdersPage() {
                           onClick={() => fetchOrderDetail(order.id)}
                           className="flex-1 px-4 py-2 bg-warn-soft text-body rounded-lg hover:bg-warn-line transition-colors text-sm font-medium"
                         >
-                          🔍 ดูรายละเอียด
+                          {t("🔍 ดูรายละเอียด")}
                         </button>
                         {canCancel(order) && (
                           <button
                             onClick={() => startCancel(order)}
                             className="px-4 py-2 bg-danger-soft text-error rounded-lg hover:bg-danger-line transition-colors text-sm font-medium"
                           >
-                            {isPaid(order.paymentStatus) ? "ขอยกเลิก" : "ยกเลิก"}
+                            {isPaid(order.paymentStatus) ? t("ขอยกเลิก") : t("ยกเลิก")}
                           </button>
                         )}
                       </div>
@@ -726,7 +728,7 @@ export default function OrdersPage() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 bg-brick rounded-t-2xl">
               <h2 className="text-xl font-bold text-white">
-                📋 คำสั่งซื้อ #{selectedOrder.ordCode}
+                {t("📋 คำสั่งซื้อ #")}{selectedOrder.ordCode}
               </h2>
               <button
                 onClick={() => setSelectedOrder(null)}
@@ -751,12 +753,12 @@ export default function OrdersPage() {
             {loadingDetail ? (
               <div className="p-12 text-center">
                 <div className="w-10 h-10 border-4 border-brick border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-muted">กำลังโหลด...</p>
+                <p className="text-muted">{t("กำลังโหลด...")}</p>
               </div>
             ) : (
               <div className="p-6 space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted">สถานะ</span>
+                  <span className="text-sm text-muted">{t("สถานะ")}</span>
                   <span
                     className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(selectedOrder.orderStatus).bg}`}
                   >
@@ -765,7 +767,7 @@ export default function OrdersPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted">วันที่สั่งซื้อ</span>
+                  <span className="text-sm text-muted">{t("วันที่สั่งซื้อ")}</span>
                   <span className="text-sm font-medium text-body">
                     {formatDate(selectedOrder.createdAt)}
                   </span>
@@ -773,7 +775,7 @@ export default function OrdersPage() {
 
                 <div>
                   <p className="text-sm font-semibold text-body mb-3">
-                    🛒 รายการสินค้า
+                    {t("🛒 รายการสินค้า")}
                   </p>
                   <div className="space-y-2">
                     {orderItems.map((item) => {
@@ -805,17 +807,17 @@ export default function OrdersPage() {
                             )}
                             {cancelled > 0 && (
                               <span className="inline-block px-2 py-0.5 bg-danger-soft text-error text-xs rounded-full mt-0.5 ml-1">
-                                ยกเลิกแล้ว {cancelled}{" "}
-                                {isPound ? "ออเดอร์" : "ชิ้น"}
+                                {t("ยกเลิกแล้ว")} {cancelled}{" "}
+                                {isPound ? tIn("หน่วย", "ออเดอร์") : t("ชิ้น")}
                               </span>
                             )}
                             <p className="text-xs text-muted mt-0.5">
                               {allCancelled ? (
-                                "ยกเลิกทั้งรายการแล้ว"
+                                t("ยกเลิกทั้งรายการแล้ว")
                               ) : (
                                 <>
-                                  ฿{formatPrice(item.price)} × {active}{" "}
-                                  {isPound ? "ออเดอร์" : "ชิ้น"}
+                                  {t("฿")}{formatPrice(item.price)} × {active}{" "}
+                                  {isPound ? tIn("หน่วย", "ออเดอร์") : t("ชิ้น")}
                                 </>
                               )}
                             </p>
@@ -825,7 +827,7 @@ export default function OrdersPage() {
                               allCancelled ? "text-muted" : "text-brick"
                             }`}
                           >
-                            ฿{formatPrice(displayTotal)}
+                            {t("฿")}{formatPrice(displayTotal)}
                           </p>
                         </div>
                       );
@@ -835,33 +837,33 @@ export default function OrdersPage() {
 
                 <div className="border-t pt-4 space-y-2">
                   <div className="flex justify-between text-sm text-ink">
-                    <span>ยอดรวมสินค้า</span>
-                    <span>฿{formatPrice(selectedOrder.subtotal)}</span>
+                    <span>{t("ยอดรวมสินค้า")}</span>
+                    <span>{t("฿")}{formatPrice(selectedOrder.subtotal)}</span>
                   </div>
                   <div className="flex justify-between text-sm text-ink">
-                    <span>ค่าจัดส่ง</span>
+                    <span>{t("ค่าจัดส่ง")}</span>
                     <span className="text-ok">
                       {selectedOrder.shipping > 0
-                        ? `฿${formatPrice(selectedOrder.shipping)}`
-                        : "ฟรี"}
+                        ? t("฿{v0}", { v0: formatPrice(selectedOrder.shipping) })
+                        : t("ฟรี")}
                     </span>
                   </div>
                   <div className="flex justify-between text-lg font-bold border-t pt-2">
-                    <span className="text-ink">ยอดรวมทั้งหมด</span>
+                    <span className="text-ink">{t("ยอดรวมทั้งหมด")}</span>
                     <span className="text-brick">
-                      ฿{formatPrice(selectedOrder.total)}
+                      {t("฿")}{formatPrice(selectedOrder.total)}
                     </span>
                   </div>
                   {(selectedOrder.refundedAmount ?? 0) > 0 && (
                     <div className="bg-danger-soft border border-danger-line rounded-lg px-3 py-2 mt-1">
                       <div className="flex justify-between text-sm text-error font-medium">
-                        <span>คืนเงินให้คุณแล้ว</span>
+                        <span>{t("คืนเงินให้คุณแล้ว")}</span>
                         <span>
-                          ฿{formatPrice(selectedOrder.refundedAmount ?? 0)}
+                          {t("฿")}{formatPrice(selectedOrder.refundedAmount ?? 0)}
                         </span>
                       </div>
                       <p className="text-xs text-danger-line mt-0.5">
-                        ยอดรวมด้านบนคือรายการที่เหลือหลังหักรายการที่ยกเลิกออกแล้ว
+                        {t("ยอดรวมด้านบนคือรายการที่เหลือหลังหักรายการที่ยกเลิกออกแล้ว")}
                       </p>
                     </div>
                   )}
@@ -869,16 +871,16 @@ export default function OrdersPage() {
 
                 <div className="border-t pt-4">
                   <p className="text-sm font-semibold text-body mb-2">
-                    💰 การชำระเงิน
+                    {t("💰 การชำระเงิน")}
                   </p>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted">วิธีชำระเงิน</span>
+                    <span className="text-muted">{t("วิธีชำระเงิน")}</span>
                     <span>
                       {paymentMethodLabel(selectedOrder.paymentMethod)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm mt-1">
-                    <span className="text-muted">สถานะ</span>
+                    <span className="text-muted">{t("สถานะ")}</span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-xs font-medium ${paymentStatusBadge(selectedOrder.paymentStatus).className}`}
                     >
@@ -889,36 +891,36 @@ export default function OrdersPage() {
 
                 <div className="border-t pt-4">
                   <p className="text-sm font-semibold text-body mb-2">
-                    📦 ข้อมูลการจัดส่ง
+                    {t("📦 ข้อมูลการจัดส่ง")}
                   </p>
                   <div className="bg-sand rounded-lg p-3 space-y-1 text-sm">
                     <p>
-                      <span className="text-muted">ชื่อผู้รับ:</span>{" "}
+                      <span className="text-muted">{t("ชื่อผู้รับ:")}</span>{" "}
                       <span className="font-medium">
                         {getCustomerName(selectedOrder)}
                       </span>
                     </p>
                     <p>
-                      <span className="text-muted">เบอร์โทร:</span>{" "}
+                      <span className="text-muted">{t("เบอร์โทร:")}</span>{" "}
                       <span className="font-medium">
                         {selectedOrder.receiverPhone}
                       </span>
                     </p>
                     {selectedOrder.orderType !== "dine-in" && (
                       <p>
-                        <span className="text-muted">รับสินค้า:</span>{" "}
+                        <span className="text-muted">{t("รับสินค้า:")}</span>{" "}
                         <span className="font-medium">{receiveSummary(selectedOrder)}</span>
                       </p>
                     )}
                     <p>
-                      <span className="text-muted">ที่อยู่:</span>{" "}
+                      <span className="text-muted">{t("ที่อยู่:")}</span>{" "}
                       <span className="font-medium">
                         {selectedOrder.receiverAddress}
                       </span>
                     </p>
                     {selectedOrder.note && (
                       <p>
-                        <span className="text-muted">หมายเหตุ:</span>{" "}
+                        <span className="text-muted">{t("หมายเหตุ:")}</span>{" "}
                         <span className="font-medium">
                           {selectedOrder.note}
                         </span>
@@ -933,20 +935,20 @@ export default function OrdersPage() {
                     className="w-full py-3 bg-danger-soft text-error rounded-xl hover:bg-danger-line transition-colors font-medium"
                   >
                     {isPaid(selectedOrder.paymentStatus)
-                      ? "❌ ขอยกเลิกและคืนเงิน"
-                      : "❌ ยกเลิกคำสั่งซื้อ"}
+                      ? t("❌ ขอยกเลิกและคืนเงิน")
+                      : t("❌ ยกเลิกคำสั่งซื้อ")}
                   </button>
                 )}
                 {isAwaitingVerification(selectedOrder.paymentStatus) && (
                   <p className="text-xs text-center text-brick">
-                    แจ้งโอนแล้ว รอร้านตรวจสอบยอด — หากต้องการยกเลิกกรุณาติดต่อร้าน
+                    {t("แจ้งโอนแล้ว รอร้านตรวจสอบยอด — หากต้องการยกเลิกกรุณาติดต่อร้าน")}
                   </p>
                 )}
                 <button
                   onClick={() => setSelectedOrder(null)}
                   className="w-full py-3 bg-sand text-ink rounded-xl hover:bg-line transition-colors font-medium"
                 >
-                  ปิด
+                  {t("ปิด")}
                 </button>
               </div>
             )}
@@ -964,7 +966,7 @@ export default function OrdersPage() {
             setCancelTarget(null);
             setSelectedOrder(null);
             await Swal.fire({
-              title: "ส่งคำขอแล้ว",
+              title: t("ส่งคำขอแล้ว"),
               text: message,
               icon: "success",
               confirmButtonColor: "#a84a0e",

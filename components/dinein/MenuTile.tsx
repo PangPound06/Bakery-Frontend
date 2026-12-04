@@ -1,6 +1,7 @@
 import { cx } from "@/components/ds";
 import { formatBaht } from "@/lib/dineIn";
 import { needsChoice, type Availability, type MenuProduct } from "./menu";
+import { t } from "@/lib/i18n";
 
 interface Props {
   product: MenuProduct;
@@ -16,8 +17,8 @@ interface Props {
 export default function MenuTile({ product, units, availability, buffet, onAdd }: Props) {
   const { blocked, note, warn, soldOut } = availability;
   const price = buffet
-    ? "รวมในบุฟเฟต์"
-    : `${needsChoice(product) ? "เริ่ม " : ""}${formatBaht(product.price)}`;
+    ? t("รวมในบุฟเฟต์")
+    : `${needsChoice(product) ? t("เริ่ม ") : ""}${formatBaht(product.price)}`;
 
   return (
     <div className="relative flex flex-col gap-3 rounded-[26px] border border-line bg-white px-2.5 pt-2.5 pb-4 transition-[transform,box-shadow] duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(31,26,22,0.08)]">
@@ -29,13 +30,13 @@ export default function MenuTile({ product, units, availability, buffet, onAdd }
       </span>
       {soldOut && (
         <span className="absolute top-[18px] left-[18px] rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-cream">
-          หมดชั่วคราว
+          {t("หมดชั่วคราว")}
         </span>
       )}
       {units > 0 && (
         <span
           key={units}
-          aria-label={`ในรอบนี้ ${units}`}
+          aria-label={t("ในรอบนี้ {units}", { units: units })}
           className="absolute top-[18px] right-[18px] flex h-8 min-w-8 items-center justify-center rounded-full bg-brick px-2 text-sm font-bold text-white motion-safe:animate-pop"
         >
           {units}
@@ -49,7 +50,7 @@ export default function MenuTile({ product, units, availability, buffet, onAdd }
         </span>
         <button
           type="button"
-          aria-label={`เพิ่ม ${product.name}`}
+          aria-label={t("เพิ่ม {name}", { name: product.name })}
           onClick={onAdd}
           disabled={blocked}
           className="flex size-11 flex-none items-center justify-center rounded-full bg-ink text-xl text-white transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick disabled:cursor-not-allowed disabled:bg-line disabled:text-faint"

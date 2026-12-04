@@ -7,6 +7,7 @@ import CheckoutSteps from "@/components/checkout/CheckoutSteps";
 import { formatBaht } from "@/lib/dineIn";
 import { PAYMENT_STATUS } from "@/lib/payment";
 import { formatReceiveAt, fulfillmentLabel } from "@/lib/receive";
+import { t } from "@/lib/i18n";
 
 /**
  * หน้าหลังชำระเงิน
@@ -132,40 +133,40 @@ function SuccessInner() {
           {phase === "checking" && (
             <div className="flex flex-col items-center gap-4 rounded-[32px] border border-line bg-white px-6 py-14 text-center">
               <Spinner className="size-10 text-brick" />
-              <h1 className="m-0 font-display text-2xl font-bold">กำลังตรวจสอบการชำระเงิน</h1>
-              <p className="m-0 text-subtle">กรุณารอสักครู่ อย่าเพิ่งปิดหน้านี้</p>
+              <h1 className="m-0 font-display text-2xl font-bold">{t("กำลังตรวจสอบการชำระเงิน")}</h1>
+              <p className="m-0 text-subtle">{t("กรุณารอสักครู่ อย่าเพิ่งปิดหน้านี้")}</p>
             </div>
           )}
           {phase === "paid" && (
-            <StateCard tone="done" title="ชำระเงินสำเร็จ">
-              <OrderFacts ordCode={ordCode} total={total} totalLabel="ยอดชำระ" receive={receive} />
+            <StateCard tone="done" title={t("ชำระเงินสำเร็จ")}>
+              <OrderFacts ordCode={ordCode} total={total} totalLabel={t("ยอดชำระ")} receive={receive} />
               <p className="m-0 mt-3">
                 {receive?.fulfillment === "pickup"
-                  ? "ร้านจะเตรียมสินค้าให้ทันเวลาที่เลือก ติดตามสถานะได้ที่หน้าคำสั่งซื้อของฉัน"
-                  : "ร้านจะเตรียมและจัดส่งตามเวลาที่เลือก ติดตามสถานะได้ที่หน้าคำสั่งซื้อของฉัน"}
+                  ? t("ร้านจะเตรียมสินค้าให้ทันเวลาที่เลือก ติดตามสถานะได้ที่หน้าคำสั่งซื้อของฉัน")
+                  : t("ร้านจะเตรียมและจัดส่งตามเวลาที่เลือก ติดตามสถานะได้ที่หน้าคำสั่งซื้อของฉัน")}
               </p>
             </StateCard>
           )}
           {phase === "verifying" && (
-            <StateCard tone="warning" title="แจ้งโอนแล้ว รอร้านตรวจยอด">
-              <OrderFacts ordCode={ordCode} total={total} totalLabel="ยอดโอน" receive={receive} />
-              <p className="m-0 mt-3">เมื่อร้านยืนยันแล้ว สถานะจะเปลี่ยนเป็น &quot;ชำระแล้ว&quot; ในหน้าคำสั่งซื้อของฉัน ไม่ต้องแจ้งซ้ำ</p>
+            <StateCard tone="warning" title={t("แจ้งโอนแล้ว รอร้านตรวจยอด")}>
+              <OrderFacts ordCode={ordCode} total={total} totalLabel={t("ยอดโอน")} receive={receive} />
+              <p className="m-0 mt-3">{t("เมื่อร้านยืนยันแล้ว สถานะจะเปลี่ยนเป็น \"ชำระแล้ว\" ในหน้าคำสั่งซื้อของฉัน ไม่ต้องแจ้งซ้ำ")}</p>
             </StateCard>
           )}
           {phase === "pending" && (
-            <StateCard tone="warning" title="กำลังรอการยืนยันจากธนาคาร">
+            <StateCard tone="warning" title={t("กำลังรอการยืนยันจากธนาคาร")}>
               {ordCode && <OrderFacts ordCode={ordCode} total={null} totalLabel="" receive={null} />}
-              <p className="m-0 mt-3">ถ้าชำระเงินแล้ว สถานะจะอัปเดตเองในหน้าคำสั่งซื้อของฉัน</p>
+              <p className="m-0 mt-3">{t("ถ้าชำระเงินแล้ว สถานะจะอัปเดตเองในหน้าคำสั่งซื้อของฉัน")}</p>
             </StateCard>
           )}
           {phase === "failed" && (
-            <StateCard tone="danger" title="การชำระเงินไม่สำเร็จ">
-              คำสั่งซื้อถูกยกเลิกและยังไม่มีการเรียกเก็บเงิน สินค้ายังอยู่ในตะกร้า สั่งใหม่ได้ทุกเมื่อ
+            <StateCard tone="danger" title={t("การชำระเงินไม่สำเร็จ")}>
+              {t("คำสั่งซื้อถูกยกเลิกและยังไม่มีการเรียกเก็บเงิน สินค้ายังอยู่ในตะกร้า สั่งใหม่ได้ทุกเมื่อ")}
             </StateCard>
           )}
           {phase === "notfound" && (
-            <StateCard tone="danger" title="ไม่พบคำสั่งซื้อนี้">
-              ลองตรวจสอบที่หน้าคำสั่งซื้อของฉัน
+            <StateCard tone="danger" title={t("ไม่พบคำสั่งซื้อนี้")}>
+              {t("ลองตรวจสอบที่หน้าคำสั่งซื้อของฉัน")}
             </StateCard>
           )}
         </div>
@@ -174,15 +175,15 @@ function SuccessInner() {
           <div className="mt-5 flex flex-col gap-2.5">
             {phase === "failed" ? (
               <ButtonLink href="/cart" size="lg" block>
-                กลับไปที่ตะกร้า
+                {t("กลับไปที่ตะกร้า")}
               </ButtonLink>
             ) : (
               <ButtonLink href="/user/orders" size="lg" block>
-                ดูคำสั่งซื้อของฉัน
+                {t("ดูคำสั่งซื้อของฉัน")}
               </ButtonLink>
             )}
             <ButtonLink href="/" variant="secondary" block>
-              กลับหน้าหลัก
+              {t("กลับหน้าหลัก")}
             </ButtonLink>
           </div>
         )}
@@ -210,11 +211,11 @@ function OrderFacts({
   totalLabel: string;
   receive: Receive | null;
 }) {
-  const rows: [string, string][] = [["เลขคำสั่งซื้อ", ordCode || "-"]];
+  const rows: [string, string][] = [[t("เลขคำสั่งซื้อ"), ordCode || "-"]];
   if (total !== null) rows.push([totalLabel, formatBaht(total)]);
   if (receive) {
     rows.push([fulfillmentLabel(receive.fulfillment), formatReceiveAt(receive.receiveAt)]);
-    if (receive.fulfillment === "pickup" && receive.address) rows.push(["สาขา", receive.address.replace(/^รับที่ร้าน:\s*/, "")]);
+    if (receive.fulfillment === "pickup" && receive.address) rows.push([t("สาขา"), receive.address.replace(/^รับที่ร้าน:\s*/, "")]);
   }
   return (
     <dl className="m-0 flex flex-col gap-2 rounded-2xl bg-sand px-4 py-3.5">

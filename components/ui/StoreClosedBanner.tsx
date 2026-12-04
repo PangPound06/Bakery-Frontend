@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useStoreStatus } from "@/lib/useStoreStatus";
+import { t } from "@/lib/i18n";
 
 /**
  * แบนเนอร์แจ้งลูกค้าเมื่อร้านปิดรับออเดอร์ออนไลน์
@@ -31,9 +32,9 @@ export default function StoreClosedBanner() {
           />
         </svg>
         <span>
-          ขณะนี้ปิดรับออเดอร์ออนไลน์ชั่วคราว
+          {t("ขณะนี้ปิดรับออเดอร์ออนไลน์ชั่วคราว")}
           {message ? ` · ${message}` : ""}
-          {reopenAt ? ` · เปิดอีกครั้ง ${reopenAt}` : ""}
+          {reopenAt ? t(" · เปิดอีกครั้ง {reopenAt}", { reopenAt: reopenAt }) : ""}
         </span>
       </div>
     </div>

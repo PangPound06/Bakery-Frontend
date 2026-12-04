@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { t } from "@/lib/i18n";
 
 interface Category {
   id: number;
@@ -40,31 +41,31 @@ export default function Footer() {
           <div className="flex-[1_1_280px]">
             <p className="m-0 mb-2.5 font-display text-[26px] font-bold text-cream">Pound Bakery</p>
             <p className="m-0 text-[15px] leading-relaxed">
-              อบใหม่ทุกวัน · กรุงเทพฯ
+              {t("อบใหม่ทุกวัน · กรุงเทพฯ")}
               <br />
-              โทร 02-587-9990 · info@poundbakery.com
+              {t("โทร 02-587-9990 · info@poundbakery.com")}
             </p>
           </div>
-          <nav aria-label="ลิงก์ท้ายเว็บ" className="flex flex-wrap gap-14 text-[15px]">
-            <FooterColumn title="ร้าน">
-              <FooterLink href="/menu">เมนู</FooterLink>
+          <nav aria-label={t("ลิงก์ท้ายเว็บ")} className="flex flex-wrap gap-14 text-[15px]">
+            <FooterColumn title={t("ร้าน")}>
+              <FooterLink href="/menu">{t("เมนู")}</FooterLink>
               {categories.map((cat) => (
                 <FooterLink key={cat.id} href={`/${cat.slug}`}>
                   {cat.name}
                 </FooterLink>
               ))}
-              <FooterLink href="/order-mode">ทานที่ร้าน</FooterLink>
-              <FooterLink href="/location">สาขา</FooterLink>
+              <FooterLink href="/order-mode">{t("ทานที่ร้าน")}</FooterLink>
+              <FooterLink href="/location">{t("สาขา")}</FooterLink>
             </FooterColumn>
-            <FooterColumn title="ของฉัน">
-              <FooterLink href="/user/orders">คำสั่งซื้อ</FooterLink>
-              <FooterLink href="/user/reservations">การจอง</FooterLink>
-              <FooterLink href="/user/favorites">รายการโปรด</FooterLink>
+            <FooterColumn title={t("ของฉัน")}>
+              <FooterLink href="/user/orders">{t("คำสั่งซื้อ")}</FooterLink>
+              <FooterLink href="/user/reservations">{t("การจอง")}</FooterLink>
+              <FooterLink href="/user/favorites">{t("รายการโปรด")}</FooterLink>
             </FooterColumn>
-            <FooterColumn title="ช่วยเหลือ">
-              <FooterLink href="/user/search-order">ค้นหาออเดอร์</FooterLink>
-              <FooterLink href="/terms">ข้อกำหนด</FooterLink>
-              <FooterLink href="/privacy">ความเป็นส่วนตัว</FooterLink>
+            <FooterColumn title={t("ช่วยเหลือ")}>
+              <FooterLink href="/user/search-order">{t("ค้นหาออเดอร์")}</FooterLink>
+              <FooterLink href="/terms">{t("ข้อกำหนด")}</FooterLink>
+              <FooterLink href="/privacy">{t("ความเป็นส่วนตัว")}</FooterLink>
             </FooterColumn>
           </nav>
         </div>

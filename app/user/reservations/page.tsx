@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
 import { Reservation } from "@/types/reservation";
+import { t, dateLocale } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "รอยืนยัน",
@@ -75,7 +76,7 @@ export default function MyReservationsPage() {
     } catch {
       Swal.fire({
         icon: "error",
-        title: "โหลดข้อมูลไม่สำเร็จ",
+        title: t("โหลดข้อมูลไม่สำเร็จ"),
         timer: 1500,
         showConfirmButton: false,
       });
@@ -91,11 +92,11 @@ export default function MyReservationsPage() {
   async function handleCancel(id: number, code: string) {
     const result = await Swal.fire({
       icon: "warning",
-      title: "ยืนยันการยกเลิก?",
-      html: `รหัส <b class="font-mono">${code}</b><div class="text-sm text-muted mt-2">การจองนี้จะถูกยกเลิก</div>`,
+      title: t("ยืนยันการยกเลิก?"),
+      html: t("รหัส <b class=\"font-mono\">{code}</b><div class=\"text-sm text-muted mt-2\">การจองนี้จะถูกยกเลิก</div>", { code: code }),
       showCancelButton: true,
-      confirmButtonText: "ยืนยันยกเลิก",
-      cancelButtonText: "ไม่ยกเลิก",
+      confirmButtonText: t("ยืนยันยกเลิก"),
+      cancelButtonText: t("ไม่ยกเลิก"),
       confirmButtonColor: "#b3261e",
       cancelButtonColor: "#6b5e52",
     });
@@ -113,7 +114,7 @@ export default function MyReservationsPage() {
       if (res.ok) {
         Swal.fire({
           icon: "success",
-          title: "ยกเลิกสำเร็จ",
+          title: t("ยกเลิกสำเร็จ"),
           timer: 1200,
           showConfirmButton: false,
           confirmButtonColor: "#a84a0e",
@@ -122,7 +123,7 @@ export default function MyReservationsPage() {
       } else {
         Swal.fire({
           icon: "error",
-          title: "เกิดข้อผิดพลาด",
+          title: t("เกิดข้อผิดพลาด"),
           text: data.message,
           confirmButtonColor: "#a84a0e",
         });
@@ -130,7 +131,7 @@ export default function MyReservationsPage() {
     } catch {
       Swal.fire({
         icon: "error",
-        title: "ไม่สามารถเชื่อมต่อได้",
+        title: t("ไม่สามารถเชื่อมต่อได้"),
         confirmButtonColor: "#a84a0e",
       });
     }
@@ -166,16 +167,16 @@ export default function MyReservationsPage() {
 
   function getDaysLabel(dateStr: string): string {
     const d = daysUntil(dateStr);
-    if (d === 0) return "วันนี้";
-    if (d === 1) return "พรุ่งนี้";
-    if (d > 0) return `อีก ${d} วัน`;
-    return `${-d} วันที่แล้ว`;
+    if (d === 0) return t("วันนี้");
+    if (d === 1) return t("พรุ่งนี้");
+    if (d > 0) return t("อีก {d} วัน", { d: d });
+    return t("{v0} วันที่แล้ว", { v0: -d });
   }
 
   function formatDateThai(dateStr: string): string {
     try {
       const d = new Date(dateStr);
-      return d.toLocaleDateString("th-TH", {
+      return d.toLocaleDateString(dateLocale(), {
         weekday: "long",
         year: "numeric",
         month: "long",
@@ -199,7 +200,7 @@ export default function MyReservationsPage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -208,8 +209,8 @@ export default function MyReservationsPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <PageHeader className="mb-5 sm:mb-8" title="การจองคิว" backHref="/user" backLabel="กลับไปหน้าบัญชี"
-          sub={`การจองทั้งหมด ${filtered.length} รายการ`} />
+        <PageHeader className="mb-5 sm:mb-8" title={t("การจองคิว")} backHref="/user" backLabel={t("กลับไปหน้าบัญชี")}
+          sub={t("การจองทั้งหมด {length} รายการ", { length: filtered.length })} />
 
         {/* ── Grid Layout ── */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -221,19 +222,19 @@ export default function MyReservationsPage() {
                   href="/user/profile"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>👤</span> ข้อมูลส่วนตัว
+                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
                 </Link>
                 <Link
                   href="/user/orders"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📋</span> รายการสั่งซื้อ
+                  <span>📋</span> {t("รายการสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/search-order"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>🔍</span> ค้นหาคำสั่งซื้อ
+                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
                 </Link>
 
                 {/* 🟢 เมนูที่เลือกอยู่ (Active) เปลี่ยนคลาสให้ตรงกับหน้า Orders */}
@@ -241,20 +242,20 @@ export default function MyReservationsPage() {
                   href="/user/reservations"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
                 >
-                  <span>📅</span> การจองคิว
+                  <span>📅</span> {t("การจองคิว")}
                 </Link>
 
                 <Link
                   href="/user/favorites"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>❤️</span> รายการโปรด
+                  <span>❤️</span> {t("รายการโปรด")}
                 </Link>
                 <Link
                   href="/user/settings"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>⚙️</span> ตั้งค่า
+                  <span>⚙️</span> {t("ตั้งค่า")}
                 </Link>
               </nav>
             </div>
@@ -267,23 +268,23 @@ export default function MyReservationsPage() {
               {/* Main Tabs */}
               <div className="flex flex-wrap gap-2">
                 {[
-                  { value: "upcoming", label: "🕐 กำลังจะมาถึง" },
-                  { value: "all", label: "📋 ทั้งหมด" },
-                  { value: "past", label: "🗂️ ผ่านมาแล้ว" },
-                ].map((t) => (
+                  { value: "upcoming", label: t("🕐 กำลังจะมาถึง") },
+                  { value: "all", label: t("📋 ทั้งหมด") },
+                  { value: "past", label: t("🗂️ ผ่านมาแล้ว") },
+                ].map((tabOption) => (
                   <button
-                    key={t.value}
+                    key={tabOption.value}
                     onClick={() => {
-                      setTab(t.value as TabFilter);
+                      setTab(tabOption.value as TabFilter);
                       setStatusFilter("");
                     }}
                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                      tab === t.value
+                      tab === tabOption.value
                         ? "bg-brick text-white shadow"
                         : "bg-sand text-ink hover:bg-line"
                     }`}
                   >
-                    {t.label}
+                    {tabOption.label}
                   </button>
                 ))}
               </div>
@@ -292,11 +293,11 @@ export default function MyReservationsPage() {
               {tab === "all" && (
                 <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t">
                   {[
-                    { val: "", label: "ทั้งหมด" },
-                    { val: "pending", label: "⏳ รอยืนยัน" },
-                    { val: "confirmed", label: "✅ ยืนยันแล้ว" },
-                    { val: "completed", label: "🎉 เสร็จสิ้น" },
-                    { val: "cancelled", label: "❌ ยกเลิก" },
+                    { val: "", label: t("ทั้งหมด") },
+                    { val: "pending", label: t("⏳ รอยืนยัน") },
+                    { val: "confirmed", label: t("✅ ยืนยันแล้ว") },
+                    { val: "completed", label: t("🎉 เสร็จสิ้น") },
+                    { val: "cancelled", label: t("❌ ยกเลิก") },
                   ].map((s) => (
                     <button
                       key={s.val}
@@ -320,19 +321,19 @@ export default function MyReservationsPage() {
                 <div className="text-6xl mb-4">📭</div>
                 <p className="text-muted text-lg font-medium mb-1">
                   {tab === "upcoming"
-                    ? "ไม่มีการจองที่จะมาถึง"
+                    ? t("ไม่มีการจองที่จะมาถึง")
                     : tab === "past"
-                      ? "ไม่มีประวัติการจอง"
-                      : "ยังไม่มีการจอง"}
+                      ? t("ไม่มีประวัติการจอง")
+                      : t("ยังไม่มีการจอง")}
                 </p>
                 <p className="text-sm text-muted mb-5">
-                  เริ่มจองโต๊ะแรกของคุณตอนนี้
+                  {t("เริ่มจองโต๊ะแรกของคุณตอนนี้")}
                 </p>
                 <Link
                   href="/reservation"
                   className="inline-block px-6 py-3 bg-brick text-white font-medium rounded-full hover:bg-brick-hover transition-colors"
                 >
-                  ➕ จองโต๊ะใหม่
+                  {t("➕ จองโต๊ะใหม่")}
                 </Link>
               </div>
             ) : (
@@ -356,11 +357,11 @@ export default function MyReservationsPage() {
                           <span className="text-2xl">{config.icon}</span>
                           <div>
                             <p className="font-semibold text-body">
-                              การจอง #{r.reservationCode}
+                              {t("การจอง #")}{r.reservationCode}
                             </p>
                             <p className="text-xs text-muted">
                               {formatDateThai(r.reservationDate)} |{" "}
-                              {r.reservationTime} น.
+                              {r.reservationTime} {t("น.")}
                             </p>
                           </div>
                         </div>
@@ -373,7 +374,7 @@ export default function MyReservationsPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-medium ${config.badge}`}
                           >
-                            {STATUS_LABEL[r.status]}
+                            {t(STATUS_LABEL[r.status] ?? r.status)}
                           </span>
                         </div>
                       </div>
@@ -386,20 +387,20 @@ export default function MyReservationsPage() {
                               👤 {r.customerName} | 📞 {r.customerPhone}
                             </p>
                             <p className="text-sm text-muted mt-1">
-                              👥 จำนวนคน:{" "}
+                              {t("👥 จำนวนคน:")}{" "}
                               <span className="font-medium text-body">
-                                {r.partySize} ท่าน
+                                {r.partySize} {t("ท่าน")}
                               </span>
                             </p>
                             {r.note && (
                               <p className="text-sm text-muted mt-1">
-                                📝 หมายเหตุ: {r.note}
+                                {t("📝 หมายเหตุ:")} {r.note}
                               </p>
                             )}
                           </div>
                           <div className="text-right">
                             <p className="text-sm text-muted mb-0.5">
-                              หมายเลขโต๊ะ
+                              {t("หมายเลขโต๊ะ")}
                             </p>
                             <p className="text-2xl font-bold text-ink">
                               {r.tableNo}
@@ -417,7 +418,7 @@ export default function MyReservationsPage() {
                               }
                               className="w-full px-4 py-2 bg-danger-soft text-error rounded-lg hover:bg-danger-line transition-colors text-sm font-medium flex items-center justify-center gap-2"
                             >
-                              ❌ ยกเลิกการจอง
+                              {t("❌ ยกเลิกการจอง")}
                             </button>
                           </div>
                         )}

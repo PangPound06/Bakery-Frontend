@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
+import { t, dateLocale } from "@/lib/i18n";
 
 /**
  * CancelRequestModal — ลูกค้ายื่นคำขอยกเลิก (ยกเลิกเองไม่ได้)
@@ -59,7 +60,7 @@ const REASONS: { code: string; label: string }[] = [
 ];
 
 const formatPrice = (n: number) =>
-  n.toLocaleString("th-TH", {
+  n.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -150,11 +151,11 @@ export default function CancelRequestModal({
           setPreview(data);
         } else {
           setPreview(null);
-          setPreviewError(data.error || "คำนวณยอดคืนไม่สำเร็จ");
+          setPreviewError(data.error || t("คำนวณยอดคืนไม่สำเร็จ"));
         }
       } catch {
         setPreview(null);
-        setPreviewError("เชื่อมต่อ server ไม่ได้");
+        setPreviewError(t("เชื่อมต่อ server ไม่ได้"));
       } finally {
         setPreviewing(false);
       }
@@ -184,16 +185,16 @@ export default function CancelRequestModal({
     setError("");
 
     if (!reasonCode) {
-      setError("กรุณาเลือกเหตุผลในการยกเลิก");
+      setError(t("กรุณาเลือกเหตุผลในการยกเลิก"));
       return;
     }
     if (reasonCode === "other" && !reasonNote.trim()) {
-      setError("กรุณาระบุเหตุผลเพิ่มเติม");
+      setError(t("กรุณาระบุเหตุผลเพิ่มเติม"));
       return;
     }
     const chosen = scope === "full" ? [] : buildItems();
     if (scope === "partial" && chosen.length === 0) {
-      setError("กรุณาเลือกรายการที่ต้องการยกเลิก");
+      setError(t("กรุณาเลือกรายการที่ต้องการยกเลิก"));
       return;
     }
 
@@ -203,24 +204,24 @@ export default function CancelRequestModal({
      */
     const detail =
       scope === "full"
-        ? "ยกเลิกทั้งคำสั่งซื้อ"
-        : `ยกเลิก ${chosen.length} รายการ`;
+        ? t("ยกเลิกทั้งคำสั่งซื้อ")
+        : t("ยกเลิก {length} รายการ", { length: chosen.length });
     const refundLine = preview
-      ? `<br/>ได้คืนโดยประมาณ <b>฿${formatPrice(preview.refundAmount)}</b>`
+      ? t("<br/>ได้คืนโดยประมาณ <b>฿{v0}</b>", { v0: formatPrice(preview.refundAmount) })
       : "";
 
     const confirmed = await Swal.fire({
-      title: "ส่งคำขอยกเลิก?",
+      title: t("ส่งคำขอยกเลิก?"),
       html:
-        `${detail} ของ ${ordCode}${refundLine}` +
+        t("{detail} ของ {ordCode}{refundLine}", { detail: detail, ordCode: ordCode, refundLine: refundLine }) +
         `<br/><span style="font-size:0.85em;color:#6b5e52">` +
-        `ทางร้านจะเป็นผู้พิจารณา ยอดคืนจริงอาจต่างจากนี้</span>`,
+        t("ทางร้านจะเป็นผู้พิจารณา ยอดคืนจริงอาจต่างจากนี้</span>"),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#b3261e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ส่งคำขอ",
-      cancelButtonText: "ยังไม่ส่ง",
+      confirmButtonText: t("ส่งคำขอ"),
+      cancelButtonText: t("ยังไม่ส่ง"),
     });
     if (!confirmed.isConfirmed) return;
 
@@ -243,12 +244,12 @@ export default function CancelRequestModal({
       const data = await res.json();
 
       if (data.success) {
-        onSubmitted(data.requestId, data.message || "ส่งคำขอยกเลิกแล้ว");
+        onSubmitted(data.requestId, data.message || t("ส่งคำขอยกเลิกแล้ว"));
       } else {
-        setError(data.error || "ส่งคำขอไม่สำเร็จ");
+        setError(data.error || t("ส่งคำขอไม่สำเร็จ"));
       }
     } catch {
-      setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+      setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
     } finally {
       setSubmitting(false);
     }
@@ -261,14 +262,14 @@ export default function CancelRequestModal({
         <div className="sticky top-0 z-10 flex items-center justify-between p-6 bg-brick rounded-t-2xl">
           <div>
             <h2 className="text-xl font-bold text-white">
-              ❌ ขอยกเลิกคำสั่งซื้อ
+              {t("❌ ขอยกเลิกคำสั่งซื้อ")}
             </h2>
             <p className="text-sm text-cream mt-0.5">#{ordCode}</p>
           </div>
           <button
             onClick={onClose}
             className="p-2 hover:bg-brick-hover rounded-lg transition-colors text-white"
-            aria-label="ปิด"
+            aria-label={t("ปิด")}
           >
             <svg
               className="w-6 h-6"
@@ -289,15 +290,14 @@ export default function CancelRequestModal({
         <div className="p-6 space-y-5">
           <div className="bg-warn-bg border-2 border-line rounded-xl p-4">
             <p className="text-sm text-body">
-              คำขอจะส่งให้ทางร้านพิจารณา ยอดคืนจริงและเวลาที่เงินเข้าบัญชี
-              ขึ้นอยู่กับการอนุมัติของร้านและธนาคารของคุณ
+              {t("คำขอจะส่งให้ทางร้านพิจารณา ยอดคืนจริงและเวลาที่เงินเข้าบัญชี ขึ้นอยู่กับการอนุมัติของร้านและธนาคารของคุณ")}
             </p>
           </div>
 
           {/* ─── ขอบเขต ─── */}
           <div>
             <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
-              🧾 ต้องการยกเลิกแค่ไหน
+              {t("🧾 ต้องการยกเลิกแค่ไหน")}
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -308,7 +308,7 @@ export default function CancelRequestModal({
                     : "border-line text-subtle hover:border-line-strong"
                 }`}
               >
-                ทั้งคำสั่งซื้อ
+                {t("ทั้งคำสั่งซื้อ")}
               </button>
               <button
                 onClick={() => setScope("partial")}
@@ -319,7 +319,7 @@ export default function CancelRequestModal({
                     : "border-line text-subtle hover:border-line-strong"
                 } ${allCancelled ? "opacity-40 cursor-not-allowed" : ""}`}
               >
-                บางรายการ
+                {t("บางรายการ")}
               </button>
             </div>
           </div>
@@ -328,7 +328,7 @@ export default function CancelRequestModal({
           {scope === "partial" && (
             <div>
               <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
-                🛒 เลือกรายการที่จะยกเลิก
+                {t("🛒 เลือกรายการที่จะยกเลิก")}
               </h3>
               <div className="space-y-2">
                 {cancelable.map((it) => {
@@ -360,12 +360,12 @@ export default function CancelRequestModal({
                             </span>
                           )}
                           <p className="text-xs text-muted mt-0.5">
-                            ฿{formatPrice(it.price)} × คงเหลือ{" "}
+                            {t("฿")}{formatPrice(it.price)} {t("× คงเหลือ")}{" "}
                             {it.remainingUnits}
                             {(it.cancelledQty ?? 0) > 0 && (
                               <span className="text-error">
                                 {" "}
-                                (ยกเลิกไปแล้วบางส่วน)
+                                {t("(ยกเลิกไปแล้วบางส่วน)")}
                               </span>
                             )}
                           </p>
@@ -374,7 +374,7 @@ export default function CancelRequestModal({
 
                       {selected && it.remainingUnits > 1 && (
                         <div className="flex items-center gap-3 mt-3 pl-7">
-                          <span className="text-xs text-muted">จำนวน</span>
+                          <span className="text-xs text-muted">{t("จำนวน")}</span>
                           <div className="flex items-center border-2 border-line-strong rounded-lg overflow-hidden bg-white">
                             <button
                               onClick={() =>
@@ -408,17 +408,17 @@ export default function CancelRequestModal({
           {/* ─── เหตุผล ─── */}
           <div>
             <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
-              💬 เหตุผลในการยกเลิก
+              {t("💬 เหตุผลในการยกเลิก")}
             </h3>
             <select
               value={reasonCode}
               onChange={(e) => setReasonCode(e.target.value)}
               className="w-full px-4 py-3 border-2 border-line rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brick"
             >
-              <option value="">เลือกเหตุผล</option>
+              <option value="">{t("เลือกเหตุผล")}</option>
               {REASONS.map((r) => (
                 <option key={r.code} value={r.code}>
-                  {r.label}
+                  {t(r.label)}
                 </option>
               ))}
             </select>
@@ -430,8 +430,8 @@ export default function CancelRequestModal({
               maxLength={300}
               placeholder={
                 reasonCode === "other"
-                  ? "ระบุเหตุผล (จำเป็น)"
-                  : "รายละเอียดเพิ่มเติม (ไม่บังคับ)"
+                  ? t("ระบุเหตุผล (จำเป็น)")
+                  : t("รายละเอียดเพิ่มเติม (ไม่บังคับ)")
               }
               className="w-full mt-2 px-4 py-3 border-2 border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brick"
             />
@@ -440,11 +440,11 @@ export default function CancelRequestModal({
           {/* ─── ยอดที่จะได้คืน ─── */}
           <div className="bg-warn-bg border-2 border-line rounded-xl p-4">
             <h3 className="font-semibold text-ink mb-3 flex items-center gap-2">
-              💰 ยอดที่คาดว่าจะได้คืน
+              {t("💰 ยอดที่คาดว่าจะได้คืน")}
             </h3>
 
             {previewing && (
-              <p className="text-sm text-brick">กำลังคำนวณ...</p>
+              <p className="text-sm text-brick">{t("กำลังคำนวณ...")}</p>
             )}
 
             {!previewing && previewError && (
@@ -452,33 +452,33 @@ export default function CancelRequestModal({
             )}
 
             {!previewing && !previewError && !preview && (
-              <p className="text-sm text-brick">เลือกรายการเพื่อดูยอดคืน</p>
+              <p className="text-sm text-brick">{t("เลือกรายการเพื่อดูยอดคืน")}</p>
             )}
 
             {!previewing && preview && (
               <div className="space-y-1.5 text-sm">
                 <div className="flex justify-between text-subtle">
-                  <span>ยอดที่ยกเลิก</span>
-                  <span>฿{formatPrice(preview.grossAmount)}</span>
+                  <span>{t("ยอดที่ยกเลิก")}</span>
+                  <span>{t("฿")}{formatPrice(preview.grossAmount)}</span>
                 </div>
                 {preview.feeDeducted > 0 && (
                   <div className="flex justify-between text-subtle">
-                    <span>หักค่าธรรมเนียมชำระเงิน</span>
+                    <span>{t("หักค่าธรรมเนียมชำระเงิน")}</span>
                     <span className="text-error">
-                      −฿{formatPrice(preview.feeDeducted)}
+                      {t("−฿")}{formatPrice(preview.feeDeducted)}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-ink border-t border-line pt-2 text-base">
-                  <span>ได้คืนโดยประมาณ</span>
+                  <span>{t("ได้คืนโดยประมาณ")}</span>
                   <span className="text-brick">
-                    ฿{formatPrice(preview.refundAmount)}
+                    {t("฿")}{formatPrice(preview.refundAmount)}
                   </span>
                 </div>
                 <p className="text-xs text-brick pt-1">
                   {preview.includesShipping
-                    ? "รวมค่าจัดส่งที่จ่ายไป"
-                    : "ค่าจัดส่งไม่คืน เพราะยังมีสินค้าที่ต้องส่งอยู่"}
+                    ? t("รวมค่าจัดส่งที่จ่ายไป")
+                    : t("ค่าจัดส่งไม่คืน เพราะยังมีสินค้าที่ต้องส่งอยู่")}
                 </p>
               </div>
             )}
@@ -498,14 +498,14 @@ export default function CancelRequestModal({
             disabled={submitting}
             className="flex-1 py-3 bg-sand text-body rounded-xl hover:bg-line transition-colors font-medium disabled:opacity-50"
           >
-            ยังไม่ยกเลิก
+            {t("ยังไม่ยกเลิก")}
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting}
             className="flex-1 py-3 bg-error text-white rounded-xl hover:bg-error transition-colors font-medium disabled:bg-line-strong"
           >
-            {submitting ? "กำลังส่ง..." : "❌ ส่งคำขอยกเลิก"}
+            {submitting ? t("กำลังส่ง...") : t("❌ ส่งคำขอยกเลิก")}
           </button>
         </div>
       </div>

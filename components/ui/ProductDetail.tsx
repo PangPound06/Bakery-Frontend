@@ -8,6 +8,7 @@ import Link from "next/link";
 import NavIcon from "@/components/layout/NavIcon";
 import { cartUrl } from "@/lib/cart";
 import { servingUnit } from "@/lib/utils";
+import { t, dateLocale } from "@/lib/i18n";
 
 interface ProductOption {
   name: string;
@@ -53,7 +54,7 @@ const cakeSizeConfig = {
 };
 
 const formatPrice = (price: number) =>
-  price.toLocaleString("th-TH", {
+  price.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -149,10 +150,10 @@ export default function ProductDetail({
           if (found) {
             setProduct(found);
             checkFavorite(found.id);
-          } else setError("ไม่พบสินค้า");
-        } else setError("ไม่สามารถโหลดข้อมูลได้");
+          } else setError(t("ไม่พบสินค้า"));
+        } else setError(t("ไม่สามารถโหลดข้อมูลได้"));
       } catch {
-        setError("ไม่สามารถเชื่อมต่อ server ได้");
+        setError(t("ไม่สามารถเชื่อมต่อ server ได้"));
       } finally {
         setLoading(false);
       }
@@ -176,7 +177,7 @@ export default function ProductDetail({
 
     const productOptions = parseOptions(product.options);
     if (productOptions.length > 0 && !isCake && !selectedOption) {
-      setError("กรุณาเลือกตัวเลือกก่อนเพิ่มลงตะกร้า");
+      setError(t("กรุณาเลือกตัวเลือกก่อนเพิ่มลงตะกร้า"));
       return;
     }
     const token = localStorage.getItem("token");
@@ -191,7 +192,7 @@ export default function ProductDetail({
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!cartRes.ok) {
-        setError("ไม่สามารถเช็คตะกร้าได้");
+        setError(t("ไม่สามารถเช็คตะกร้าได้"));
         return;
       }
       const cartText = await cartRes.text();
@@ -203,7 +204,7 @@ export default function ProductDetail({
           .reduce((sum, i) => sum + i.quantity, 0) ?? 0;
       if (totalInCart + quantity > 10) {
         setError(
-          `สินค้าทำสดสั่งได้รวมสูงสุด 10 ${unit} (ในตะกร้ามีแล้ว ${totalInCart} ${unit})`,
+          t("สินค้าทำสดสั่งได้รวมสูงสุด 10 {unit} (ในตะกร้ามีแล้ว {totalInCart} {unit2})", { unit: unit, totalInCart: totalInCart, unit2: unit }),
         );
         return;
       }
@@ -254,9 +255,9 @@ export default function ProductDetail({
         }
         window.dispatchEvent(new Event("cartUpdated"));
         setTimeout(() => setAdded(false), 2000);
-      } else setError(data.error || "เกิดข้อผิดพลาด");
+      } else setError(data.error || t("เกิดข้อผิดพลาด"));
     } catch {
-      setError("ไม่สามารถเชื่อมต่อ server ได้");
+      setError(t("ไม่สามารถเชื่อมต่อ server ได้"));
     } finally {
       setAdding(false);
     }
@@ -275,7 +276,7 @@ export default function ProductDetail({
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -287,16 +288,16 @@ export default function ProductDetail({
         <div className="text-center">
           <div className="text-6xl mb-4">😔</div>
           <h2 className="text-2xl font-bold text-body mb-2">
-            ไม่พบสินค้า
+            {t("ไม่พบสินค้า")}
           </h2>
           <p className="text-muted mb-6">
-            สินค้าที่คุณกำลังมองหาอาจถูกลบหรือไม่มีอยู่
+            {t("สินค้าที่คุณกำลังมองหาอาจถูกลบหรือไม่มีอยู่")}
           </p>
           <Link
             href={`/${category}`}
             className="px-6 py-3 bg-brick text-white rounded-full hover:bg-brick-hover transition-colors font-medium"
           >
-            ← กลับหน้า {categoryLabel}
+            {t("← กลับหน้า")} {categoryLabel}
           </Link>
         </div>
       </div>
@@ -332,11 +333,11 @@ export default function ProductDetail({
           className="-ml-2.5 inline-flex min-h-11 items-center gap-0.5 pr-2 text-[15px] font-semibold text-ink hover:text-brick xl:hidden"
         >
           <NavIcon name="back" size={24} className="-translate-y-px" />
-          {categoryLabel || "เมนู"}
+          {categoryLabel || t("เมนู")}
         </Link>
         <nav className="hidden items-center gap-2 text-sm text-muted xl:flex">
           <Link href="/" className="hover:text-brick transition-colors">
-            หน้าหลัก
+            {t("หน้าหลัก")}
           </Link>
           <span>/</span>
           <Link
@@ -362,7 +363,7 @@ export default function ProductDetail({
               {isOutOfStock && (
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                   <span className="bg-error text-white px-6 py-3 rounded-xl text-xl font-bold">
-                    สินค้าหมด
+                    {t("สินค้าหมด")}
                   </span>
                 </div>
               )}
@@ -379,7 +380,7 @@ export default function ProductDetail({
                 product.stockQuantity <= 5 && (
                   <div className="absolute top-4 right-4">
                     <span className="bg-error text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-lg animate-pulse">
-                      เหลือ {product.stockQuantity} ชิ้น!
+                      {t("เหลือ")} {product.stockQuantity} {t("ชิ้น!")}
                     </span>
                   </div>
                 )}
@@ -392,24 +393,24 @@ export default function ProductDetail({
 
               <div className="flex items-center gap-4 mb-6">
                 <span className="text-3xl font-bold text-ink">
-                  ฿{formatPrice(pricePerOrder)}
+                  {t("฿")}{formatPrice(pricePerOrder)}
                   {selectedOption?.extraPrice ? (
                     <span className="text-lg text-ok ml-1">
-                      (+฿{selectedOption.extraPrice})
+                      {t("(+฿")}{selectedOption.extraPrice})
                     </span>
                   ) : null}
                 </span>
                 <span
                   className={`px-3 py-1 rounded-full text-sm font-medium ${isOutOfStock ? "bg-danger-soft text-danger" : "bg-success-soft text-success"}`}
                 >
-                  {isOutOfStock ? "สินค้าหมด" : "พร้อมขาย"}
+                  {isOutOfStock ? t("สินค้าหมด") : t("พร้อมขาย")}
                 </span>
                 <button
                   onClick={toggleFavorite}
                   disabled={togglingFav}
                   className={`ml-auto w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-md ${isFavorite ? "bg-danger-soft hover:bg-danger-soft" : "bg-sand hover:bg-sand"} disabled:opacity-50`}
                   title={
-                    isFavorite ? "ลบออกจากรายการโปรด" : "เพิ่มเข้ารายการโปรด"
+                    isFavorite ? t("ลบออกจากรายการโปรด") : t("เพิ่มเข้ารายการโปรด")
                   }
                 >
                   <span className="text-2xl">{isFavorite ? "❤️" : "🤍"}</span>
@@ -418,10 +419,10 @@ export default function ProductDetail({
 
               <div className="mb-6">
                 <h3 className="text-lg font-semibold text-body mb-2">
-                  📝 รายละเอียดสินค้า
+                  {t("📝 รายละเอียดสินค้า")}
                 </h3>
                 <p className="text-ink leading-relaxed">
-                  {product.description || "ไม่มีรายละเอียดเพิ่มเติม"}
+                  {product.description || t("ไม่มีรายละเอียดเพิ่มเติม")}
                 </p>
               </div>
 
@@ -429,7 +430,7 @@ export default function ProductDetail({
               {hasOptions && !isCake && (
                 <div className="mb-6">
                   <h3 className="text-lg font-semibold text-body mb-3">
-                    🎛️ เลือกตัวเลือก <span className="text-error">*</span>
+                    {t("🎛️ เลือกตัวเลือก")} <span className="text-error">*</span>
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {productOptions.map((o) => (
@@ -445,14 +446,14 @@ export default function ProductDetail({
                         <span
                           className={`text-xs mt-0.5 ${o.extraPrice > 0 ? "text-ok font-medium" : "text-muted"}`}
                         >
-                          {o.extraPrice > 0 ? `+฿${o.extraPrice}` : "ราคาเดิม"}
+                          {o.extraPrice > 0 ? t("+฿{extraPrice}", { extraPrice: o.extraPrice }) : t("ราคาเดิม")}
                         </span>
                       </button>
                     ))}
                   </div>
                   {!selectedOption && (
                     <p className="text-xs text-brick mt-2">
-                      ⚠️ กรุณาเลือกตัวเลือกก่อนสั่ง
+                      {t("⚠️ กรุณาเลือกตัวเลือกก่อนสั่ง")}
                     </p>
                   )}
                 </div>
@@ -462,7 +463,7 @@ export default function ProductDetail({
               {isCake && (
                 <div className="mb-6">
                   <h3 className="text-lg font-semibold text-body mb-3">
-                    🎂 เลือกขนาด
+                    {t("🎂 เลือกขนาด")}
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
                     {(["slice", "1lb", "2lb"] as const).map((size) => {
@@ -489,16 +490,16 @@ export default function ProductDetail({
                           }`}
                         >
                           <span className="font-semibold text-body text-sm text-center leading-tight">
-                            {cfg.label}
+                            {t(cfg.label)}
                           </span>
                           <span className="text-xs text-ok font-medium mt-0.5">
-                            ฿{formatPrice(product.price * cfg.multiplier)}
+                            {t("฿")}{formatPrice(product.price * cfg.multiplier)}
                           </span>
                           {!fresh && (
                             <span className="text-[10px] text-muted mt-0.5">
                               {outOfStock
-                                ? "หมด"
-                                : `สั่งได้ ${maxForSize} ออเดอร์`}
+                                ? t("หมด")
+                                : t("สั่งได้ {maxForSize} ออเดอร์", { maxForSize: maxForSize })}
                             </span>
                           )}
                         </button>
@@ -510,33 +511,33 @@ export default function ProductDetail({
 
               <div className="grid grid-cols-2 gap-4 mb-8">
                 <div className="bg-warn-bg rounded-xl p-4 text-center">
-                  <p className="text-sm text-muted mb-1">หมวดหมู่</p>
+                  <p className="text-sm text-muted mb-1">{t("หมวดหมู่")}</p>
                   <p className="font-semibold text-brick capitalize">
                     {categoryIcon} {product.category}
                   </p>
                 </div>
                 <div className="bg-warn-bg rounded-xl p-4 text-center">
-                  <p className="text-sm text-muted mb-1">ประเภท</p>
+                  <p className="text-sm text-muted mb-1">{t("ประเภท")}</p>
                   <p className="font-semibold text-brick">{product.type}</p>
                 </div>
                 <div className="bg-warn-bg rounded-xl p-4 text-center">
-                  <p className="text-sm text-muted mb-1">คงเหลือ</p>
+                  <p className="text-sm text-muted mb-1">{t("คงเหลือ")}</p>
                   {fresh ? (
-                    <p className="font-semibold text-ok">🍽️ ทำสด</p>
+                    <p className="font-semibold text-ok">{t("🍽️ ทำสด")}</p>
                   ) : (
                     <p
                       className={`font-semibold ${product.stockQuantity <= 5 ? "text-error" : "text-ok"}`}
                     >
-                      {product.stockQuantity} ชิ้น
+                      {product.stockQuantity} {t("ชิ้น")}
                     </p>
                   )}
                 </div>
                 <div className="bg-warn-bg rounded-xl p-4 text-center">
-                  <p className="text-sm text-muted mb-1">สถานะ</p>
+                  <p className="text-sm text-muted mb-1">{t("สถานะ")}</p>
                   <p
                     className={`font-semibold ${isOutOfStock ? "text-error" : "text-ok"}`}
                   >
-                    {isOutOfStock ? "❌ หมด" : "✅ พร้อมขาย"}
+                    {isOutOfStock ? t("❌ หมด") : t("✅ พร้อมขาย")}
                   </p>
                 </div>
               </div>
@@ -550,7 +551,7 @@ export default function ProductDetail({
 
                 {!isOutOfStock && (
                   <div className="flex items-center gap-4 mb-4">
-                    <span className="text-body font-medium">จำนวน:</span>
+                    <span className="text-body font-medium">{t("จำนวน:")}</span>
                     <div className="flex items-center border-2 border-line-strong rounded-xl overflow-hidden">
                       <button
                         onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -584,8 +585,8 @@ export default function ProductDetail({
                     {/* ✅ ใช้ unit จาก component scope */}
                     <span className="text-sm text-muted">
                       {fresh
-                        ? `(สูงสุด ${FRESH_MAX_QTY} ${unit})`
-                        : `(สูงสุด ${maxQuantity} ออเดอร์)`}
+                        ? t("(สูงสุด {FRESH_MAX_QTY} {unit})", { FRESH_MAX_QTY: FRESH_MAX_QTY, unit: unit })
+                        : t("(สูงสุด {maxQuantity} ออเดอร์)", { maxQuantity: maxQuantity })}
                     </span>
                   </div>
                 )}
@@ -611,11 +612,11 @@ export default function ProductDetail({
                   }`}
                 >
                   {blockOnline ? (
-                    <span>ปิดรับออเดอร์ออนไลน์ชั่วคราว</span>
+                    <span>{t("ปิดรับออเดอร์ออนไลน์ชั่วคราว")}</span>
                   ) : adding ? (
                     <>
                       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
-                      <span>กำลังเพิ่ม...</span>
+                      <span>{t("กำลังเพิ่ม...")}</span>
                     </>
                   ) : added ? (
                     <>
@@ -632,12 +633,12 @@ export default function ProductDetail({
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      <span>เพิ่มลงตะกร้าแล้ว!</span>
+                      <span>{t("เพิ่มลงตะกร้าแล้ว!")}</span>
                     </>
                   ) : isOutOfStock ? (
-                    <span>สินค้าหมด</span>
+                    <span>{t("สินค้าหมด")}</span>
                   ) : hasOptions && !isCake && !selectedOption ? (
-                    <span>กรุณาเลือกตัวเลือกก่อน</span>
+                    <span>{t("กรุณาเลือกตัวเลือกก่อน")}</span>
                   ) : (
                     <>
                       <svg
@@ -654,7 +655,7 @@ export default function ProductDetail({
                         />
                       </svg>
                       <span>
-                        เพิ่มลงตะกร้า — ฿{formatPrice(pricePerOrder * quantity)}
+                        {t("เพิ่มลงตะกร้า — ฿")}{formatPrice(pricePerOrder * quantity)}
                       </span>
                     </>
                   )}
@@ -664,7 +665,7 @@ export default function ProductDetail({
                   onClick={() => router.back()}
                   className="w-full mt-3 min-h-12 rounded-full font-semibold text-ink border-[1.5px] border-ink hover:bg-ink/5 transition-colors"
                 >
-                  ← ย้อนกลับ
+                  {t("← ย้อนกลับ")}
                 </button>
               </div>
             </div>

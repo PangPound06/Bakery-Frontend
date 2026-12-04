@@ -1,4 +1,5 @@
 import { cx } from "@/components/ds";
+import { t } from "@/lib/i18n";
 
 interface Props {
   labels: string[];
@@ -50,7 +51,7 @@ export default function OrderStepper({ labels, now, tone = "light", label }: Pro
               )}
             >
               {text}
-              <span className="sr-only">{state === "done" ? " (เสร็จแล้ว)" : state === "current" ? " (ขั้นปัจจุบัน)" : ""}</span>
+              <span className="sr-only">{state === "done" ? t(" (เสร็จแล้ว)") : state === "current" ? t(" (ขั้นปัจจุบัน)") : ""}</span>
             </span>
           </li>
         );

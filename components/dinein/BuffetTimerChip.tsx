@@ -1,5 +1,6 @@
 import { cx } from "@/components/ds";
 import { formatDuration, type BuffetTimer } from "@/lib/diningSession";
+import { t } from "@/lib/i18n";
 
 /** เหลือน้อยกว่านี้ (วินาที) เปลี่ยนเป็นสีเตือน */
 const WARN_SECONDS = 10 * 60;
@@ -12,10 +13,10 @@ const WARN_SECONDS = 10 * 60;
 export default function BuffetTimerChip({ timer, tone }: { timer: BuffetTimer; tone: "dark" | "light" }) {
   const warn = !timer.notStarted && !timer.expired && timer.secondsLeft <= WARN_SECONDS;
   const text = timer.notStarted
-    ? `บุฟเฟต์ ${timer.totalMinutes} นาที · เริ่มนับเมื่อส่งรอบแรก`
+    ? t("บุฟเฟต์ {totalMinutes} นาที · เริ่มนับเมื่อส่งรอบแรก", { totalMinutes: timer.totalMinutes })
     : timer.expired
-      ? "หมดเวลาสั่งแล้ว"
-      : `เหลือเวลาสั่ง ${formatDuration(timer.secondsLeft)}`;
+      ? t("หมดเวลาสั่งแล้ว")
+      : t("เหลือเวลาสั่ง {v0}", { v0: formatDuration(timer.secondsLeft) });
 
   const style =
     tone === "dark"

@@ -1,6 +1,7 @@
 import type { ApiProduct, ProductOption } from "@/types/product";
 import type { CartItem } from "@/types/cart";
 import { FRESH_MAX_PER_PRODUCT, FRESH_STOCK, isPoundOption } from "@/components/cart/cartUtils";
+import { t } from "@/lib/i18n";
 
 /**
  * เมนูหน้าทานในร้าน — แปลงสินค้าเป็นตัวเลือกที่กดเพิ่มลงรอบได้
@@ -133,17 +134,17 @@ export interface Availability {
 /** กดเพิ่มสินค้านี้ได้ไหม และบอกลูกค้าว่าเพราะอะไร */
 export function availabilityOf(p: MenuProduct, items: CartItem[], orderingClosed: boolean): Availability {
   const soldOut = !p.isAvailable || (!isFresh(p) && p.stock <= 0);
-  if (soldOut) return { blocked: true, note: "หมดชั่วคราว", warn: true, soldOut };
+  if (soldOut) return { blocked: true, note: t("หมดชั่วคราว"), warn: true, soldOut };
 
   if (isFresh(p)) {
     const atMax = unitsInRound(p.id, items) >= FRESH_MAX_PER_PRODUCT;
-    if (atMax) return { blocked: true, note: `สั่งได้สูงสุด ${FRESH_MAX_PER_PRODUCT} ต่อรอบ`, warn: true, soldOut };
-    return { blocked: orderingClosed, note: `ทำสด · สูงสุด ${FRESH_MAX_PER_PRODUCT} ต่อรอบ`, warn: false, soldOut };
+    if (atMax) return { blocked: true, note: t("สั่งได้สูงสุด {FRESH_MAX_PER_PRODUCT} ต่อรอบ", { FRESH_MAX_PER_PRODUCT: FRESH_MAX_PER_PRODUCT }), warn: true, soldOut };
+    return { blocked: orderingClosed, note: t("ทำสด · สูงสุด {FRESH_MAX_PER_PRODUCT} ต่อรอบ", { FRESH_MAX_PER_PRODUCT: FRESH_MAX_PER_PRODUCT }), warn: false, soldOut };
   }
 
   const anyFits = choicesFor(p).some((c) => choiceFits(p, c, items));
-  if (!anyFits) return { blocked: true, note: "ครบจำนวนที่มีแล้ว", warn: true, soldOut };
-  return { blocked: orderingClosed, note: needsChoice(p) ? "มีให้เลือก" : "", warn: false, soldOut };
+  if (!anyFits) return { blocked: true, note: t("ครบจำนวนที่มีแล้ว"), warn: true, soldOut };
+  return { blocked: orderingClosed, note: needsChoice(p) ? t("มีให้เลือก") : "", warn: false, soldOut };
 }
 
 /** ปุ่ม + ของแถวในรอบนี้กดได้ไหม — เค้กปอนด์เพิ่มได้จากหน้าต่างเลือกขนาดเท่านั้น */

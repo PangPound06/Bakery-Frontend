@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from "react";
 import PageHeader from "@/components/layout/PageHeader";
+import LanguagePicker from "@/components/ui/LanguagePicker";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
+import { t } from "@/lib/i18n";
 
 /** ข้อมูลผู้ใช้ที่หน้า login เก็บไว้ใน localStorage("user") */
 interface StoredUser {
@@ -48,19 +50,19 @@ export default function SettingsPage() {
       !passwordData.newPassword ||
       !passwordData.confirmPassword
     ) {
-      setError("กรุณากรอกข้อมูลให้ครบถ้วน");
+      setError(t("กรุณากรอกข้อมูลให้ครบถ้วน"));
       return;
     }
     if (passwordData.newPassword.length < 6) {
-      setError("รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร");
+      setError(t("รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร"));
       return;
     }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setError("รหัสผ่านใหม่ไม่ตรงกัน");
+      setError(t("รหัสผ่านใหม่ไม่ตรงกัน"));
       return;
     }
     if (passwordData.currentPassword === passwordData.newPassword) {
-      setError("รหัสผ่านใหม่ต้องไม่เหมือนรหัสผ่านปัจจุบัน");
+      setError(t("รหัสผ่านใหม่ต้องไม่เหมือนรหัสผ่านปัจจุบัน"));
       return;
     }
 
@@ -89,17 +91,17 @@ export default function SettingsPage() {
           confirmPassword: "",
         });
         await Swal.fire({
-          title: "เปลี่ยนรหัสผ่านสำเร็จ!",
+          title: t("เปลี่ยนรหัสผ่านสำเร็จ!"),
           icon: "success",
           confirmButtonColor: "#a84a0e",
           timer: 2000,
           showConfirmButton: false,
         });
       } else {
-        setError(data.message || "เกิดข้อผิดพลาด");
+        setError(data.message || t("เกิดข้อผิดพลาด"));
       }
     } catch {
-      setError("ไม่สามารถเชื่อมต่อ Server ได้");
+      setError(t("ไม่สามารถเชื่อมต่อ Server ได้"));
     } finally {
       setLoading(false);
     }
@@ -107,14 +109,14 @@ export default function SettingsPage() {
 
   const handleLogout = async () => {
     const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "ต้องการออกจากระบบใช่หรือไม่?",
+      title: t("ออกจากระบบ?"),
+      text: t("ต้องการออกจากระบบใช่หรือไม่?"),
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#a84a0e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
+      confirmButtonText: t("ออกจากระบบ"),
+      cancelButtonText: t("ยกเลิก"),
     });
     if (!result.isConfirmed) return;
 
@@ -124,7 +126,7 @@ export default function SettingsPage() {
     window.dispatchEvent(new Event("userStatusChanged"));
 
     await Swal.fire({
-      title: "ออกจากระบบสำเร็จ!",
+      title: t("ออกจากระบบสำเร็จ!"),
       icon: "success",
       confirmButtonColor: "#a84a0e",
       timer: 1500,
@@ -136,27 +138,27 @@ export default function SettingsPage() {
   const handleDeleteAccount = async () => {
     // Step 1: confirm แรก
     const result1 = await Swal.fire({
-      title: "ลบบัญชี?",
-      text: "คุณแน่ใจหรือไม่ที่จะลบบัญชี? การดำเนินการนี้ไม่สามารถยกเลิกได้!",
+      title: t("ลบบัญชี?"),
+      text: t("คุณแน่ใจหรือไม่ที่จะลบบัญชี? การดำเนินการนี้ไม่สามารถยกเลิกได้!"),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#b3261e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ใช่ ลบบัญชี",
-      cancelButtonText: "ยกเลิก",
+      confirmButtonText: t("ใช่ ลบบัญชี"),
+      cancelButtonText: t("ยกเลิก"),
     });
     if (!result1.isConfirmed) return;
 
     // Step 2: confirm ยืนยันอีกครั้ง
     const result2 = await Swal.fire({
-      title: "ยืนยันอีกครั้ง",
-      text: "ลบบัญชีถาวร? ข้อมูลทั้งหมดจะหายไป",
+      title: t("ยืนยันอีกครั้ง"),
+      text: t("ลบบัญชีถาวร? ข้อมูลทั้งหมดจะหายไป"),
       icon: "error",
       showCancelButton: true,
       confirmButtonColor: "#b3261e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ยืนยัน ลบถาวร",
-      cancelButtonText: "ยกเลิก",
+      confirmButtonText: t("ยืนยัน ลบถาวร"),
+      cancelButtonText: t("ยกเลิก"),
     });
     if (!result2.isConfirmed) return;
 
@@ -175,7 +177,7 @@ export default function SettingsPage() {
         window.dispatchEvent(new Event("userStatusChanged"));
 
         await Swal.fire({
-          title: "ลบบัญชีสำเร็จ",
+          title: t("ลบบัญชีสำเร็จ"),
           icon: "success",
           confirmButtonColor: "#a84a0e",
           timer: 2000,
@@ -184,16 +186,16 @@ export default function SettingsPage() {
         router.push("/");
       } else {
         await Swal.fire({
-          title: "เกิดข้อผิดพลาด",
-          text: data.message || "ไม่สามารถลบบัญชีได้",
+          title: t("เกิดข้อผิดพลาด"),
+          text: data.message || t("ไม่สามารถลบบัญชีได้"),
           icon: "error",
           confirmButtonColor: "#a84a0e",
         });
       }
     } catch {
       await Swal.fire({
-        title: "เกิดข้อผิดพลาด",
-        text: "ไม่สามารถเชื่อมต่อ Server ได้",
+        title: t("เกิดข้อผิดพลาด"),
+        text: t("ไม่สามารถเชื่อมต่อ Server ได้"),
         icon: "error",
         confirmButtonColor: "#a84a0e",
       });
@@ -221,7 +223,7 @@ export default function SettingsPage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -230,7 +232,7 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <PageHeader className="mb-5 sm:mb-8" title="ตั้งค่า" backHref="/user" backLabel="กลับไปหน้าบัญชี" />
+        <PageHeader className="mb-5 sm:mb-8" title={t("ตั้งค่า")} backHref="/user" backLabel={t("กลับไปหน้าบัญชี")} />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}
@@ -241,37 +243,37 @@ export default function SettingsPage() {
                   href="/user/profile"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>👤</span> ข้อมูลส่วนตัว
+                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
                 </Link>
                 <Link
                   href="/user/orders"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📋</span> รายการสั่งซื้อ
+                  <span>📋</span> {t("รายการสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/search-order"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>🔍</span> ค้นหาคำสั่งซื้อ
+                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/reservations"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📅</span> การจองคิว
+                  <span>📅</span> {t("การจองคิว")}
                 </Link>
                 <Link
                   href="/user/favorites"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>❤️</span> รายการโปรด
+                  <span>❤️</span> {t("รายการโปรด")}
                 </Link>
                 <Link
                   href="/user/settings"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
                 >
-                  <span>⚙️</span> ตั้งค่า
+                  <span>⚙️</span> {t("ตั้งค่า")}
                 </Link>
               </nav>
             </div>
@@ -279,6 +281,8 @@ export default function SettingsPage() {
 
           {/* Main */}
           <div className="md:col-span-3 space-y-6">
+            <LanguagePicker />
+
             {error && (
               <div className="bg-danger-soft border border-danger-line text-error px-4 py-3 rounded-lg">
                 ⚠️ {error}
@@ -288,27 +292,27 @@ export default function SettingsPage() {
             {/* Change Password */}
             <div className="bg-white rounded-2xl shadow-lg p-6">
               <h2 className="text-xl font-semibold text-body mb-4 flex items-center gap-2">
-                🔐 เปลี่ยนรหัสผ่าน
+                {t("🔐 เปลี่ยนรหัสผ่าน")}
               </h2>
               <div className="space-y-4">
                 {[
                   {
-                    label: "รหัสผ่านปัจจุบัน",
+                    label: t("รหัสผ่านปัจจุบัน"),
                     key: "currentPassword",
                     showKey: "current",
                     placeholder: "••••••••",
                   },
                   {
-                    label: "รหัสผ่านใหม่",
+                    label: t("รหัสผ่านใหม่"),
                     key: "newPassword",
                     showKey: "new",
-                    placeholder: "อย่างน้อย 6 ตัวอักษร",
+                    placeholder: t("อย่างน้อย 6 ตัวอักษร"),
                   },
                   {
-                    label: "ยืนยันรหัสผ่านใหม่",
+                    label: t("ยืนยันรหัสผ่านใหม่"),
                     key: "confirmPassword",
                     showKey: "confirm",
-                    placeholder: "กรอกรหัสผ่านใหม่อีกครั้ง",
+                    placeholder: t("กรอกรหัสผ่านใหม่อีกครั้ง"),
                   },
                 ].map(({ label, key, showKey, placeholder }) => (
                   <div key={key}>
@@ -357,7 +361,7 @@ export default function SettingsPage() {
                   disabled={loading}
                   className="px-6 py-3 bg-brick text-white rounded-lg hover:bg-brick-hover disabled:opacity-50"
                 >
-                  {loading ? "กำลังบันทึก..." : "💾 เปลี่ยนรหัสผ่าน"}
+                  {loading ? t("กำลังบันทึก...") : t("💾 เปลี่ยนรหัสผ่าน")}
                 </button>
               </div>
             </div>
@@ -365,20 +369,20 @@ export default function SettingsPage() {
             {/* Account Actions */}
             <div className="bg-white rounded-2xl shadow-lg p-6">
               <h2 className="text-xl font-semibold text-body mb-4 flex items-center gap-2">
-                👤 บัญชี
+                {t("👤 บัญชี")}
               </h2>
               <div className="space-y-3">
                 <button
                   onClick={handleLogout}
                   className="w-full px-6 py-3 border-2 border-brick text-brick rounded-lg hover:bg-warn-bg font-medium"
                 >
-                  🚪 ออกจากระบบ
+                  {t("🚪 ออกจากระบบ")}
                 </button>
                 <button
                   onClick={handleDeleteAccount}
                   className="w-full px-6 py-3 border-2 border-danger-line text-error rounded-lg hover:bg-danger-soft font-medium"
                 >
-                  🗑️ ลบบัญชี
+                  {t("🗑️ ลบบัญชี")}
                 </button>
               </div>
             </div>

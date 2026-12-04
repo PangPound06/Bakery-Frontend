@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { pollPaymentStatus } from "@/lib/paymentStatus";
+import { t, dateLocale } from "@/lib/i18n";
 
 /**
  * PromptPayPanel — แสดง QR ที่ Stripe ออกให้ ในหน้าเว็บของเราเอง
@@ -35,7 +36,7 @@ const POLL_MS = 2000;
 const EXPIRE_SECONDS = 10 * 60;
 
 const formatPrice = (n: number) =>
-  n.toLocaleString("th-TH", {
+  n.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -66,8 +67,8 @@ export default function PromptPayPanel({
   // ─── นับถอยหลัง ───
   useEffect(() => {
     if (secondsLeft <= 0) return;
-    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
   }, [secondsLeft]);
 
   // ─── ถามสถานะซ้ำๆ ───
@@ -85,7 +86,7 @@ export default function PromptPayPanel({
         // QR หมดอายุ / จ่ายไม่สำเร็จ → backend ลบรอบนี้ทิ้งแล้ว
         if (state === "ended") {
           stopped.current = true;
-          setFailed("การชำระเงินไม่สำเร็จหรือหมดเวลาแล้ว กรุณาเริ่มใหม่อีกครั้ง");
+          setFailed(t("การชำระเงินไม่สำเร็จหรือหมดเวลาแล้ว กรุณาเริ่มใหม่อีกครั้ง"));
           return;
         }
       } catch {
@@ -130,20 +131,20 @@ export default function PromptPayPanel({
     <div className="bg-white rounded-[28px] border border-line p-6 md:p-8">
       <div className="text-center mb-6">
         <h2 className="font-display text-[28px] font-bold text-ink mb-1">
-          สแกนเพื่อชำระเงิน
+          {t("สแกนเพื่อชำระเงิน")}
         </h2>
         <p className="text-sm text-muted">
-          เปิดแอปธนาคารของคุณแล้วสแกน QR ด้านล่าง
+          {t("เปิดแอปธนาคารของคุณแล้วสแกน QR ด้านล่าง")}
         </p>
       </div>
 
       {/* ═══ ยอดเงิน ═══ */}
       <div className="text-center mb-5">
         <p className="text-4xl font-bold text-ink">
-          ฿{formatPrice(total)}
+          {t("฿")}{formatPrice(total)}
         </p>
         {ordCode && (
-          <p className="text-xs text-muted mt-1">คำสั่งซื้อ {ordCode}</p>
+          <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>
         )}
       </div>
 
@@ -168,10 +169,10 @@ export default function PromptPayPanel({
             <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-white/85 px-6 text-center">
               <span className="text-4xl mb-2">⏰</span>
               <p className="font-semibold text-body">
-                {failed ? "ชำระเงินไม่สำเร็จ" : "QR หมดอายุแล้ว"}
+                {failed ? t("ชำระเงินไม่สำเร็จ") : t("QR หมดอายุแล้ว")}
               </p>
               <p className="text-xs text-muted mt-1">
-                กดปุ่มด้านล่างเพื่อเริ่มใหม่
+                {t("กดปุ่มด้านล่างเพื่อเริ่มใหม่")}
               </p>
             </div>
           )}
@@ -184,12 +185,12 @@ export default function PromptPayPanel({
           แสดงตาม testMode ที่ backend ส่งมา — ใช้คีย์โหมดจริงเมื่อไหร่ลิงก์จะหายเอง */}
       {hostedUrl && testMode && (
         <div className="mb-5 rounded-xl border border-dashed border-line-strong bg-sand p-3 text-center">
-          <p className="text-xs text-muted mb-1">โหมดทดสอบ</p>
+          <p className="text-xs text-muted mb-1">{t("โหมดทดสอบ")}</p>
           <a
             href={hostedUrl}
             className="text-sm font-medium text-brick underline hover:text-brick-hover"
           >
-            เปิดหน้าจำลองการชำระเงินของ Stripe →
+            {t("เปิดหน้าจำลองการชำระเงินของ Stripe →")}
           </a>
         </div>
       )}
@@ -206,7 +207,7 @@ export default function PromptPayPanel({
             }}
           />
           <span className="text-warn-ink font-medium">
-            รอการชำระเงิน · QR หมดอายุใน {mmss(secondsLeft)}
+            {t("รอการชำระเงิน · QR หมดอายุใน")} {mmss(secondsLeft)}
           </span>
         </div>
       )}
@@ -221,16 +222,15 @@ export default function PromptPayPanel({
       {!expired && !failed && (
         <div className="bg-warn-bg rounded-xl p-4 mb-5">
           <p className="text-sm font-semibold text-ink mb-2">
-            วิธีชำระเงิน
+            {t("วิธีชำระเงิน")}
           </p>
           <ol className="text-sm text-warn-ink space-y-1 list-decimal list-inside">
-            <li>เปิดแอปธนาคารของคุณ เลือกเมนูสแกน</li>
-            <li>สแกน QR ด้านบน ตรวจสอบยอดให้ตรง</li>
-            <li>ยืนยันการโอน แล้วรอสักครู่</li>
+            <li>{t("เปิดแอปธนาคารของคุณ เลือกเมนูสแกน")}</li>
+            <li>{t("สแกน QR ด้านบน ตรวจสอบยอดให้ตรง")}</li>
+            <li>{t("ยืนยันการโอน แล้วรอสักครู่")}</li>
           </ol>
           <p className="text-xs text-brick mt-3">
-            หน้านี้จะเปลี่ยนเองอัตโนมัติเมื่อได้รับเงิน ไม่ต้องกดอะไรเพิ่ม
-            และไม่ต้องอัปโหลดสลิป
+            {t("หน้านี้จะเปลี่ยนเองอัตโนมัติเมื่อได้รับเงิน ไม่ต้องกดอะไรเพิ่ม และไม่ต้องอัปโหลดสลิป")}
           </p>
         </div>
       )}
@@ -242,14 +242,14 @@ export default function PromptPayPanel({
         className="w-full min-h-12 rounded-full font-semibold border-[1.5px] border-ink text-ink hover:bg-ink/5 transition-colors disabled:opacity-50"
       >
         {canceling
-          ? "กำลังยกเลิก..."
+          ? t("กำลังยกเลิก...")
           : expired || failed
-            ? "← กลับไปเริ่มใหม่"
-            : "ยกเลิกการชำระเงิน"}
+            ? t("← กลับไปเริ่มใหม่")
+            : t("ยกเลิกการชำระเงิน")}
       </button>
 
       <p className="text-xs text-muted text-center mt-3">
-        อย่าปิดหน้านี้จนกว่าการชำระเงินจะเสร็จสิ้น
+        {t("อย่าปิดหน้านี้จนกว่าการชำระเงินจะเสร็จสิ้น")}
       </p>
     </div>
   );

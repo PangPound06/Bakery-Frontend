@@ -23,6 +23,7 @@ import { formatBaht } from "@/lib/dineIn";
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import type { Fulfillment } from "@/lib/receive";
 import { useStoreStatus } from "@/lib/useStoreStatus";
+import { t } from "@/lib/i18n";
 
 /**
  * หน้าชำระเงินออนไลน์ — ทุกอย่างจบในเว็บเรา ไม่ redirect ออกไปหา Stripe
@@ -106,7 +107,7 @@ function CheckoutInner() {
   /** กันกดซ้ำก่อน React re-render — ถ้าหลุดจะได้ order สองใบ */
   const startingRef = useRef(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState(searchParams.get("canceled") === "1" ? "ยกเลิกการชำระเงินแล้ว สินค้ายังอยู่ในตะกร้า" : "");
+  const [notice, setNotice] = useState(searchParams.get("canceled") === "1" ? t("ยกเลิกการชำระเงินแล้ว สินค้ายังอยู่ในตะกร้า") : "");
 
   const toLogin = useCallback(() => {
     removeToken();
@@ -127,7 +128,7 @@ function CheckoutInner() {
         else setError(result.message);
       } catch (e) {
         if (e instanceof UnauthorizedError) toLogin();
-        else setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+        else setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
       } finally {
         if (requestId === summaryRequest.current) setSummaryLoading(false);
       }
@@ -210,23 +211,23 @@ function CheckoutInner() {
 
   /** สิ่งแรกที่ยังขาด — null = พร้อมจ่าย */
   const missing = blockOnline
-    ? "ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว"
+    ? t("ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว")
     : !summary || summaryLoading
-      ? "กำลังโหลดยอด…"
+      ? t("กำลังโหลดยอด…")
       : !recipient.name.trim()
-        ? "กรอกชื่อผู้รับก่อน"
+        ? t("กรอกชื่อผู้รับก่อน")
         : !phone.valid
-          ? "กรอกเบอร์โทรให้ครบก่อน"
+          ? t("กรอกเบอร์โทรให้ครบก่อน")
           : !pickup && !recipient.address.trim()
-            ? "กรอกที่อยู่จัดส่งก่อน"
+            ? t("กรอกที่อยู่จัดส่งก่อน")
             : pickup && branchId === null
-              ? "เลือกสาขาที่จะไปรับก่อน"
+              ? t("เลือกสาขาที่จะไปรับก่อน")
               : !options
-                ? "กำลังโหลดเวลารับ…"
+                ? t("กำลังโหลดเวลารับ…")
                 : receiveAt === null
-                  ? "เลือกเวลารับสินค้าก่อน"
+                  ? t("เลือกเวลารับสินค้าก่อน")
                   : !method
-                    ? "เลือกวิธีชำระเงินก่อน"
+                    ? t("เลือกวิธีชำระเงินก่อน")
                     : null;
 
   const startPayment = async () => {
@@ -256,12 +257,12 @@ function CheckoutInner() {
 
       if (res.status === 403 && data.storeClosed) {
         setError(
-          (data.error || "ขณะนี้ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว") + (data.reopenAt ? ` (เปิดอีกครั้ง ${data.reopenAt})` : ""),
+          (data.error || t("ขณะนี้ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว")) + (data.reopenAt ? t(" (เปิดอีกครั้ง {reopenAt})", { reopenAt: data.reopenAt }) : ""),
         );
         return;
       }
       if (!res.ok || !data.success) {
-        setError(data.error || "ไม่สามารถเริ่มการชำระเงินได้");
+        setError(data.error || t("ไม่สามารถเริ่มการชำระเงินได้"));
         // เวลา/สาขาอาจหมดไประหว่างกรอก ราคา/stock อาจเปลี่ยน
         void loadOptions();
         void loadSummary(fulfillment);
@@ -272,7 +273,7 @@ function CheckoutInner() {
       setIntent(toActiveIntent(method, data, summary?.total ?? 0));
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+      setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
     } finally {
       startingRef.current = false;
       setStarting(false);
@@ -288,7 +289,7 @@ function CheckoutInner() {
   /** กลับมาหน้าฟอร์ม — order เดิมถูกยกเลิกไปแล้วจาก panel */
   const handleCancelPayment = () => {
     setIntent(null);
-    setNotice("ยกเลิกแล้ว สินค้ายังอยู่ในตะกร้า เลือกวิธีชำระเงินใหม่ได้เลย");
+    setNotice(t("ยกเลิกแล้ว สินค้ายังอยู่ในตะกร้า เลือกวิธีชำระเงินใหม่ได้เลย"));
     void loadSummary(fulfillment);
     void loadOptions();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -315,13 +316,13 @@ function CheckoutInner() {
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
       <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-28 sm:px-6 lg:pt-12 lg:pb-24">
-        <PageHeader className="mb-4" title="ชำระเงิน" backHref="/cart" backLabel="กลับไปตะกร้า" />
+        <PageHeader className="mb-4" title={t("ชำระเงิน")} backHref="/cart" backLabel={t("กลับไปตะกร้า")} />
         <CheckoutSteps current={2} />
 
         {blockOnline && (
           <Banner tone="warn">
-            {closedMessage || "ขณะนี้ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว"}
-            {reopenAt ? ` (เปิดอีกครั้ง ${reopenAt})` : ""}
+            {closedMessage || t("ขณะนี้ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว")}
+            {reopenAt ? t(" (เปิดอีกครั้ง {reopenAt})", { reopenAt: reopenAt }) : ""}
           </Banner>
         )}
         {notice && <Banner tone="info">{notice}</Banner>}
@@ -329,37 +330,37 @@ function CheckoutInner() {
 
         <div className="flex flex-wrap items-start gap-8">
           <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
-            <Section title="รับสินค้าแบบไหน">
-              <div role="radiogroup" aria-label="วิธีรับสินค้า" className="flex flex-col gap-2">
+            <Section title={t("รับสินค้าแบบไหน")}>
+              <div role="radiogroup" aria-label={t("วิธีรับสินค้า")} className="flex flex-col gap-2">
                 <ChoiceCard
                   checked={!pickup}
                   onSelect={() => setFulfillment("delivery")}
-                  title="จัดส่งถึงบ้าน"
-                  description="ส่งถึงที่อยู่ของคุณ · ส่งฟรีเมื่อซื้อเกิน 500 ฿"
-                  trailing={deliveryFee === 0 ? "ส่งฟรี" : `+${deliveryFee} ฿`}
+                  title={t("จัดส่งถึงบ้าน")}
+                  description={t("ส่งถึงที่อยู่ของคุณ · ส่งฟรีเมื่อซื้อเกิน 500 ฿")}
+                  trailing={deliveryFee === 0 ? t("ส่งฟรี") : t("+{deliveryFee} ฿", { deliveryFee: deliveryFee })}
                 />
                 <ChoiceCard
                   checked={pickup}
                   onSelect={() => setFulfillment("pickup")}
                   disabled={options !== null && branches.length === 0}
-                  title="มารับที่ร้าน"
-                  description={options !== null && branches.length === 0 ? "ยังไม่มีสาขาเปิดรับ" : "ไม่ต้องกรอกที่อยู่ ไม่มีค่าส่ง"}
-                  trailing="ไม่มีค่าส่ง"
+                  title={t("มารับที่ร้าน")}
+                  description={options !== null && branches.length === 0 ? t("ยังไม่มีสาขาเปิดรับ") : t("ไม่ต้องกรอกที่อยู่ ไม่มีค่าส่ง")}
+                  trailing={t("ไม่มีค่าส่ง")}
                 />
               </div>
             </Section>
 
-            <Section title="ข้อมูลผู้รับ">
+            <Section title={t("ข้อมูลผู้รับ")}>
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <TextField
-                  label="ชื่อผู้รับ"
+                  label={t("ชื่อผู้รับ")}
                   autoComplete="name"
                   maxLength={100}
                   value={recipient.name}
                   onChange={(e) => setRecipient((r) => ({ ...r, name: e.target.value }))}
                 />
                 <TextField
-                  label="เบอร์โทร"
+                  label={t("เบอร์โทร")}
                   type="tel"
                   inputMode="numeric"
                   autoComplete="tel"
@@ -380,11 +381,11 @@ function CheckoutInner() {
 
               {pickup ? (
                 <fieldset className="m-0 border-0 p-0">
-                  <legend className="mb-2 p-0 text-sm text-muted">สาขาที่จะไปรับ</legend>
+                  <legend className="mb-2 p-0 text-sm text-muted">{t("สาขาที่จะไปรับ")}</legend>
                   {options === null ? (
                     <Spinner className="text-brick" />
                   ) : (
-                    <div role="radiogroup" aria-label="สาขาที่จะไปรับ" className="flex flex-col gap-2">
+                    <div role="radiogroup" aria-label={t("สาขาที่จะไปรับ")} className="flex flex-col gap-2">
                       {branches.map((b) => (
                         <ChoiceCard
                           key={b.id}
@@ -400,11 +401,11 @@ function CheckoutInner() {
               ) : (
                 <TextField
                   multiline
-                  label="ที่อยู่จัดส่ง"
+                  label={t("ที่อยู่จัดส่ง")}
                   autoComplete="street-address"
                   maxLength={500}
                   rows={3}
-                  placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"
+                  placeholder={t("บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
                   value={recipient.address}
                   onChange={(e) => setRecipient((r) => ({ ...r, address: e.target.value }))}
                 />
@@ -412,11 +413,11 @@ function CheckoutInner() {
 
               {options === null ? (
                 <div className="flex items-center gap-2 text-sm text-muted">
-                  <Spinner className="size-4" /> กำลังโหลดเวลารับ…
+                  <Spinner className="size-4" /> {t("กำลังโหลดเวลารับ…")}
                 </div>
               ) : (
                 <ReceiveTimePicker
-                  legend={pickup ? "เวลามารับที่ร้าน" : "เวลาที่สะดวกรับของ"}
+                  legend={pickup ? t("เวลามารับที่ร้าน") : t("เวลาที่สะดวกรับของ")}
                   asapAvailable={options.asapAvailable}
                   slots={options.slots}
                   value={receiveAt}
@@ -426,16 +427,16 @@ function CheckoutInner() {
 
               <TextField
                 multiline
-                label="หมายเหตุ (ไม่บังคับ)"
+                label={t("หมายเหตุ (ไม่บังคับ)")}
                 maxLength={500}
                 rows={2}
-                placeholder={pickup ? "เช่น ใส่กล่องแยก / ขอเทียน 1 เล่ม" : "เช่น ไม่ใส่เทียน / โทรก่อนส่ง"}
+                placeholder={pickup ? t("เช่น ใส่กล่องแยก / ขอเทียน 1 เล่ม") : t("เช่น ไม่ใส่เทียน / โทรก่อนส่ง")}
                 value={recipient.note}
                 onChange={(e) => setRecipient((r) => ({ ...r, note: e.target.value }))}
               />
             </Section>
 
-            <Section title={`รายการสินค้า · ${itemCount} ชิ้น`}>
+            <Section title={t("รายการสินค้า · {itemCount} ชิ้น", { itemCount: itemCount })}>
               <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
                 {summary?.items.map((item) => (
                   <li key={`${item.productId}-${item.selectedOption ?? ""}`} className="flex items-center gap-3.5">
@@ -460,37 +461,37 @@ function CheckoutInner() {
 
           <aside
             className="flex w-full min-w-0 flex-col gap-5 rounded-[28px] border border-line bg-white p-5 sm:p-7 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_380px]"
-            aria-label="ชำระเงิน"
+            aria-label={t("ชำระเงิน")}
           >
             <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-2 p-0 text-sm font-semibold text-muted">วิธีชำระเงิน</legend>
-              <div role="radiogroup" aria-label="วิธีชำระเงิน" className="flex flex-col gap-2">
+              <legend className="mb-2 p-0 text-sm font-semibold text-muted">{t("วิธีชำระเงิน")}</legend>
+              <div role="radiogroup" aria-label={t("วิธีชำระเงิน")} className="flex flex-col gap-2">
                 {METHODS.map((m) => (
                   <ChoiceCard
                     key={m.value}
                     checked={method === m.value}
                     onSelect={() => setMethod(m.value)}
-                    title={m.title}
-                    description={m.description}
+                    title={t(m.title)}
+                    description={t(m.description)}
                   />
                 ))}
               </div>
             </fieldset>
 
             <dl className={cx("m-0 flex flex-col gap-2 border-t border-line pt-4", summaryLoading && "opacity-60")}>
-              <Line label="ยอดสินค้า" value={formatBaht(summary?.subtotal ?? 0)} />
+              <Line label={t("ยอดสินค้า")} value={formatBaht(summary?.subtotal ?? 0)} />
               <Line
-                label={pickup ? "ค่าส่ง (มารับที่ร้าน)" : "ค่าจัดส่ง"}
-                value={(summary?.shipping ?? 0) === 0 ? "ฟรี" : formatBaht(summary?.shipping ?? 0)}
+                label={pickup ? t("ค่าส่ง (มารับที่ร้าน)") : t("ค่าจัดส่ง")}
+                value={(summary?.shipping ?? 0) === 0 ? t("ฟรี") : formatBaht(summary?.shipping ?? 0)}
               />
               <div className="flex items-baseline justify-between pt-1">
-                <dt className="font-semibold">ยอดชำระ</dt>
+                <dt className="font-semibold">{t("ยอดชำระ")}</dt>
                 <dd className="m-0 text-[28px] font-bold">{formatBaht(summary?.total ?? 0)}</dd>
               </div>
             </dl>
 
             <Button size="lg" block disabled={missing !== null} loading={starting} onClick={startPayment}>
-              {missing ?? `${PAY_LABEL[method as CheckoutMethod]} · ${formatBaht(summary?.total ?? 0)}`}
+              {missing ?? `${t(PAY_LABEL[method as CheckoutMethod])} · ${formatBaht(summary?.total ?? 0)}`}
             </Button>
           </aside>
         </div>

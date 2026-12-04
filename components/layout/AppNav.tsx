@@ -8,6 +8,7 @@ import { useLoggedIn } from "@/lib/useStoredUser";
 import { useOrderMode } from "@/lib/useOrderMode";
 import NavIcon, { type NavIconName } from "./NavIcon";
 import { useCartCount } from "./useCartCount";
+import { t } from "@/lib/i18n";
 
 /** หน้าที่ไม่ใช่หน้าเมนู — นอกจากนี้ถือเป็นหน้าหมวด/หน้าสินค้า (แท็บ "เมนู") */
 const NON_MENU_PREFIXES = [
@@ -68,18 +69,18 @@ export default function AppNav() {
   const onMenu = pathname === "/menu" || (pathname !== "/" && !NON_MENU_PREFIXES.some((p) => startsWith(pathname, p)));
 
   const tabs: Tab[] = [
-    { key: "home", label: "หน้าแรก", href: "/", icon: "home", active: pathname === "/" },
-    { key: "menu", label: "เมนู", href: "/menu", icon: "menu", active: onMenu },
-    { key: "cart", label: "ตะกร้า", href: cartHref, icon: "cart", active: onCart, badge: cart.items },
-    { key: "orders", label: "ออเดอร์", href: loggedIn ? "/user/orders" : "/login", icon: "orders", active: onOrders },
-    { key: "account", label: "บัญชี", href: loggedIn ? "/user" : "/login", icon: "account", active: onAccount },
+    { key: "home", label: t("หน้าแรก"), href: "/", icon: "home", active: pathname === "/" },
+    { key: "menu", label: t("เมนู"), href: "/menu", icon: "menu", active: onMenu },
+    { key: "cart", label: t("ตะกร้า"), href: cartHref, icon: "cart", active: onCart, badge: cart.items },
+    { key: "orders", label: t("ออเดอร์"), href: loggedIn ? "/user/orders" : "/login", icon: "orders", active: onOrders },
+    { key: "account", label: t("บัญชี"), href: loggedIn ? "/user" : "/login", icon: "account", active: onAccount },
   ];
 
   return (
     <>
       {/* แถบล่างลอย — มือถือ / iPad แนวตั้ง */}
       <nav
-        aria-label="เมนูหลัก"
+        aria-label={t("เมนูหลัก")}
         className="fixed inset-x-3.5 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 grid h-[68px] grid-cols-5 items-center rounded-[26px] border border-line bg-white/95 font-body shadow-[0_12px_30px_rgba(31,26,22,0.10)] backdrop-blur-xl md:inset-x-auto md:left-1/2 md:w-[min(560px,calc(100%-48px))] md:-translate-x-1/2 lg:hidden"
       >
         {tabs.map((tab) => (
@@ -89,7 +90,7 @@ export default function AppNav() {
 
       {/* แถบซ้าย — iPad แนวนอน */}
       <nav
-        aria-label="เมนูหลัก"
+        aria-label={t("เมนูหลัก")}
         className="fixed inset-y-0 left-0 z-40 hidden w-24 flex-col items-center gap-2 border-r border-line bg-cream/95 py-6 font-body backdrop-blur-xl lg:max-xl:flex"
       >
         <Link href="/" className="mb-4 text-center font-display text-[15px] leading-tight font-bold text-ink hover:text-brick">
@@ -111,7 +112,7 @@ function TabLink({ tab, layout }: { tab: Tab; layout: "bar" | "rail" }) {
     <Link
       href={tab.href}
       aria-current={tab.active ? "page" : undefined}
-      aria-label={badge ? `${tab.label} (${badge} ชิ้น)` : undefined}
+      aria-label={badge ? t("{label} ({badge} ชิ้น)", { label: tab.label, badge: badge }) : undefined}
       className={cx(
         "flex flex-col items-center gap-[3px] text-[11px] leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
         layout === "rail" && "min-h-16 w-full justify-center text-xs",

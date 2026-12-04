@@ -1,5 +1,6 @@
 import { cx } from "@/components/ds";
 import { ASAP, type ReceiveSlot } from "@/lib/checkout";
+import { t } from "@/lib/i18n";
 
 interface Props {
   legend: string;
@@ -23,13 +24,13 @@ export default function ReceiveTimePicker({ legend, asapAvailable, slots, value,
       <legend className="mb-1 p-0 text-sm text-muted">{legend}</legend>
       {days.map((group) => (
         <div key={group.day} className="flex min-w-0 flex-col gap-2">
-          <p className="m-0 text-[13px] font-semibold text-muted">{DAY_LABEL[group.day]}</p>
-          <div role="radiogroup" aria-label={`${legend} ${DAY_LABEL[group.day]}`} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <p className="m-0 text-[13px] font-semibold text-muted">{t(DAY_LABEL[group.day])}</p>
+          <div role="radiogroup" aria-label={`${legend} ${t(DAY_LABEL[group.day])}`} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {group.day === "today" && asapAvailable && (
-              <Chip label="เร็วที่สุด" checked={value === ASAP} onSelect={() => onChange(ASAP)} />
+              <Chip label={t("เร็วที่สุด")} checked={value === ASAP} onSelect={() => onChange(ASAP)} />
             )}
             {group.slots.map((s) => (
-              <Chip key={s.value} label={`${s.time} น.`} checked={value === s.value} onSelect={() => onChange(s.value)} />
+              <Chip key={s.value} label={t("{time} น.", { time: s.time })} checked={value === s.value} onSelect={() => onChange(s.value)} />
             ))}
           </div>
         </div>

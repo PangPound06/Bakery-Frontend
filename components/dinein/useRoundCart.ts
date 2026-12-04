@@ -6,6 +6,7 @@ import { cartUrl } from "@/lib/cart";
 import { UnauthorizedError } from "@/lib/dineIn";
 import type { CartItem, CartResponse } from "@/types/cart";
 import type { MenuChoice, MenuProduct } from "./menu";
+import { t } from "@/lib/i18n";
 
 /**
  * รอบที่กำลังเลือก = ตะกร้าทานในร้านของลูกค้า (tb_cart, cart_mode = dinein)
@@ -31,7 +32,7 @@ export function useRoundCart(onUnauthorized: () => void) {
       setSubtotal(typeof data.totalAmount === "number" ? data.totalAmount : 0);
     } catch (e) {
       if (e instanceof UnauthorizedError) onUnauthorized();
-      else setError("โหลดรายการในรอบนี้ไม่สำเร็จ");
+      else setError(t("โหลดรายการในรอบนี้ไม่สำเร็จ"));
     } finally {
       setLoaded(true);
     }
@@ -54,7 +55,7 @@ export function useRoundCart(onUnauthorized: () => void) {
         if (res.status === 401) throw new UnauthorizedError();
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
-          setError(typeof data.error === "string" ? data.error : "ทำรายการไม่สำเร็จ กรุณาลองใหม่");
+          setError(typeof data.error === "string" ? data.error : t("ทำรายการไม่สำเร็จ กรุณาลองใหม่"));
           await load();
           return false;
         }
@@ -62,7 +63,7 @@ export function useRoundCart(onUnauthorized: () => void) {
         return true;
       } catch (e) {
         if (e instanceof UnauthorizedError) onUnauthorized();
-        else setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+        else setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
         return false;
       } finally {
         busyRef.current = false;

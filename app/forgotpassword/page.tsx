@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { t } from "@/lib/i18n";
 
 type Step = "email" | "otp" | "newPassword" | "success";
 
@@ -23,13 +24,13 @@ export default function ForgotPasswordPage() {
     setError("");
 
     if (!email) {
-      setError("กรุณากรอกอีเมล");
+      setError(t("กรุณากรอกอีเมล"));
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError("รูปแบบอีเมลไม่ถูกต้อง");
+      setError(t("รูปแบบอีเมลไม่ถูกต้อง"));
       return;
     }
 
@@ -61,12 +62,12 @@ export default function ForgotPasswordPage() {
         }, 1000);
 
         setStep("otp");
-        alert("📧 ส่งรหัส OTP ไปยังอีเมลของคุณแล้ว");
+        alert(t("📧 ส่งรหัส OTP ไปยังอีเมลของคุณแล้ว"));
       } else {
-        setError(data.message || "เกิดข้อผิดพลาด");
+        setError(data.message || t("เกิดข้อผิดพลาด"));
       }
     } catch {
-      setError("ไม่สามารถเชื่อมต่อ server ได้ กรุณาลองใหม่");
+      setError(t("ไม่สามารถเชื่อมต่อ server ได้ กรุณาลองใหม่"));
     } finally {
       setLoading(false);
     }
@@ -115,7 +116,7 @@ export default function ForgotPasswordPage() {
 
     const otpCode = otp.join("");
     if (otpCode.length !== 6) {
-      setError("กรุณากรอกรหัส OTP ให้ครบ 6 หลัก");
+      setError(t("กรุณากรอกรหัส OTP ให้ครบ 6 หลัก"));
       return;
     }
 
@@ -137,10 +138,10 @@ export default function ForgotPasswordPage() {
         setResetToken(data.resetToken);
         setStep("newPassword");
       } else {
-        setError(data.message || "รหัส OTP ไม่ถูกต้อง");
+        setError(data.message || t("รหัส OTP ไม่ถูกต้อง"));
       }
     } catch {
-      setError("ไม่สามารถเชื่อมต่อ server ได้");
+      setError(t("ไม่สามารถเชื่อมต่อ server ได้"));
     } finally {
       setLoading(false);
     }
@@ -152,17 +153,17 @@ export default function ForgotPasswordPage() {
     setError("");
 
     if (!newPassword || !confirmPassword) {
-      setError("กรุณากรอกรหัสผ่านให้ครบ");
+      setError(t("กรุณากรอกรหัสผ่านให้ครบ"));
       return;
     }
 
     if (newPassword.length < 6) {
-      setError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+      setError(t("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร"));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError("รหัสผ่านไม่ตรงกัน");
+      setError(t("รหัสผ่านไม่ตรงกัน"));
       return;
     }
 
@@ -187,10 +188,10 @@ export default function ForgotPasswordPage() {
       if (data.success) {
         setStep("success");
       } else {
-        setError(data.message || "เกิดข้อผิดพลาด");
+        setError(data.message || t("เกิดข้อผิดพลาด"));
       }
     } catch {
-      setError("ไม่สามารถเชื่อมต่อ server ได้");
+      setError(t("ไม่สามารถเชื่อมต่อ server ได้"));
     } finally {
       setLoading(false);
     }
@@ -227,13 +228,13 @@ export default function ForgotPasswordPage() {
           });
         }, 1000);
 
-        alert("📧 ส่งรหัส OTP ใหม่แล้ว");
+        alert(t("📧 ส่งรหัส OTP ใหม่แล้ว"));
         setOtp(["", "", "", "", "", ""]);
       } else {
-        setError(data.message || "ไม่สามารถส่ง OTP ใหม่ได้");
+        setError(data.message || t("ไม่สามารถส่ง OTP ใหม่ได้"));
       }
     } catch {
-      setError("ไม่สามารถเชื่อมต่อ server ได้");
+      setError(t("ไม่สามารถเชื่อมต่อ server ได้"));
     } finally {
       setLoading(false);
     }
@@ -260,10 +261,10 @@ export default function ForgotPasswordPage() {
                   <span className="text-4xl">🔑</span>
                 </div>
                 <h2 className="text-2xl font-semibold text-body mb-2">
-                  ลืมรหัสผ่าน?
+                  {t("ลืมรหัสผ่าน?")}
                 </h2>
                 <p className="text-ink text-sm">
-                  กรอกอีเมลของคุณเพื่อรับรหัส OTP
+                  {t("กรอกอีเมลของคุณเพื่อรับรหัส OTP")}
                 </p>
               </div>
 
@@ -279,7 +280,7 @@ export default function ForgotPasswordPage() {
                     htmlFor="email"
                     className="block text-sm font-medium text-body mb-2"
                   >
-                    อีเมล
+                    {t("อีเมล")}
                   </label>
                   <input
                     id="email"
@@ -302,10 +303,10 @@ export default function ForgotPasswordPage() {
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
                       <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      กำลังส่ง...
+                      {t("กำลังส่ง...")}
                     </span>
                   ) : (
-                    "📧 ส่งรหัส OTP"
+                    t("📧 ส่งรหัส OTP")
                   )}
                 </button>
               </form>
@@ -320,10 +321,10 @@ export default function ForgotPasswordPage() {
                   <span className="text-4xl">📱</span>
                 </div>
                 <h2 className="text-2xl font-semibold text-body mb-2">
-                  ยืนยันรหัส OTP
+                  {t("ยืนยันรหัส OTP")}
                 </h2>
                 <p className="text-ink text-sm">
-                  เราส่งรหัส 6 หลักไปที่
+                  {t("เราส่งรหัส 6 หลักไปที่")}
                   <br />
                   <span className="font-medium text-brick">{email}</span>
                 </p>
@@ -362,7 +363,7 @@ export default function ForgotPasswordPage() {
                 </div>
 
                 <p className="text-center text-xs text-muted">
-                  💡 สามารถวาง (Ctrl+V) รหัส OTP ได้เลย
+                  {t("💡 สามารถวาง (Ctrl+V) รหัส OTP ได้เลย")}
                 </p>
 
                 <button
@@ -375,23 +376,23 @@ export default function ForgotPasswordPage() {
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
                       <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      กำลังตรวจสอบ...
+                      {t("กำลังตรวจสอบ...")}
                     </span>
                   ) : (
-                    "✓ ยืนยัน OTP"
+                    t("✓ ยืนยัน OTP")
                   )}
                 </button>
 
                 {/* Resend OTP */}
                 <div className="text-center">
-                  <p className="text-sm text-ink mb-2">ไม่ได้รับรหัส?</p>
+                  <p className="text-sm text-ink mb-2">{t("ไม่ได้รับรหัส?")}</p>
                   {countdown > 0 ? (
                     <p className="text-sm text-muted">
-                      ส่งรหัสใหม่ได้ใน{" "}
+                      {t("ส่งรหัสใหม่ได้ใน")}{" "}
                       <span className="font-bold text-brick">
                         {countdown}
                       </span>{" "}
-                      วินาที
+                      {t("วินาที")}
                     </p>
                   ) : (
                     <button
@@ -400,7 +401,7 @@ export default function ForgotPasswordPage() {
                       disabled={loading}
                       className="text-brick hover:text-body font-medium text-sm"
                     >
-                      📧 ส่งรหัสใหม่
+                      {t("📧 ส่งรหัสใหม่")}
                     </button>
                   )}
                 </div>
@@ -414,7 +415,7 @@ export default function ForgotPasswordPage() {
                   }}
                   className="w-full text-ink hover:text-body font-medium py-2 transition-colors"
                 >
-                  ← เปลี่ยนอีเมล
+                  {t("← เปลี่ยนอีเมล")}
                 </button>
               </form>
             </>
@@ -428,10 +429,10 @@ export default function ForgotPasswordPage() {
                   <span className="text-4xl">🔐</span>
                 </div>
                 <h2 className="text-2xl font-semibold text-body mb-2">
-                  ตั้งรหัสผ่านใหม่
+                  {t("ตั้งรหัสผ่านใหม่")}
                 </h2>
                 <p className="text-ink text-sm">
-                  กรุณากรอกรหัสผ่านใหม่ของคุณ
+                  {t("กรุณากรอกรหัสผ่านใหม่ของคุณ")}
                 </p>
               </div>
 
@@ -447,7 +448,7 @@ export default function ForgotPasswordPage() {
                     htmlFor="newPassword"
                     className="block text-sm font-medium text-body mb-2"
                   >
-                    รหัสผ่านใหม่
+                    {t("รหัสผ่านใหม่")}
                   </label>
                   <div className="relative">
                     <input
@@ -456,7 +457,7 @@ export default function ForgotPasswordPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       className="w-full px-4 py-3 border border-line-strong rounded-lg focus:ring-2 focus:ring-brick focus:border-brick transition-colors pr-12"
-                      placeholder="อย่างน้อย 6 ตัวอักษร"
+                      placeholder={t("อย่างน้อย 6 ตัวอักษร")}
                       required
                     />
                     <button
@@ -474,7 +475,7 @@ export default function ForgotPasswordPage() {
                     htmlFor="confirmPassword"
                     className="block text-sm font-medium text-body mb-2"
                   >
-                    ยืนยันรหัสผ่านใหม่
+                    {t("ยืนยันรหัสผ่านใหม่")}
                   </label>
                   <input
                     id="confirmPassword"
@@ -482,7 +483,7 @@ export default function ForgotPasswordPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="w-full px-4 py-3 border border-line-strong rounded-lg focus:ring-2 focus:ring-brick focus:border-brick transition-colors"
-                    placeholder="กรอกรหัสผ่านอีกครั้ง"
+                    placeholder={t("กรอกรหัสผ่านอีกครั้ง")}
                     required
                   />
                 </div>
@@ -522,12 +523,12 @@ export default function ForgotPasswordPage() {
                     </div>
                     <p className="text-xs text-muted">
                       {newPassword.length < 6
-                        ? "⚠️ รหัสผ่านสั้นเกินไป"
+                        ? t("⚠️ รหัสผ่านสั้นเกินไป")
                         : newPassword.length >= 8 &&
                             /[A-Z]/.test(newPassword) &&
                             /[0-9]/.test(newPassword)
-                          ? "✅ รหัสผ่านแข็งแรง"
-                          : "✓ รหัสผ่านใช้ได้"}
+                          ? t("✅ รหัสผ่านแข็งแรง")
+                          : t("✓ รหัสผ่านใช้ได้")}
                     </p>
                   </div>
                 )}
@@ -542,8 +543,8 @@ export default function ForgotPasswordPage() {
                     }`}
                   >
                     {newPassword === confirmPassword
-                      ? "✓ รหัสผ่านตรงกัน"
-                      : "✗ รหัสผ่านไม่ตรงกัน"}
+                      ? t("✓ รหัสผ่านตรงกัน")
+                      : t("✗ รหัสผ่านไม่ตรงกัน")}
                   </p>
                 )}
 
@@ -557,10 +558,10 @@ export default function ForgotPasswordPage() {
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
                       <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      กำลังบันทึก...
+                      {t("กำลังบันทึก...")}
                     </span>
                   ) : (
-                    "🔐 เปลี่ยนรหัสผ่าน"
+                    t("🔐 เปลี่ยนรหัสผ่าน")
                   )}
                 </button>
               </form>
@@ -574,17 +575,17 @@ export default function ForgotPasswordPage() {
                 <span className="text-5xl">✅</span>
               </div>
               <h2 className="text-2xl font-semibold text-body mb-2">
-                เปลี่ยนรหัสผ่านสำเร็จ!
+                {t("เปลี่ยนรหัสผ่านสำเร็จ!")}
               </h2>
               <p className="text-ink mb-8">
-                คุณสามารถเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้แล้ว
+                {t("คุณสามารถเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้แล้ว")}
               </p>
 
               <Link
                 href="/login"
                 className="block w-full bg-brick hover:bg-brick-hover text-white font-semibold py-3 px-4 rounded-full transition-all text-center"
               >
-                🔓 เข้าสู่ระบบ
+                {t("🔓 เข้าสู่ระบบ")}
               </Link>
             </div>
           )}
@@ -596,7 +597,7 @@ export default function ForgotPasswordPage() {
                 href="/login"
                 className="text-ink hover:text-body text-sm font-medium"
               >
-                ← กลับหน้าเข้าสู่ระบบ
+                {t("← กลับหน้าเข้าสู่ระบบ")}
               </Link>
             </div>
           )}
@@ -608,7 +609,7 @@ export default function ForgotPasswordPage() {
             href="/"
             className="text-ink hover:text-body text-sm font-medium"
           >
-            ← กลับหน้าหลัก
+            {t("← กลับหน้าหลัก")}
           </Link>
         </div>
       </div>

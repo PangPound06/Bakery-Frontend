@@ -1,4 +1,5 @@
 import { authHeaders } from "@/lib/auth";
+import { t, dateLocale } from "@/lib/i18n";
 
 /**
  * มื้อทานในร้านของลูกค้า — ค่าที่หน้าเลือกโหมดเก็บไว้ในเครื่อง และ API ที่หน้าทานในร้านใช้ร่วมกัน
@@ -148,7 +149,7 @@ export async function sendRound(tableNo: string, dineType: DineType, note: strin
   });
   if (res.status === 401) throw new UnauthorizedError();
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.success) return { ok: false, message: data.message || "ส่งรายการไม่สำเร็จ กรุณาลองใหม่" };
+  if (!res.ok || !data.success) return { ok: false, message: data.message || t("ส่งรายการไม่สำเร็จ กรุณาลองใหม่") };
   return { ok: true, ordCode: typeof data.ordCode === "string" ? data.ordCode : "" };
 }
 
@@ -168,14 +169,17 @@ const ROUND_STATUS: Record<string, RoundStatusView> = {
   completed: { label: "เสร็จแล้ว", tone: "success", live: false },
 };
 
+/** ป้ายสถานะแปลตามภาษาที่เลือก (ตารางด้านบนเก็บข้อความไทยไว้เป็นกุญแจ) */
+const translated = (view: RoundStatusView): RoundStatusView => ({ ...view, label: t(view.label) });
+
 export const roundStatusView = (status: string): RoundStatusView =>
-  ROUND_STATUS[status] ?? { label: status, tone: "neutral", live: false };
+  translated(ROUND_STATUS[status] ?? { label: status, tone: "neutral", live: false });
 
 export const isRoundDone = (r: Round) => r.orderStatus === "completed";
 
 /** 1234.5 → "1,234.50 ฿" */
 export const formatBaht = (amount: number) =>
-  `${amount.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿`;
+  t("{v0} ฿", { v0: amount.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
 
 /** เวลาไทยจากค่า LocalDateTime ของ backend (ไม่มี timezone) */
 export const formatClock = (iso: string) => {
@@ -183,5 +187,5 @@ export const formatClock = (iso: string) => {
   const date = new Date(hasZone ? iso : `${iso}+07:00`);
   return Number.isNaN(date.getTime())
     ? "-"
-    : date.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
+    : date.toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
 };

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { authHeaders } from "@/lib/auth";
 import SlipPicker from "./SlipPicker";
+import { t, dateLocale } from "@/lib/i18n";
 
 /**
  * TransferPaymentPanel — โอนเข้าพร้อมเพย์ของร้านตรง แล้วแอดมินตรวจยอดเอง
@@ -33,7 +34,7 @@ interface Props {
 }
 
 const formatPrice = (n: number) =>
-  n.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n.toLocaleString(dateLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
@@ -59,8 +60,8 @@ export default function TransferPaymentPanel({
 
   useEffect(() => {
     if (expired) return;
-    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
   }, [secondsLeft, expired]);
 
   const handleSubmit = async () => {
@@ -81,9 +82,9 @@ export default function TransferPaymentPanel({
         onSubmitted();
         return;
       }
-      setError(data.error || "แจ้งโอนไม่สำเร็จ กรุณาลองใหม่");
+      setError(data.error || t("แจ้งโอนไม่สำเร็จ กรุณาลองใหม่"));
     } catch {
-      setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+      setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
     }
     setBusy(null);
   };
@@ -109,16 +110,16 @@ export default function TransferPaymentPanel({
   return (
     <div className="bg-white rounded-[28px] border border-line p-6 md:p-8">
       <div className="text-center mb-6">
-        <h2 className="font-display text-[28px] font-bold text-ink mb-1">โอนผ่านพร้อมเพย์</h2>
+        <h2 className="font-display text-[28px] font-bold text-ink mb-1">{t("โอนผ่านพร้อมเพย์")}</h2>
         <p className="text-sm text-muted">
-          สแกน QR ด้วยแอปธนาคาร โอนแล้วกด &quot;แจ้งโอนแล้ว&quot; ด้านล่าง
+          {t("สแกน QR ด้วยแอปธนาคาร โอนแล้วกด \"แจ้งโอนแล้ว\" ด้านล่าง")}
         </p>
       </div>
 
       {/* ═══ ยอดเงิน ═══ */}
       <div className="text-center mb-5">
-        <p className="text-4xl font-bold text-ink">฿{formatPrice(total)}</p>
-        {ordCode && <p className="text-xs text-muted mt-1">คำสั่งซื้อ {ordCode}</p>}
+        <p className="text-4xl font-bold text-ink">{t("฿")}{formatPrice(total)}</p>
+        {ordCode && <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>}
       </div>
 
       {/* ═══ QR ═══ */}
@@ -130,7 +131,7 @@ export default function TransferPaymentPanel({
         >
           <img
             src={qrImageUrl}
-            alt="QR พร้อมเพย์ของร้าน"
+            alt={t("QR พร้อมเพย์ของร้าน")}
             width={260}
             height={260}
             className={`w-[260px] h-[260px] object-contain ${expired ? "opacity-20 grayscale" : ""}`}
@@ -138,8 +139,8 @@ export default function TransferPaymentPanel({
           {expired && (
             <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-white/85 px-6 text-center">
               <span className="text-4xl mb-2">⏰</span>
-              <p className="font-semibold text-body">หมดเวลาโอนแล้ว</p>
-              <p className="text-xs text-muted mt-1">ถ้าโอนไปแล้ว กดแจ้งโอนทันที หรือติดต่อร้าน</p>
+              <p className="font-semibold text-body">{t("หมดเวลาโอนแล้ว")}</p>
+              <p className="text-xs text-muted mt-1">{t("ถ้าโอนไปแล้ว กดแจ้งโอนทันที หรือติดต่อร้าน")}</p>
             </div>
           )}
         </div>
@@ -150,12 +151,12 @@ export default function TransferPaymentPanel({
           download={`promptpay-${ordCode || orderId}.png`}
           className="mt-3 text-sm font-medium text-brick underline hover:text-brick-hover"
         >
-          บันทึกรูป QR (สำหรับสแกนจากแกลเลอรี)
+          {t("บันทึกรูป QR (สำหรับสแกนจากแกลเลอรี)")}
         </a>
 
         {(promptPayId || accountName) && (
           <p className="mt-2 text-xs text-muted text-center">
-            พร้อมเพย์ {promptPayId}
+            {t("พร้อมเพย์")} {promptPayId}
             {accountName ? ` · ${accountName}` : ""}
           </p>
         )}
@@ -163,17 +164,17 @@ export default function TransferPaymentPanel({
 
       {!expired && (
         <p className="text-center text-sm text-warn-ink font-medium mb-5">
-          กรุณาโอนและแจ้งภายใน {mmss(secondsLeft)} นาที
+          {t("กรุณาโอนและแจ้งภายใน")} {mmss(secondsLeft)} {t("นาที")}
         </p>
       )}
 
       {/* ═══ สลิป (บังคับ) ═══ */}
       <div className="bg-warn-bg rounded-xl p-4 mb-5">
         <p className="text-sm font-semibold text-ink mb-1">
-          แนบสลิป <span className="text-error">*</span>
+          {t("แนบสลิป")} <span className="text-error">*</span>
         </p>
         <p className="text-xs text-warn-ink mb-3">
-          ใช้รูปสลิปจากแอปธนาคาร (JPG/PNG) ที่เห็น QR Code ชัดเจน
+          {t("ใช้รูปสลิปจากแอปธนาคาร (JPG/PNG) ที่เห็น QR Code ชัดเจน")}
         </p>
         <SlipPicker disabled={busy !== null} onValidSlipChange={setSlip} />
       </div>
@@ -190,21 +191,21 @@ export default function TransferPaymentPanel({
         disabled={!slip || busy !== null}
         className="w-full min-h-14 mb-3 rounded-full font-semibold text-white bg-brick hover:bg-brick-hover transition-colors disabled:bg-line disabled:text-muted disabled:cursor-not-allowed"
       >
-        {busy === "submit" ? "กำลังแจ้งโอน..." : "✅ แจ้งโอนแล้ว"}
+        {busy === "submit" ? t("กำลังแจ้งโอน...") : t("✅ แจ้งโอนแล้ว")}
       </button>
       {!slip && (
-        <p className="-mt-1 mb-3 text-xs text-center text-muted">แนบสลิปที่มี QR Code ก่อนจึงจะแจ้งโอนได้</p>
+        <p className="-mt-1 mb-3 text-xs text-center text-muted">{t("แนบสลิปที่มี QR Code ก่อนจึงจะแจ้งโอนได้")}</p>
       )}
       <button
         onClick={handleCancel}
         disabled={busy !== null}
         className="w-full min-h-12 rounded-full font-semibold border-[1.5px] border-ink text-ink hover:bg-ink/5 transition-colors disabled:opacity-50"
       >
-        {busy === "cancel" ? "กำลังยกเลิก..." : "ยกเลิก (ยังไม่ได้โอน)"}
+        {busy === "cancel" ? t("กำลังยกเลิก...") : t("ยกเลิก (ยังไม่ได้โอน)")}
       </button>
 
       <p className="text-xs text-muted text-center mt-3">
-        ร้านจะยืนยันคำสั่งซื้อหลังตรวจพบยอดโอนในบัญชี
+        {t("ร้านจะยืนยันคำสั่งซื้อหลังตรวจพบยอดโอนในบัญชี")}
       </p>
     </div>
   );

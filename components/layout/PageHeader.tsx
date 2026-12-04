@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ds";
 import NavIcon from "./NavIcon";
+import { t } from "@/lib/i18n";
 
 interface Props {
   title: ReactNode;
@@ -21,7 +22,7 @@ interface Props {
  * ลูกศรอยู่บรรทัดเดียวกับหัวข้อเท่านั้น (จัดกึ่งกลางกับบรรทัดหัวข้อ ไม่ใช่ทั้งก้อน)
  * พื้นที่กดของลูกศรสูง 44px แต่ไม่ดันความสูงบรรทัด (margin ติดลบ)
  */
-export default function PageHeader({ title, sub, backHref, backLabel = "ย้อนกลับ", right, className }: Props) {
+export default function PageHeader({ title, sub, backHref, backLabel = t("ย้อนกลับ"), right, className }: Props) {
   return (
     <div className={cx("flex items-start gap-3", className)}>
       <div className="min-w-0 flex-1">

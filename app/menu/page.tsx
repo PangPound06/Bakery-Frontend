@@ -12,6 +12,7 @@ import { formatBaht } from "@/lib/dineIn";
 import { readQueryParam } from "@/lib/queryParam";
 import { useOrderMode } from "@/lib/useOrderMode";
 import type { ApiProduct } from "@/types/product";
+import { t } from "@/lib/i18n";
 
 interface Category {
   id: number;
@@ -223,29 +224,29 @@ export default function MenuPage() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-6">
           <div className="min-w-0">
             <p className="m-0 mb-1 text-[13px] text-muted sm:mb-2 sm:text-sm">
-              {listLoading ? "กำลังโหลด…" : `${filtered.length} รายการ`}
+              {listLoading ? t("กำลังโหลด…") : t("{length} รายการ", { length: filtered.length })}
             </p>
             <h1 className="m-0 font-display text-[30px] leading-snug font-bold break-words sm:text-[48px] xl:text-[64px]">
-              {searching ? `ค้นหา “${query.trim()}”` : displayName || "เมนู"}
+              {searching ? t("ค้นหา “{v0}”", { v0: query.trim() }) : displayName || t("เมนู")}
             </h1>
           </div>
         </div>
 
         <label className="mb-4 flex h-12 max-w-xl items-center gap-2.5 rounded-full bg-sand px-4 text-muted">
           <NavIcon name="search" size={18} />
-          <span className="sr-only">ค้นหาเมนูทุกหมวด</span>
+          <span className="sr-only">{t("ค้นหาเมนูทุกหมวด")}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาเค้ก ขนมปัง เครื่องดื่ม…"
+            placeholder={t("ค้นหาเค้ก ขนมปัง เครื่องดื่ม…")}
             className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink placeholder:text-faint focus:outline-none"
           />
         </label>
 
         {/* หมวดหมู่ — มือถือเลื่อนซ้ายขวาได้ */}
         <div className="-mx-4 mb-6 px-4 sm:mx-0 sm:px-0">
-          <div role="tablist" aria-label="หมวดหมู่" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div role="tablist" aria-label={t("หมวดหมู่")} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((cat) => {
               const active = !searching && cat.slug === selectedSlug;
               return (
@@ -269,7 +270,7 @@ export default function MenuPage() {
             })}
           </div>
           {!searching && types.length > 2 && (
-            <div role="radiogroup" aria-label="ประเภท" className="mt-2 flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label={t("ประเภท")} className="mt-2 flex flex-wrap gap-2">
               {types.map((tp) => (
                 <button
                   key={tp}
@@ -282,7 +283,7 @@ export default function MenuPage() {
                     selectedType === tp ? "border border-ink bg-ink font-semibold text-cream" : "border border-line-strong bg-white text-body hover:border-ink",
                   )}
                 >
-                  {tp === "All" ? "ทั้งหมด" : tp}
+                  {tp === "All" ? t("ทั้งหมด") : tp}
                 </button>
               ))}
             </div>
@@ -295,7 +296,7 @@ export default function MenuPage() {
           </div>
         ) : filtered.length === 0 ? (
           <p className="rounded-[28px] border-[1.5px] border-dashed border-line-strong px-6 py-16 text-center text-muted">
-            {searching ? `ไม่พบเมนู “${query.trim()}” ลองคำอื่น` : "ยังไม่มีเมนูในหมวดนี้"}
+            {searching ? t("ไม่พบเมนู “{v0}” ลองคำอื่น", { v0: query.trim() }) : t("ยังไม่มีเมนูในหมวดนี้")}
           </p>
         ) : (
           <div
@@ -319,10 +320,10 @@ export default function MenuPage() {
           )}
         >
           <span>
-            {cart.items} ชิ้น · {formatBaht(cart.total)}
+            {cart.items} {t("ชิ้น ·")} {formatBaht(cart.total)}
           </span>
           <span className="flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-4 text-sm">
-            ดูตะกร้า <NavIcon name="chev" size={16} />
+            {t("ดูตะกร้า")} <NavIcon name="chev" size={16} />
           </span>
         </Link>
       )}
@@ -332,11 +333,11 @@ export default function MenuPage() {
         <section className="bg-white">
           <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-20">
             <div className="order-2 lg:order-1">
-              <p className="m-0 mb-4 text-sm tracking-[0.3em] text-brick uppercase">{story.tagline}</p>
-              <h2 className="m-0 mb-5 font-display text-3xl leading-tight font-bold sm:text-5xl">{story.title}</h2>
-              <p className="m-0 max-w-xl text-base leading-relaxed text-subtle sm:text-lg">{story.body}</p>
-              <p className="m-0 mt-8 font-display text-xl font-bold sm:text-2xl">{story.highlight}</p>
-              <p className="m-0 mt-2 text-sm text-muted">{story.highlightBody}</p>
+              <p className="m-0 mb-4 text-sm tracking-[0.3em] text-brick uppercase">{t(story.tagline)}</p>
+              <h2 className="m-0 mb-5 font-display text-3xl leading-tight font-bold sm:text-5xl">{t(story.title)}</h2>
+              <p className="m-0 max-w-xl text-base leading-relaxed text-subtle sm:text-lg">{t(story.body)}</p>
+              <p className="m-0 mt-8 font-display text-xl font-bold sm:text-2xl">{t(story.highlight)}</p>
+              <p className="m-0 mt-2 text-sm text-muted">{t(story.highlightBody)}</p>
             </div>
             <div className="relative order-1 h-60 overflow-hidden rounded-[32px] bg-sand sm:h-80 lg:order-2 lg:h-[460px]">
               {heroImage && <img src={heroImage} alt={displayName} className="size-full object-cover" />}

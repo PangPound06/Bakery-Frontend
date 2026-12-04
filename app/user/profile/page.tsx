@@ -5,6 +5,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
+import { t } from "@/lib/i18n";
 
 interface Profile {
   id: number;
@@ -100,13 +101,13 @@ export default function ProfilePage() {
         window.dispatchEvent(new Event("storage"));
         window.dispatchEvent(new Event("userStatusChanged"));
         setIsEditing(false);
-        setSuccess("บันทึกข้อมูลสำเร็จ");
+        setSuccess(t("บันทึกข้อมูลสำเร็จ"));
         setTimeout(() => setSuccess(""), 3000);
       } else {
-        setError(data.message || "เกิดข้อผิดพลาด");
+        setError(data.message || t("เกิดข้อผิดพลาด"));
       }
     } catch {
-      setError("ไม่สามารถบันทึกข้อมูลได้");
+      setError(t("ไม่สามารถบันทึกข้อมูลได้"));
     } finally {
       setSaving(false);
     }
@@ -141,14 +142,14 @@ export default function ProfilePage() {
         window.dispatchEvent(new Event("userStatusChanged"));
         Swal.fire({
           icon: "success",
-          title: "อัพโหลดรูปภาพสำเร็จ",
+          title: t("อัพโหลดรูปภาพสำเร็จ"),
           timer: 1500,
           showConfirmButton: false,
         });
       } else {
         Swal.fire({
           icon: "error",
-          title: "อัพโหลดไม่สำเร็จ",
+          title: t("อัพโหลดไม่สำเร็จ"),
           text: data.message,
           confirmButtonColor: "#a84a0e",
         });
@@ -156,8 +157,8 @@ export default function ProfilePage() {
     } catch {
       Swal.fire({
         icon: "error",
-        title: "เกิดข้อผิดพลาด",
-        text: "ไม่สามารถอัพโหลดรูปภาพได้",
+        title: t("เกิดข้อผิดพลาด"),
+        text: t("ไม่สามารถอัพโหลดรูปภาพได้"),
         confirmButtonColor: "#a84a0e",
       });
     } finally {
@@ -168,12 +169,12 @@ export default function ProfilePage() {
   const handleDeleteImage = async () => {
     const result = await Swal.fire({
       icon: "warning",
-      title: "ลบรูปภาพโปรไฟล์?",
+      title: t("ลบรูปภาพโปรไฟล์?"),
       showCancelButton: true,
       confirmButtonColor: "#b3261e",
       cancelButtonColor: "#6b5e52",
-      confirmButtonText: "ลบ",
-      cancelButtonText: "ยกเลิก",
+      confirmButtonText: t("ลบ"),
+      cancelButtonText: t("ยกเลิก"),
     });
     if (!result.isConfirmed) return;
 
@@ -197,14 +198,14 @@ export default function ProfilePage() {
         window.dispatchEvent(new Event("userStatusChanged"));
         Swal.fire({
           icon: "success",
-          title: "ลบรูปภาพสำเร็จ",
+          title: t("ลบรูปภาพสำเร็จ"),
           timer: 1500,
           showConfirmButton: false,
         });
       } else {
         Swal.fire({
           icon: "error",
-          title: "เกิดข้อผิดพลาด",
+          title: t("เกิดข้อผิดพลาด"),
           text: data.message,
           confirmButtonColor: "#a84a0e",
         });
@@ -212,8 +213,8 @@ export default function ProfilePage() {
     } catch {
       Swal.fire({
         icon: "error",
-        title: "เกิดข้อผิดพลาด",
-        text: "ไม่สามารถลบรูปภาพได้",
+        title: t("เกิดข้อผิดพลาด"),
+        text: t("ไม่สามารถลบรูปภาพได้"),
         confirmButtonColor: "#a84a0e",
       });
     }
@@ -232,7 +233,7 @@ export default function ProfilePage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -241,7 +242,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-cream   py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <PageHeader className="mb-5 sm:mb-8" title="ข้อมูลส่วนตัว" backHref="/user" backLabel="กลับไปหน้าบัญชี" />
+        <PageHeader className="mb-5 sm:mb-8" title={t("ข้อมูลส่วนตัว")} backHref="/user" backLabel={t("กลับไปหน้าบัญชี")} />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Sidebar */}
@@ -252,37 +253,37 @@ export default function ProfilePage() {
                   href="/user/profile"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
                 >
-                  <span>👤</span> ข้อมูลส่วนตัว
+                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
                 </Link>
                 <Link
                   href="/user/orders"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📋</span> รายการสั่งซื้อ
+                  <span>📋</span> {t("รายการสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/search-order"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>🔍</span> ค้นหาคำสั่งซื้อ
+                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
                 </Link>
                 <Link
                   href="/user/reservations"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>📅</span> การจองคิว
+                  <span>📅</span> {t("การจองคิว")}
                 </Link>
                 <Link
                   href="/user/favorites"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>❤️</span> รายการโปรด
+                  <span>❤️</span> {t("รายการโปรด")}
                 </Link>
                 <Link
                   href="/user/settings"
                   className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
                 >
-                  <span>⚙️</span> ตั้งค่า
+                  <span>⚙️</span> {t("ตั้งค่า")}
                 </Link>
               </nav>
             </div>
@@ -341,7 +342,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xl font-bold text-body break-words">
-                    {formData.fullname || "ผู้ใช้"}
+                    {formData.fullname || t("ผู้ใช้")}
                   </h2>
                   <p className="text-muted truncate">{profile?.email}</p>
                 </div>
@@ -357,7 +358,7 @@ export default function ProfilePage() {
                   }}
                   className="flex-shrink-0 self-start px-3 py-2 text-sm text-brick hover:bg-warn-bg rounded-lg transition-colors whitespace-nowrap"
                 >
-                  {isEditing ? "ยกเลิก" : "✏️ แก้ไข"}
+                  {isEditing ? t("ยกเลิก") : t("✏️ แก้ไข")}
                 </button>
               </div>
 
@@ -365,7 +366,7 @@ export default function ProfilePage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-body mb-1">
-                    ชื่อ-นามสกุล
+                    {t("ชื่อ-นามสกุล")}
                   </label>
                   <input
                     type="text"
@@ -379,7 +380,7 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-body mb-1">
-                    อีเมล
+                    {t("อีเมล")}
                   </label>
                   <input
                     type="email"
@@ -388,12 +389,12 @@ export default function ProfilePage() {
                     className="w-full px-4 py-3 border border-line bg-sand rounded-lg text-muted"
                   />
                   <p className="text-xs text-muted mt-1">
-                    ไม่สามารถเปลี่ยนอีเมลได้
+                    {t("ไม่สามารถเปลี่ยนอีเมลได้")}
                   </p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-body mb-1">
-                    เบอร์โทรศัพท์
+                    {t("เบอร์โทรศัพท์")}
                   </label>
                   <input
                     type="tel"
@@ -413,7 +414,7 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-body mb-1">
-                    ที่อยู่
+                    {t("ที่อยู่")}
                   </label>
                   <textarea
                     value={formData.address}
@@ -422,7 +423,7 @@ export default function ProfilePage() {
                     }
                     disabled={!isEditing}
                     rows={3}
-                    placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"
+                    placeholder={t("บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
                     className={`w-full px-4 py-3 border rounded-lg transition-colors ${isEditing ? "border-line-strong focus:ring-2 focus:ring-brick focus:outline-none" : "border-line bg-sand"}`}
                   />
                 </div>
@@ -440,14 +441,14 @@ export default function ProfilePage() {
                       }}
                       className="flex-1 px-4 py-3 border border-line-strong text-body rounded-lg hover:bg-sand"
                     >
-                      ยกเลิก
+                      {t("ยกเลิก")}
                     </button>
                     <button
                       onClick={handleSave}
                       disabled={saving}
                       className="flex-1 px-4 py-3 bg-brick text-white rounded-full hover:bg-brick-hover disabled:opacity-50 font-medium"
                     >
-                      {saving ? "กำลังบันทึก..." : "💾 บันทึกข้อมูล"}
+                      {saving ? t("กำลังบันทึก...") : t("💾 บันทึกข้อมูล")}
                     </button>
                   </div>
                 )}

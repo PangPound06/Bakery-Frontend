@@ -9,6 +9,7 @@ import {
   TimeSlot,
   CreateReservationRequest,
 } from "@/types/reservation";
+import { t } from "@/lib/i18n";
 
 const TABLES = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
@@ -113,7 +114,7 @@ export default function ReservationPage() {
     if (!selectedTime) {
       Swal.fire({
         icon: "warning",
-        title: "กรุณาเลือกเวลา",
+        title: t("กรุณาเลือกเวลา"),
         timer: 1500,
         showConfirmButton: false,
       });
@@ -149,9 +150,9 @@ export default function ReservationPage() {
       if (res.ok) {
         await Swal.fire({
           icon: "success",
-          title: "จองโต๊ะสำเร็จ!",
-          html: `รหัสการจอง: <b class="font-mono">${data.reservationCode}</b>`,
-          confirmButtonText: "ตกลง",
+          title: t("จองโต๊ะสำเร็จ!"),
+          html: t("รหัสการจอง: <b class=\"font-mono\">{reservationCode}</b>", { reservationCode: data.reservationCode }),
+          confirmButtonText: t("ตกลง"),
           confirmButtonColor: "#a84a0e",
         });
         setTableNo("");
@@ -165,15 +166,15 @@ export default function ReservationPage() {
       } else {
         Swal.fire({
           icon: "error",
-          title: "เกิดข้อผิดพลาด",
-          text: data.message || "ไม่สามารถจองได้",
+          title: t("เกิดข้อผิดพลาด"),
+          text: data.message || t("ไม่สามารถจองได้"),
         });
       }
     } catch {
       Swal.fire({
         icon: "error",
-        title: "เกิดข้อผิดพลาด",
-        text: "ไม่สามารถเชื่อมต่อ server ได้",
+        title: t("เกิดข้อผิดพลาด"),
+        text: t("ไม่สามารถเชื่อมต่อ server ได้"),
       });
     } finally {
       setSubmitting(false);
@@ -184,11 +185,11 @@ export default function ReservationPage() {
   async function handleCancel(id: number, code: string) {
     const result = await Swal.fire({
       icon: "warning",
-      title: "ยืนยันการยกเลิก?",
-      text: `รหัส ${code}`,
+      title: t("ยืนยันการยกเลิก?"),
+      text: t("รหัส {code}", { code: code }),
       showCancelButton: true,
-      confirmButtonText: "ยกเลิกการจอง",
-      cancelButtonText: "ย้อนกลับ",
+      confirmButtonText: t("ยกเลิกการจอง"),
+      cancelButtonText: t("ย้อนกลับ"),
       confirmButtonColor: "#b3261e",
     });
     if (!result.isConfirmed) return;
@@ -208,7 +209,7 @@ export default function ReservationPage() {
       if (res.ok) {
         Swal.fire({
           icon: "success",
-          title: "ยกเลิกสำเร็จ",
+          title: t("ยกเลิกสำเร็จ"),
           timer: 1200,
           showConfirmButton: false,
         });
@@ -216,12 +217,12 @@ export default function ReservationPage() {
       } else {
         Swal.fire({
           icon: "error",
-          title: "เกิดข้อผิดพลาด",
+          title: t("เกิดข้อผิดพลาด"),
           text: data.message,
         });
       }
     } catch {
-      Swal.fire({ icon: "error", title: "ไม่สามารถเชื่อมต่อได้" });
+      Swal.fire({ icon: "error", title: t("ไม่สามารถเชื่อมต่อได้") });
     }
   }
 
@@ -234,7 +235,7 @@ export default function ReservationPage() {
           <button
             type="button"
             onClick={() => router.back()}
-            aria-label="ย้อนกลับ"
+            aria-label={t("ย้อนกลับ")}
             className="w-10 h-10 flex items-center justify-center rounded-full text-brick hover:bg-warn-bg active:bg-warn-soft transition-colors shrink-0"
           >
             <i className="fa-solid fa-chevron-left text-lg" />
@@ -244,10 +245,10 @@ export default function ReservationPage() {
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl font-bold text-ink">
               <i className="fa-solid fa-calendar-check mr-2 text-brick" />
-              จองโต๊ะอาหาร
+              {t("จองโต๊ะอาหาร")}
             </h1>
             <p className="text-sm text-muted mt-0.5">
-              เลือกโต๊ะ วัน และเวลาที่ต้องการ
+              {t("เลือกโต๊ะ วัน และเวลาที่ต้องการ")}
             </p>
           </div>
         </div>
@@ -258,30 +259,30 @@ export default function ReservationPage() {
         <div className="bg-white rounded-2xl shadow-sm border border-line p-6">
           <h2 className="text-lg font-semibold text-ink mb-5">
             <i className="fa-solid fa-pen-to-square mr-2 text-brick" />
-            ข้อมูลการจอง
+            {t("ข้อมูลการจอง")}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* โต๊ะ */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
-                เลือกโต๊ะ <span className="text-error">*</span>
+                {t("เลือกโต๊ะ")} <span className="text-error">*</span>
               </label>
 
               <div className="space-y-4">
                 {[
                   {
-                    label: "โต๊ะ 2 ที่นั่ง",
+                    label: t("โต๊ะ 2 ที่นั่ง"),
                     tables: TABLES.slice(0, 5),
                     base: "bg-new-soft text-subtle hover:bg-new-soft",
                   },
                   {
-                    label: "โต๊ะ 4 ที่นั่ง",
+                    label: t("โต๊ะ 4 ที่นั่ง"),
                     tables: TABLES.slice(5, 25),
                     base: "bg-warn-soft text-body hover:bg-warn-line",
                   },
                   {
-                    label: "โต๊ะ 8 ที่นั่ง",
+                    label: t("โต๊ะ 8 ที่นั่ง"),
                     tables: TABLES.slice(25, 30),
                     base: "bg-danger-soft text-body hover:bg-danger-line",
                   },
@@ -291,18 +292,18 @@ export default function ReservationPage() {
                       🪑 {group.label}
                     </p>
                     <div className="grid grid-cols-5 gap-2">
-                      {group.tables.map((t) => (
+                      {group.tables.map((table) => (
                         <button
                           type="button"
-                          key={t}
-                          onClick={() => setTableNo(String(t))}
+                          key={table}
+                          onClick={() => setTableNo(String(table))}
                           className={`h-11 rounded-xl text-base font-bold transition-all duration-200 ${
-                            tableNo === String(t)
+                            tableNo === String(table)
                               ? "bg-brick text-white shadow-md"
                               : group.base
                           }`}
                         >
-                          {t}
+                          {table}
                         </button>
                       ))}
                     </div>
@@ -314,7 +315,7 @@ export default function ReservationPage() {
             {/* วันที่ */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
-                วันที่ <span className="text-error">*</span>
+                {t("วันที่")} <span className="text-error">*</span>
               </label>
               <input
                 type="date"
@@ -330,15 +331,15 @@ export default function ReservationPage() {
             {tableNo && date && (
               <div>
                 <label className="block text-sm font-medium text-body mb-2">
-                  เวลา <span className="text-error">*</span>
+                  {t("เวลา")} <span className="text-error">*</span>
                   {loadingSlots && (
                     <span className="ml-2 text-xs text-muted font-normal">
-                      <i className="fa-solid fa-spinner fa-spin" /> กำลังโหลด...
+                      <i className="fa-solid fa-spinner fa-spin" /> {t("กำลังโหลด...")}
                     </span>
                   )}
                 </label>
                 {!loadingSlots && slots.length === 0 && (
-                  <p className="text-sm text-danger-line">ไม่มีช่วงเวลาในวันนี้</p>
+                  <p className="text-sm text-danger-line">{t("ไม่มีช่วงเวลาในวันนี้")}</p>
                 )}
                 {!loadingSlots && slots.length > 0 && (
                   <div className="grid grid-cols-4 gap-1.5 max-h-44 overflow-y-auto pr-1">
@@ -369,7 +370,7 @@ export default function ReservationPage() {
             {/* จำนวนคน */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
-                จำนวนคน <span className="text-error">*</span>
+                {t("จำนวนคน")} <span className="text-error">*</span>
               </label>
               <div className="flex items-center gap-3">
                 <button
@@ -389,21 +390,21 @@ export default function ReservationPage() {
                 >
                   +
                 </button>
-                <span className="text-sm text-muted">คน (สูงสุด 20)</span>
+                <span className="text-sm text-muted">{t("คน (สูงสุด 20)")}</span>
               </div>
             </div>
 
             {/* ชื่อ */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
-                ชื่อผู้จอง <span className="text-error">*</span>
+                {t("ชื่อผู้จอง")} <span className="text-error">*</span>
               </label>
               <input
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 required
-                placeholder="ชื่อ-นามสกุล"
+                placeholder={t("ชื่อ-นามสกุล")}
                 className="w-full border border-line rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brick focus:ring-1 focus:ring-brick/20 placeholder-faint"
               />
             </div>
@@ -411,7 +412,7 @@ export default function ReservationPage() {
             {/* เบอร์โทร */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
-                เบอร์โทรศัพท์ <span className="text-error">*</span>
+                {t("เบอร์โทรศัพท์")} <span className="text-error">*</span>
               </label>
               <input
                 type="tel"
@@ -431,13 +432,13 @@ export default function ReservationPage() {
             {/* หมายเหตุ */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
-                หมายเหตุ (ถ้ามี)
+                {t("หมายเหตุ (ถ้ามี)")}
               </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
-                placeholder="เช่น ขอโต๊ะริมหน้าต่าง, วันเกิด..."
+                placeholder={t("เช่น ขอโต๊ะริมหน้าต่าง, วันเกิด...")}
                 className="w-full border border-line rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brick focus:ring-1 focus:ring-brick/20 placeholder-faint resize-none"
               />
             </div>
@@ -457,12 +458,12 @@ export default function ReservationPage() {
               {submitting ? (
                 <>
                   <i className="fa-solid fa-spinner fa-spin mr-2" />
-                  กำลังจอง...
+                  {t("กำลังจอง...")}
                 </>
               ) : (
                 <>
                   <i className="fa-solid fa-calendar-check mr-2" />
-                  ยืนยันการจอง
+                  {t("ยืนยันการจอง")}
                 </>
               )}
             </button>
@@ -474,26 +475,26 @@ export default function ReservationPage() {
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-semibold text-ink">
               <i className="fa-solid fa-clock-rotate-left mr-2 text-brick" />
-              การจองคิว
+              {t("การจองคิว")}
             </h2>
             <button
               onClick={fetchMyReservations}
               className="text-xs text-muted hover:text-brick transition-colors"
             >
               <i className="fa-solid fa-rotate-right mr-1" />
-              รีเฟรช
+              {t("รีเฟรช")}
             </button>
           </div>
 
           {loadingMy ? (
             <div className="py-12 text-center text-muted text-sm">
               <i className="fa-solid fa-spinner fa-spin text-xl mb-2 block" />
-              กำลังโหลด...
+              {t("กำลังโหลด...")}
             </div>
           ) : myReservations.length === 0 ? (
             <div className="py-12 text-center text-muted text-sm">
               <i className="fa-solid fa-calendar-xmark text-3xl mb-3 block opacity-30" />
-              ยังไม่มีการจอง
+              {t("ยังไม่มีการจอง")}
             </div>
           ) : (
             <div className="space-y-3 max-h-[580px] overflow-y-auto pr-0.5">
@@ -507,7 +508,7 @@ export default function ReservationPage() {
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-bold text-ink text-sm">
                           <i className="fa-solid fa-chair mr-1 text-brick" />
-                          โต๊ะ {r.tableNo}
+                          {t("โต๊ะ")} {r.tableNo}
                         </span>
                       </div>
                       <div className="text-xs text-muted space-y-0.5">
@@ -515,11 +516,11 @@ export default function ReservationPage() {
                           <i className="fa-solid fa-calendar mr-1.5" />
                           {r.reservationDate}{" "}
                           <i className="fa-solid fa-clock ml-2 mr-1" />
-                          {r.reservationTime} น.
+                          {r.reservationTime} {t("น.")}
                         </div>
                         <div>
                           <i className="fa-solid fa-users mr-1.5" />
-                          {r.partySize} คน &nbsp;·&nbsp;
+                          {r.partySize} {t("คน \u00a0·\u00a0")}
                           <i className="fa-solid fa-user mr-1" />
                           {r.customerName}
                         </div>
@@ -541,7 +542,7 @@ export default function ReservationPage() {
                     <span
                       className={`text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap ${STATUS_STYLE[r.status]}`}
                     >
-                      {STATUS_LABEL[r.status]}
+                      {t(STATUS_LABEL[r.status] ?? r.status)}
                     </span>
                   </div>
 
@@ -551,7 +552,7 @@ export default function ReservationPage() {
                       className="mt-3 w-full py-1.5 text-xs border border-danger-line text-danger-line rounded-lg hover:bg-danger-soft hover:text-error transition-colors"
                     >
                       <i className="fa-solid fa-xmark mr-1" />
-                      ยกเลิกการจอง
+                      {t("ยกเลิกการจอง")}
                     </button>
                   )}
                 </div>

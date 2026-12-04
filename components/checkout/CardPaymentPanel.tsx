@@ -8,6 +8,7 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
+import { t, dateLocale } from "@/lib/i18n";
 
 /**
  * CardPaymentPanel — ช่องกรอกบัตรของ Stripe ฝังในหน้าเว็บเรา
@@ -42,7 +43,7 @@ interface Props {
 }
 
 const formatPrice = (n: number) =>
-  n.toLocaleString("th-TH", {
+  n.toLocaleString(dateLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -52,11 +53,10 @@ export default function CardPaymentPanel(props: Props) {
     return (
       <div className="bg-white rounded-[28px] border border-line p-6 text-center">
         <p className="text-error font-medium mb-2">
-          ยังไม่ได้ตั้งค่า Stripe publishable key
+          {t("ยังไม่ได้ตั้งค่า Stripe publishable key")}
         </p>
         <p className="text-sm text-muted">
-          เพิ่ม NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ใน .env.local
-          แล้วรีสตาร์ท dev server
+          {t("เพิ่ม NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ใน .env.local แล้วรีสตาร์ท dev server")}
         </p>
       </div>
     );
@@ -115,7 +115,7 @@ function CardForm({
     });
 
     if (stripeError) {
-      setError(stripeError.message || "การชำระเงินไม่สำเร็จ กรุณาลองใหม่");
+      setError(stripeError.message || t("การชำระเงินไม่สำเร็จ กรุณาลองใหม่"));
       setSubmitting(false);
       return;
     }
@@ -129,7 +129,7 @@ function CardForm({
       return;
     }
 
-    setError("สถานะการชำระเงินไม่ชัดเจน กรุณาตรวจสอบที่หน้าคำสั่งซื้อของฉัน");
+    setError(t("สถานะการชำระเงินไม่ชัดเจน กรุณาตรวจสอบที่หน้าคำสั่งซื้อของฉัน"));
     setSubmitting(false);
   };
 
@@ -156,19 +156,19 @@ function CardForm({
     <div className="bg-white rounded-[28px] border border-line p-6 md:p-8">
       <div className="text-center mb-6">
         <h2 className="font-display text-[28px] font-bold text-ink mb-1">
-          ชำระด้วยบัตร
+          {t("ชำระด้วยบัตร")}
         </h2>
         <p className="text-sm text-muted">
-          กรอกข้อมูลบัตรเครดิตหรือเดบิตของคุณ
+          {t("กรอกข้อมูลบัตรเครดิตหรือเดบิตของคุณ")}
         </p>
       </div>
 
       <div className="text-center mb-6">
         <p className="text-4xl font-bold text-ink">
-          ฿{formatPrice(total)}
+          {t("฿")}{formatPrice(total)}
         </p>
         {ordCode && (
-          <p className="text-xs text-muted mt-1">คำสั่งซื้อ {ordCode}</p>
+          <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>
         )}
       </div>
 
@@ -185,7 +185,7 @@ function CardForm({
                 borderColor: "#a84a0e transparent transparent transparent",
               }}
             />
-            กำลังโหลดช่องกรอกบัตร...
+            {t("กำลังโหลดช่องกรอกบัตร...")}
           </div>
         )}
       </div>
@@ -198,7 +198,7 @@ function CardForm({
 
       <div className="flex items-center justify-center gap-2 mb-4 text-xs text-muted">
         <span>🔒</span>
-        <span>ข้อมูลบัตรถูกส่งตรงไปยัง Stripe ไม่ผ่านเซิร์ฟเวอร์ของร้าน</span>
+        <span>{t("ข้อมูลบัตรถูกส่งตรงไปยัง Stripe ไม่ผ่านเซิร์ฟเวอร์ของร้าน")}</span>
       </div>
 
       <button
@@ -220,10 +220,10 @@ function CardForm({
                 borderColor: "#fff transparent transparent transparent",
               }}
             />
-            กำลังดำเนินการ...
+            {t("กำลังดำเนินการ...")}
           </span>
         ) : (
-          `ชำระเงิน ฿${formatPrice(total)}`
+          t("ชำระเงิน ฿{v0}", { v0: formatPrice(total) })
         )}
       </button>
 
@@ -232,7 +232,7 @@ function CardForm({
         disabled={submitting || canceling}
         className="w-full mt-3 min-h-12 rounded-full font-semibold border-[1.5px] border-ink text-ink hover:bg-ink/5 transition-colors disabled:opacity-50"
       >
-        {canceling ? "กำลังยกเลิก..." : "← เปลี่ยนวิธีชำระเงิน"}
+        {canceling ? t("กำลังยกเลิก...") : t("← เปลี่ยนวิธีชำระเงิน")}
       </button>
     </div>
   );

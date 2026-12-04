@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import { t } from "@/lib/i18n";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -36,25 +37,25 @@ export default function RegisterPage() {
       !formData.password ||
       !formData.confirmPassword
     ) {
-      setError("กรุณากรอกข้อมูลให้ครบถ้วน");
+      setError(t("กรุณากรอกข้อมูลให้ครบถ้วน"));
       setLoading(false);
       return;
     }
 
     if (formData.password.length < 6) {
-      setError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+      setError(t("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร"));
       setLoading(false);
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError("รหัสผ่านไม่ตรงกัน");
+      setError(t("รหัสผ่านไม่ตรงกัน"));
       setLoading(false);
       return;
     }
 
     if (!formData.acceptTerms) {
-      setError("กรุณายอมรับข้อกำหนดและเงื่อนไข");
+      setError(t("กรุณายอมรับข้อกำหนดและเงื่อนไข"));
       setLoading(false);
       return;
     }
@@ -62,8 +63,8 @@ export default function RegisterPage() {
     if (formData.email.toLowerCase().endsWith("@empbakery.com")) {
       Swal.fire({
         icon: "error",
-        title: "ไม่สามารถสมัครได้",
-        text: "อีเมล @empbakery.com สงวนไว้สำหรับพนักงานเท่านั้น",
+        title: t("ไม่สามารถสมัครได้"),
+        text: t("อีเมล @empbakery.com สงวนไว้สำหรับพนักงานเท่านั้น"),
         confirmButtonColor: "#a84a0e",
       });
       setLoading(false);
@@ -87,12 +88,12 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "เกิดข้อผิดพลาดในการสมัครสมาชิก");
+        throw new Error(data.message || t("เกิดข้อผิดพลาดในการสมัครสมาชิก"));
       }
 
       await Swal.fire({
-        title: "สมัครสมาชิกสำเร็จ!",
-        text: "ยินดีต้อนรับสู่ Pound Bakery 🎉",
+        title: t("สมัครสมาชิกสำเร็จ!"),
+        text: t("ยินดีต้อนรับสู่ Pound Bakery 🎉"),
         icon: "success",
         confirmButtonColor: "#a84a0e",
         timer: 2000,
@@ -105,7 +106,7 @@ export default function RegisterPage() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+          : t("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"),
       );
     } finally {
       setLoading(false);
@@ -123,10 +124,10 @@ export default function RegisterPage() {
               </h1>
             </Link>
             <h2 className="text-2xl font-semibold text-body mb-2">
-              สมัครสมาชิก
+              {t("สมัครสมาชิก")}
             </h2>
             <p className="text-ink text-sm">
-              สร้างบัญชีใหม่เพื่อเริ่มต้นใช้งาน
+              {t("สร้างบัญชีใหม่เพื่อเริ่มต้นใช้งาน")}
             </p>
           </div>
 
@@ -152,7 +153,7 @@ export default function RegisterPage() {
                 value={formData.fullName}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-line-strong rounded-lg focus:ring-2 focus:ring-brick focus:border-brick transition-colors"
-                placeholder="สมชาย ใจดี"
+                placeholder={t("สมชาย ใจดี")}
               />
             </div>
 
@@ -204,7 +205,7 @@ export default function RegisterPage() {
                 </button>
               </div>
               <p className="mt-1 text-xs text-muted">
-                รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร
+                {t("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร")}
               </p>
             </div>
 
@@ -250,19 +251,19 @@ export default function RegisterPage() {
                 htmlFor="acceptTerms"
                 className="ml-2 text-sm text-ink"
               >
-                ฉันยอมรับ{" "}
+                {t("ฉันยอมรับ")}{" "}
                 <Link
                   href="/terms"
                   className="text-brick hover:text-body font-medium"
                 >
-                  ข้อกำหนดและเงื่อนไข
+                  {t("ข้อกำหนดและเงื่อนไข")}
                 </Link>{" "}
-                และ{" "}
+                {t("และ")}{" "}
                 <Link
                   href="/privacy"
                   className="text-brick hover:text-body font-medium"
                 >
-                  นโยบายความเป็นส่วนตัว
+                  {t("นโยบายความเป็นส่วนตัว")}
                 </Link>
               </label>
             </div>
@@ -272,7 +273,7 @@ export default function RegisterPage() {
               disabled={loading}
               className={`w-full bg-brick hover:bg-brick-hover text-white font-semibold py-3 px-4 rounded-full transition-all duration-200 ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
             >
-              {loading ? "🔄 กำลังสมัครสมาชิก..." : "✨ สมัครสมาชิก"}
+              {loading ? t("🔄 กำลังสมัครสมาชิก...") : t("✨ สมัครสมาชิก")}
             </button>
           </form>
         </div>
@@ -282,7 +283,7 @@ export default function RegisterPage() {
             href="/"
             className="text-ink hover:text-body text-sm font-medium"
           >
-            ← กลับหน้าหลัก
+            {t("← กลับหน้าหลัก")}
           </Link>
         </div>
       </div>

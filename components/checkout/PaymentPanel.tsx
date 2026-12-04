@@ -4,6 +4,7 @@ import type { ActiveIntent } from "@/lib/paymentIntent";
 import CardPaymentPanel from "./CardPaymentPanel";
 import PromptPayPanel from "./PromptPayPanel";
 import TransferPaymentPanel from "./TransferPaymentPanel";
+import { t } from "@/lib/i18n";
 
 interface Props {
   intent: ActiveIntent;
@@ -63,9 +64,9 @@ export default function PaymentPanel({ intent, onDone, onCancel }: Props) {
   }
   return (
     <div className="bg-white rounded-[28px] border border-line p-6 text-center">
-      <p className="text-error">ข้อมูลการชำระเงินไม่ครบ</p>
+      <p className="text-error">{t("ข้อมูลการชำระเงินไม่ครบ")}</p>
       <button onClick={onCancel} className="mt-4 text-brick font-medium">
-        ← กลับไปเริ่มใหม่
+        {t("← กลับไปเริ่มใหม่")}
       </button>
     </div>
   );

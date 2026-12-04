@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /**
  * ค่าและป้ายกำกับของการชำระเงิน — ใช้ร่วมกันทุกหน้า (ลูกค้า / แอดมิน)
  *
@@ -46,8 +48,10 @@ const METHOD_LABELS: Record<string, string> = {
   stripe: "Stripe (ข้อมูลเก่า ไม่ระบุวิธี)",
 };
 
-export const paymentStatusBadge = (status?: string | null): Badge =>
-  STATUS_BADGES[status ?? ""] ?? { text: status || "-", className: "bg-sand text-body" };
+export const paymentStatusBadge = (status?: string | null): Badge => {
+  const badge = STATUS_BADGES[status ?? ""];
+  return badge ? { ...badge, text: t(badge.text) } : { text: status || "-", className: "bg-sand text-body" };
+};
 
 /**
  * ป้ายสถานะการจ่ายของหลังร้าน — ชุดสีเดิม (amber/gray) ตามที่เจ้าของร้านต้องการ
@@ -68,8 +72,10 @@ export const adminPaymentStatusBadge = (status?: string | null): Badge => ({
 });
 
 /** ค่าที่ไม่รู้จักแสดงตามที่เก็บไว้ — ห้ามเดาว่าเป็นบัตร */
-export const paymentMethodLabel = (method?: string | null): string =>
-  METHOD_LABELS[method ?? ""] ?? (method || "-");
+export const paymentMethodLabel = (method?: string | null): string => {
+  const label = METHOD_LABELS[method ?? ""];
+  return label ? t(label) : method || "-";
+};
 
 export const isPaid = (status?: string | null) => status === PAYMENT_STATUS.PAID;
 

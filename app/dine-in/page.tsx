@@ -14,6 +14,7 @@ import { useRoundCart } from "@/components/dinein/useRoundCart";
 import { DINING_SESSION_CHANGED, useBuffetTimer } from "@/lib/diningSession";
 import { sendRound, UnauthorizedError } from "@/lib/dineIn";
 import type { ApiProduct, Category } from "@/types/product";
+import { t } from "@/lib/i18n";
 
 /** ข้อความยืนยันหลังส่งรอบ แสดงค้างไว้กี่มิลลิวินาที */
 const TOAST_MS = 2600;
@@ -44,8 +45,8 @@ export default function DineInMenuPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(""), TOAST_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setToast(""), TOAST_MS);
+    return () => clearTimeout(timer);
   }, [toast]);
 
   const closeSheet = useCallback(() => setSheetOpen(false), []);
@@ -76,13 +77,13 @@ export default function DineInMenuPage() {
       if (result.ok) {
         setNote("");
         setSheetOpen(false);
-        setToast(`ส่งรอบที่ ${roundNo} เข้าครัวแล้ว · สั่งเพิ่มได้เลย`);
+        setToast(t("ส่งรอบที่ {roundNo} เข้าครัวแล้ว · สั่งเพิ่มได้เลย", { roundNo: roundNo }));
       } else {
         setSendError(result.message);
       }
     } catch (e) {
       if (e instanceof UnauthorizedError) return toLogin();
-      setSendError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+      setSendError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
     } finally {
       setSending(false);
       // ส่งสำเร็จ = เริ่มนับเวลาบุฟเฟต์ / ถูกปฏิเสธ = ราคา stock หรือเวลาอาจเปลี่ยน → โหลดทุกอย่างใหม่
@@ -122,7 +123,7 @@ export default function DineInMenuPage() {
         dineType={dineType}
         pax={pax}
         timer={timer}
-        link={{ href: "/dine-in/bill", label: rounds.length > 0 ? `ออเดอร์ · ${rounds.length} รอบ` : "ออเดอร์และเช็กบิล" }}
+        link={{ href: "/dine-in/bill", label: rounds.length > 0 ? t("ออเดอร์ · {length} รอบ", { length: rounds.length }) : t("ออเดอร์และเช็กบิล") }}
       />
 
       {toast && (
@@ -138,11 +139,11 @@ export default function DineInMenuPage() {
       <main className="mx-auto flex max-w-[1240px] flex-wrap items-start gap-8 px-4 pt-8 pb-44 sm:px-6 lg:pt-10 lg:pb-24">
         <section className="min-w-0 flex-[999_1_560px]" aria-labelledby="dine-menu-title">
           <h1 id="dine-menu-title" className="m-0 mb-4 font-display text-[32px] font-bold sm:text-5xl lg:mb-5">
-            สั่งอาหาร
+            {t("สั่งอาหาร")}
           </h1>
 
-          <div role="tablist" aria-label="หมวดเมนู" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {[{ slug: ALL, name: "ทั้งหมด" }, ...catalog.categories].map((c) => {
+          <div role="tablist" aria-label={t("หมวดเมนู")} className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {[{ slug: ALL, name: t("ทั้งหมด") }, ...catalog.categories].map((c) => {
               const on = category === c.slug;
               return (
                 <button
@@ -169,14 +170,14 @@ export default function DineInMenuPage() {
           )}
           {catalog.state === "error" && (
             <div className="flex flex-col items-start gap-3 rounded-[26px] border border-line bg-white p-6">
-              <p className="m-0">โหลดเมนูไม่สำเร็จ</p>
+              <p className="m-0">{t("โหลดเมนูไม่สำเร็จ")}</p>
               <Button variant="secondary" onClick={catalog.reload}>
-                ลองใหม่
+                {t("ลองใหม่")}
               </Button>
             </div>
           )}
           {catalog.state === "ready" && visible.length === 0 && (
-            <p className="rounded-[26px] border border-line bg-white p-6 text-muted">ยังไม่มีเมนูในหมวดนี้</p>
+            <p className="rounded-[26px] border border-line bg-white p-6 text-muted">{t("ยังไม่มีเมนูในหมวดนี้")}</p>
           )}
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-[18px]">
@@ -193,7 +194,7 @@ export default function DineInMenuPage() {
           </div>
         </section>
 
-        <aside className="sticky top-24 hidden min-w-0 flex-[1_1_360px] flex-col gap-3.5 lg:flex" aria-label="รอบที่กำลังสั่ง">
+        <aside className="sticky top-24 hidden min-w-0 flex-[1_1_360px] flex-col gap-3.5 lg:flex" aria-label={t("รอบที่กำลังสั่ง")}>
           {loading ? (
             <div className="flex justify-center rounded-[32px] bg-ink py-16 text-apricot">
               <Spinner className="size-8" />
@@ -213,11 +214,11 @@ export default function DineInMenuPage() {
       {/* ปุ่มลอยบนมือถือ/iPad แนวตั้ง — วางเหนือแถบนำทางลอยของ AppNav (lg:hidden) ความกว้างเท่ากัน */}
       <div className={cx(ABOVE_APP_NAV, "rounded-full bg-cream")}>
         <Button size="lg" block className="shadow-[0_10px_24px_rgba(31,26,22,0.18)]" disabled={loading} onClick={() => setSheetOpen(true)} variant={count > 0 ? "primary" : "secondary"}>
-          {count > 0 ? `ดูรอบที่ ${rounds.length + 1} · ${count} รายการ` : `รอบที่ ${rounds.length + 1} · ยังไม่มีรายการ`}
+          {count > 0 ? t("ดูรอบที่ {v0} · {count} รายการ", { v0: rounds.length + 1, count: count }) : t("รอบที่ {v0} · ยังไม่มีรายการ", { v0: rounds.length + 1 })}
         </Button>
       </div>
 
-      <BottomSheet open={sheetOpen} onClose={closeSheet} label={`รอบที่ ${rounds.length + 1}`}>
+      <BottomSheet open={sheetOpen} onClose={closeSheet} label={t("รอบที่ {v0}", { v0: rounds.length + 1 })}>
         {panel(true)}
       </BottomSheet>
 

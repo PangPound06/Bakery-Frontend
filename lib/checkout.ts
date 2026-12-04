@@ -1,5 +1,6 @@
 import { authHeaders } from "@/lib/auth";
 import type { Fulfillment } from "@/lib/receive";
+import { t } from "@/lib/i18n";
 
 /**
  * ข้อมูลหน้า checkout ออนไลน์ — ทุกตัวเลขมาจาก server (หน้าเว็บไม่คิดราคาเอง)
@@ -63,7 +64,7 @@ export async function fetchSummary(fulfillment: Fulfillment): Promise<SummaryRes
   if (res.status === 401) throw new UnauthorizedError();
   const data = await res.json().catch(() => ({}));
   if (res.ok && data.success) return { ok: true, summary: data.summary as CheckoutSummary };
-  const message: string = data.error || "ไม่สามารถโหลดข้อมูลคำสั่งซื้อได้";
+  const message: string = data.error || t("ไม่สามารถโหลดข้อมูลคำสั่งซื้อได้");
   return { ok: false, message, cartEmpty: message.includes("ว่าง") };
 }
 
@@ -91,11 +92,11 @@ export interface PhoneCheck {
  * @param typedOther ลูกค้าพิมพ์อักขระที่ไม่ใช่ตัวเลขมาด้วย
  */
 export function checkPhone(digits: string, typedOther: boolean): PhoneCheck {
-  if (typedOther) return { valid: false, tone: "error", help: "ช่องนี้รับเฉพาะตัวเลข" };
-  if (digits.length === 0) return { valid: false, tone: "neutral", help: "ตัวเลข 10 หลัก (เบอร์บ้าน 9 หลัก)" };
-  if (digits[0] !== "0") return { valid: false, tone: "error", help: "ต้องขึ้นต้นด้วย 0" };
-  if (digits.length < 9) return { valid: false, tone: "neutral", help: `อีก ${10 - digits.length} หลัก` };
-  return { valid: true, tone: "ok", help: "เบอร์ถูกต้อง" };
+  if (typedOther) return { valid: false, tone: "error", help: t("ช่องนี้รับเฉพาะตัวเลข") };
+  if (digits.length === 0) return { valid: false, tone: "neutral", help: t("ตัวเลข 10 หลัก (เบอร์บ้าน 9 หลัก)") };
+  if (digits[0] !== "0") return { valid: false, tone: "error", help: t("ต้องขึ้นต้นด้วย 0") };
+  if (digits.length < 9) return { valid: false, tone: "neutral", help: t("อีก {v0} หลัก", { v0: 10 - digits.length }) };
+  return { valid: true, tone: "ok", help: t("เบอร์ถูกต้อง") };
 }
 
 /** "0812345678" → "081-234-5678", "021234567" → "02-123-4567" */

@@ -1,4 +1,5 @@
 import { cx } from "./cx";
+import { t } from "@/lib/i18n";
 
 interface Props {
   value: number;
@@ -34,13 +35,13 @@ export default function QuantityStepper({
         dark ? "border-ink-edge" : "border-[1.5px] border-brick",
       )}
     >
-      <button type="button" aria-label={`ลด ${label}`} onClick={onDecrease} disabled={decreaseDisabled} className={button}>
+      <button type="button" aria-label={t("ลด {label}", { label: label })} onClick={onDecrease} disabled={decreaseDisabled} className={button}>
         −
       </button>
       <span aria-live="polite" className={cx("min-w-6 text-center font-semibold", dark ? "text-cream" : "text-brick")}>
         {value}
       </span>
-      <button type="button" aria-label={`เพิ่ม ${label}`} onClick={onIncrease} disabled={increaseDisabled} className={button}>
+      <button type="button" aria-label={t("เพิ่ม {label}", { label: label })} onClick={onIncrease} disabled={increaseDisabled} className={button}>
         +
       </button>
     </div>

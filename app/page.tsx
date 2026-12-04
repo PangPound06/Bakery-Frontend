@@ -10,6 +10,7 @@ import AppHome from "@/components/home/AppHome";
 import { formatBaht } from "@/lib/dineIn";
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { ApiProduct, Category } from "@/types/product";
+import { t } from "@/lib/i18n";
 
 interface Product {
   id: number;
@@ -81,34 +82,34 @@ export default function HomePage() {
       <section className="mx-auto flex max-w-[1240px] flex-wrap items-end gap-10 px-4 pt-12 pb-10 sm:px-6 lg:pt-18 lg:pb-12">
         <div className="min-w-0 flex-[999_1_560px]">
           <h1 className="m-0 font-display text-[52px] leading-[1.1] font-bold tracking-tight sm:text-[88px]">
-            เนยแท้
+            {t("เนยแท้")}
             <br />
-            หอมทั้งบ้าน
+            {t("หอมทั้งบ้าน")}
           </h1>
         </div>
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6 pb-3">
           <p className="m-0 text-lg leading-relaxed text-subtle">
-            ปอนด์เค้ก ขนมปัง และขนมอบ อบใหม่ทุกวัน สั่งออนไลน์ให้ส่งถึงบ้าน มารับที่ร้าน หรือนั่งทานที่ร้าน
+            {t("ปอนด์เค้ก ขนมปัง และขนมอบ อบใหม่ทุกวัน สั่งออนไลน์ให้ส่งถึงบ้าน มารับที่ร้าน หรือนั่งทานที่ร้าน")}
           </p>
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="/order-mode" size="lg">
-              เริ่มสั่งเลย
+              {t("เริ่มสั่งเลย")}
             </ButtonLink>
             <ButtonLink href="/reservation" variant="secondary" size="lg">
-              จองโต๊ะ
+              {t("จองโต๊ะ")}
             </ButtonLink>
           </div>
         </div>
       </section>
 
       {/* ── กล่องลัด ── */}
-      <section className="mx-auto max-w-[1240px] px-4 sm:px-6" aria-label="ทางลัด">
+      <section className="mx-auto max-w-[1240px] px-4 sm:px-6" aria-label={t("ทางลัด")}>
         <div className="grid auto-rows-[minmax(220px,auto)] grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[260px] lg:grid-cols-4">
           {featured && (
             // ข้อความกับรูปอยู่คนละช่อง (ไม่ซ้อนกัน) — มือถือเรียงบนลงล่าง จอกว้างวางข้างกัน
             <div className="flex min-w-0 flex-col gap-5 overflow-hidden rounded-[32px] bg-sand p-5 sm:col-span-2 sm:row-span-2 sm:p-8">
               {featuredList.length > 1 && (
-                <div role="tablist" aria-label="เมนูแนะนำ" className="flex flex-wrap gap-2">
+                <div role="tablist" aria-label={t("เมนูแนะนำ")} className="flex flex-wrap gap-2">
                   {featuredList.map((p, i) => (
                     <button
                       key={p.id}
@@ -128,11 +129,11 @@ export default function HomePage() {
               )}
               <div key={featured.id} className="grid min-h-0 flex-1 gap-5 motion-safe:animate-rise md:grid-cols-2 md:items-end">
                 <div className="order-2 min-w-0 md:order-1">
-                  <p className="m-0 mb-2 text-sm font-semibold text-subtle">{popular.length > 0 ? "ขายดีของร้าน" : "เมนูแนะนำ"}</p>
+                  <p className="m-0 mb-2 text-sm font-semibold text-subtle">{popular.length > 0 ? t("ขายดีของร้าน") : t("เมนูแนะนำ")}</p>
                   <h2 className="m-0 font-display text-[30px] leading-tight font-bold break-words sm:text-[44px]">{featured.name}</h2>
                   <div className="mt-5">
                     <ButtonLink href={productHref(featured.category, featured.name)} variant="secondary">
-                      ดูสินค้า · {formatBaht(featured.price)}
+                      {t("ดูสินค้า ·")} {formatBaht(featured.price)}
                     </ButtonLink>
                   </div>
                 </div>
@@ -147,10 +148,10 @@ export default function HomePage() {
             </div>
           )}
 
-          <ShortcutTile href="/reservation" tone="dark" title="จองโต๊ะ" description="เลือกวัน เวลา จำนวนคน" Art={ReserveArt} />
-          <ShortcutTile href="/location" tone="green" title="สาขาของเรา" description="ที่อยู่ เวลาเปิด และแผนที่" Art={BranchArt} />
-          <ShortcutTile href="/order-mode" tone="light" title="ทานที่ร้าน" description="นั่งโต๊ะแล้วสั่งได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล" Art={DineInArt} />
-          <ShortcutTile href="/menu" tone="light" title="เมนูทั้งหมด" description={`${products.length} รายการ`} Art={MenuArt} />
+          <ShortcutTile href="/reservation" tone="dark" title={t("จองโต๊ะ")} description={t("เลือกวัน เวลา จำนวนคน")} Art={ReserveArt} />
+          <ShortcutTile href="/location" tone="green" title={t("สาขาของเรา")} description={t("ที่อยู่ เวลาเปิด และแผนที่")} Art={BranchArt} />
+          <ShortcutTile href="/order-mode" tone="light" title={t("ทานที่ร้าน")} description={t("นั่งโต๊ะแล้วสั่งได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล")} Art={DineInArt} />
+          <ShortcutTile href="/menu" tone="light" title={t("เมนูทั้งหมด")} description={t("{length} รายการ", { length: products.length })} Art={MenuArt} />
         </div>
       </section>
 
@@ -158,7 +159,7 @@ export default function HomePage() {
       {categories.length > 0 && (
         <section className="mx-auto max-w-[1240px] px-4 pt-20 sm:px-6 lg:pt-28" aria-labelledby="home-categories">
           <h2 id="home-categories" className="m-0 mb-8 font-display text-[32px] font-bold sm:text-[44px]">
-            เลือกตามหมวด
+            {t("เลือกตามหมวด")}
           </h2>
           <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
             {categories.map((cat) => (
@@ -177,7 +178,7 @@ export default function HomePage() {
                 <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-5 text-cream">
                   <span className="block font-display text-2xl font-bold">{cat.name}</span>
-                  <span className="mt-1 block text-sm text-mist group-hover:text-cream">ดูทั้งหมด →</span>
+                  <span className="mt-1 block text-sm text-mist group-hover:text-cream">{t("ดูทั้งหมด →")}</span>
                 </span>
               </Link>
             ))}
@@ -189,9 +190,9 @@ export default function HomePage() {
       {popular.length > 0 && (
         <section className="mt-20 bg-ink py-16 text-cream lg:mt-28 lg:py-24" aria-labelledby="home-popular">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-            <p className="m-0 mb-2 text-sm tracking-[0.12em] text-apricot">จากยอดขายจริงของร้าน</p>
+            <p className="m-0 mb-2 text-sm tracking-[0.12em] text-apricot">{t("จากยอดขายจริงของร้าน")}</p>
             <h2 id="home-popular" className="m-0 mb-10 font-display text-[32px] font-bold sm:text-[44px]">
-              เมนูขายดี
+              {t("เมนูขายดี")}
             </h2>
             <PopularCarousel items={popular} />
           </div>
@@ -201,17 +202,17 @@ export default function HomePage() {
       {/* ── เรื่องของร้าน ── */}
       <section className="mx-auto grid max-w-[1240px] items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
         <div>
-          <h2 className="m-0 mb-6 font-display text-[36px] leading-tight font-bold sm:text-5xl">อบด้วยความใส่ใจ ทุกวัน</h2>
+          <h2 className="m-0 mb-6 font-display text-[36px] leading-tight font-bold sm:text-5xl">{t("อบด้วยความใส่ใจ ทุกวัน")}</h2>
           <p className="m-0 max-w-md leading-relaxed text-subtle">
-            ทุกชิ้นของขนม เครื่องดื่ม และอาหารที่ Pound Bakery ถูกรังสรรค์ด้วยความใส่ใจ เพื่อให้ทุกคำเป็นช่วงเวลาแห่งความสุขของคุณ
+            {t("ทุกชิ้นของขนม เครื่องดื่ม และอาหารที่ Pound Bakery ถูกรังสรรค์ด้วยความใส่ใจ เพื่อให้ทุกคำเป็นช่วงเวลาแห่งความสุขของคุณ")}
           </p>
         </div>
         <dl className="m-0 grid grid-cols-2 gap-4">
           {[
-            [`${products.length}`, "เมนู"],
-            [`${categories.length}`, "หมวด"],
-            ["ทุกวัน", "อบใหม่"],
-            ["3 แบบ", "ส่ง · รับ · ทานที่ร้าน"],
+            [`${products.length}`, t("เมนู")],
+            [`${categories.length}`, t("หมวด")],
+            [t("ทุกวัน"), t("อบใหม่")],
+            [t("3 แบบ"), t("ส่ง · รับ · ทานที่ร้าน")],
           ].map(([value, label]) => (
             <div key={label} className="flex flex-col-reverse rounded-[24px] border border-line bg-white p-6 text-center">
               <dt className="mt-1 text-sm text-muted">{label}</dt>
@@ -247,8 +248,8 @@ function useHomeData() {
 
         const seen = new Set<string>();
         const pop: Product[] = [];
-        for (const t of tops) {
-          const match = all.find((p) => p.name === t.productName);
+        for (const top of tops) {
+          const match = all.find((p) => p.name === top.productName);
           if (match && !seen.has(match.name) && inStock(match)) {
             seen.add(match.name);
             pop.push(match);

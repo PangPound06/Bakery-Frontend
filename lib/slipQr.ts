@@ -1,4 +1,5 @@
 import jsQR from "jsqr";
+import { t } from "@/lib/i18n";
 
 /**
  * ตรวจรูปสลิปในเบราว์เซอร์ก่อนส่ง — ต้องมี QR และต้องไม่ใช่ QR สำหรับจ่ายเงิน
@@ -18,24 +19,24 @@ export type SlipCheck = { ok: true } | { ok: false; reason: string };
 
 export async function checkSlipImage(file: File): Promise<SlipCheck> {
   if (!SLIP_TYPES.includes(file.type)) {
-    return { ok: false, reason: "รองรับเฉพาะรูป JPG หรือ PNG" };
+    return { ok: false, reason: t("รองรับเฉพาะรูป JPG หรือ PNG") };
   }
   if (file.size > SLIP_MAX_BYTES) {
-    return { ok: false, reason: "รูปสลิปต้องมีขนาดไม่เกิน 5MB" };
+    return { ok: false, reason: t("รูปสลิปต้องมีขนาดไม่เกิน 5MB") };
   }
 
   let text: string | null;
   try {
     text = await readQr(file);
   } catch {
-    return { ok: false, reason: "เปิดรูปนี้ไม่ได้ กรุณาเลือกรูปใหม่" };
+    return { ok: false, reason: t("เปิดรูปนี้ไม่ได้ กรุณาเลือกรูปใหม่") };
   }
 
   if (!text) {
-    return { ok: false, reason: "ไม่พบ QR Code ในรูป กรุณาแนบสลิปจากแอปธนาคารที่เห็น QR ชัดเจน" };
+    return { ok: false, reason: t("ไม่พบ QR Code ในรูป กรุณาแนบสลิปจากแอปธนาคารที่เห็น QR ชัดเจน") };
   }
   if (text.startsWith(EMV_PAYMENT_PREFIX)) {
-    return { ok: false, reason: "รูปนี้เป็น QR สำหรับจ่ายเงิน ไม่ใช่สลิป กรุณาแนบสลิปหลังโอนแล้ว" };
+    return { ok: false, reason: t("รูปนี้เป็น QR สำหรับจ่ายเงิน ไม่ใช่สลิป กรุณาแนบสลิปหลังโอนแล้ว") };
   }
   return { ok: true };
 }

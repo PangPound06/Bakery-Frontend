@@ -101,23 +101,24 @@
 }
 
 /*
- * ตัวอักษร: หัวข้อเป็น serif ไทย (font-display) เนื้อความเป็น Anuphan (font-body)
+ * ตัวอักษร: IBM Plex Sans Thai ตัวเดียวทั้งเว็บ — font-display (หัวข้อ) กับ font-body (เนื้อความ) ใช้ฟอนต์เดียวกัน
+ *   แยกชื่อไว้เผื่อวันหลังอยากให้หัวข้อต่างจากเนื้อความ จะได้แก้ที่นี่ที่เดียว
  * ตัวแปร --font-* มาจาก next/font ที่ใส่ไว้บน <body> (app/layout.tsx)
  * ต้องเป็น inline — ให้ utility อ่านตัวแปรที่ element นั้น ไม่ใช่ที่ :root ซึ่งยังไม่มีตัวแปรของ next/font
  */
 @theme inline {
-  --font-display: var(--font-noto-serif-thai), serif;
-  --font-body: var(--font-anuphan), system-ui, sans-serif;
+  --font-display: var(--font-plex-sans-thai), system-ui, sans-serif;
+  --font-body: var(--font-plex-sans-thai), system-ui, sans-serif;
 }
 
-/* ค่าเริ่มต้นทั้งเว็บ — พื้นครีม ตัวอักษรเข้ม หัวเรื่องหลัก (h1) เป็น serif ไทย */
+/* ค่าเริ่มต้นทั้งเว็บ — พื้นครีม ตัวอักษรเข้ม */
 @layer base {
   body {
     background-color: var(--color-cream);
     color: var(--color-ink);
   }
   h1 {
-    font-family: var(--font-noto-serif-thai), serif;
+    font-family: var(--font-display);
   }
 }
 

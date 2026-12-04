@@ -13,6 +13,7 @@ import { useBuffetTimer } from "@/lib/diningSession";
 import { BUFFET_MINUTES, endDineSession, formatBaht, isRoundDone } from "@/lib/dineIn";
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import { pollPaymentStatus } from "@/lib/paymentStatus";
+import { t } from "@/lib/i18n";
 
 const POLL_MS = 2000;
 /** รอแอดมินตรวจยอดโอน — ไม่ต้องถามถี่ */
@@ -76,12 +77,12 @@ export default function DineInBillPage() {
       if (res.status === 401) return session.toLogin();
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setPhase({ kind: "error", message: data.message || "เช็กบิลไม่สำเร็จ กรุณาลองใหม่" });
+        setPhase({ kind: "error", message: data.message || t("เช็กบิลไม่สำเร็จ กรุณาลองใหม่") });
         return;
       }
       setPhase({ kind: "paying", intent: toActiveIntent(payWith, data) });
     } catch {
-      setPhase({ kind: "error", message: "เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่" });
+      setPhase({ kind: "error", message: t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่") });
     } finally {
       requesting.current = false;
     }
@@ -146,25 +147,25 @@ export default function DineInBillPage() {
       <main className="mx-auto flex max-w-[1180px] flex-wrap items-start gap-8 px-4 pt-8 pb-28 sm:px-6 lg:pt-12 lg:pb-24">
         <section className="min-w-0 flex-[999_1_520px]" aria-labelledby="bill-title">
           <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-            {shownTable && <span className="rounded-full bg-ink px-3.5 py-1.5 font-bold text-cream">โต๊ะ {shownTable}</span>}
-            {!paid && <span className="text-sm text-muted">{dineTypeLabel(dineType, pax)} · อัปเดตอัตโนมัติ</span>}
+            {shownTable && <span className="rounded-full bg-ink px-3.5 py-1.5 font-bold text-cream">{t("โต๊ะ")} {shownTable}</span>}
+            {!paid && <span className="text-sm text-muted">{dineTypeLabel(dineType, pax)} {t("· อัปเดตอัตโนมัติ")}</span>}
             {timer && <BuffetTimerChip timer={timer} tone="light" />}
           </div>
           <h1 id="bill-title" className="m-0 mb-6 font-display text-[32px] font-bold sm:text-[52px] lg:mb-7">
-            ออเดอร์ของโต๊ะ
+            {t("ออเดอร์ของโต๊ะ")}
           </h1>
 
           {paid ? (
-            <p className="text-muted">ชำระเงินเรียบร้อยแล้ว ขอบคุณที่ทานที่ Pound Bakery</p>
+            <p className="text-muted">{t("ชำระเงินเรียบร้อยแล้ว ขอบคุณที่ทานที่ Pound Bakery")}</p>
           ) : !session.roundsLoaded ? (
             <div className="flex justify-center py-16 text-brick">
               <Spinner className="size-8" />
             </div>
           ) : rounds.length === 0 ? (
             <div className="flex flex-col items-start gap-4 rounded-[28px] border border-line bg-white p-7">
-              <p className="m-0 text-lg">ยังไม่ได้ส่งรายการเข้าครัว</p>
+              <p className="m-0 text-lg">{t("ยังไม่ได้ส่งรายการเข้าครัว")}</p>
               <ButtonLink href="/dine-in" variant="secondary">
-                ไปเลือกเมนู
+                {t("ไปเลือกเมนู")}
               </ButtonLink>
             </div>
           ) : (
@@ -172,24 +173,24 @@ export default function DineInBillPage() {
               <BillRounds rounds={rounds} buffet={buffet} pax={pax} />
               {session.roundsError && (
                 <p role="alert" className="mt-3 text-sm text-error">
-                  อัปเดตสถานะจากครัวไม่สำเร็จ กำลังลองใหม่…
+                  {t("อัปเดตสถานะจากครัวไม่สำเร็จ กำลังลองใหม่…")}
                 </p>
               )}
               {canOrderMore && (
                 <ButtonLink href="/dine-in" variant="secondary" className="mt-4.5">
-                  + สั่งเพิ่ม
+                  {t("+ สั่งเพิ่ม")}
                 </ButtonLink>
               )}
               {phase.kind === "review" && closed && (
                 <p className="mt-4.5 text-sm text-danger">
-                  หมดเวลาสั่งบุฟเฟต์ {BUFFET_MINUTES} นาทีแล้ว สั่งเพิ่มไม่ได้ · เช็กบิลได้ตามปกติ
+                  {t("หมดเวลาสั่งบุฟเฟต์")} {BUFFET_MINUTES} {t("นาทีแล้ว สั่งเพิ่มไม่ได้ · เช็กบิลได้ตามปกติ")}
                 </p>
               )}
             </>
           )}
         </section>
 
-        <aside className="w-full min-w-0 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_380px]" aria-label="เช็กบิล">
+        <aside className="w-full min-w-0 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_380px]" aria-label={t("เช็กบิล")}>
           {phase.kind === "review" && session.roundsLoaded && (
             <CheckoutBox
               total={total}
@@ -201,8 +202,8 @@ export default function DineInBillPage() {
             />
           )}
 
-          {phase.kind === "creating" && <Waiting text="กำลังออกบิล…" />}
-          {phase.kind === "confirming" && <Waiting text="กำลังยืนยันการชำระเงิน…" />}
+          {phase.kind === "creating" && <Waiting text={t("กำลังออกบิล…")} />}
+          {phase.kind === "confirming" && <Waiting text={t("กำลังยืนยันการชำระเงิน…")} />}
 
           {phase.kind === "paying" && (
             <PaymentPanel
@@ -215,44 +216,44 @@ export default function DineInBillPage() {
           {phase.kind === "staff" && (
             <StateCard
               tone="success"
-              title="เรียกพนักงานเพื่อชำระเงิน"
+              title={t("เรียกพนักงานเพื่อชำระเงิน")}
               actions={
                 <Button variant="ghost" onClick={backToReview}>
-                  ← เลือกวิธีชำระอื่น
+                  {t("← เลือกวิธีชำระอื่น")}
                 </Button>
               }
             >
-              ยกมือหรือแจ้งพนักงานได้เลย พนักงานจะมาเก็บเงินสดหรือ QR ที่โต๊ะ {tableNo}
+              {t("ยกมือหรือแจ้งพนักงานได้เลย พนักงานจะมาเก็บเงินสดหรือ QR ที่โต๊ะ")} {tableNo}
             </StateCard>
           )}
 
           {phase.kind === "verifying" && (
-            <StateCard tone="warning" title="แจ้งโอนแล้ว รอร้านตรวจยอด">
-              บิล {phase.intent.ordCode} · ร้านกำลังตรวจยอดในบัญชี เมื่อยืนยันแล้วหน้านี้จะเปลี่ยนเป็นชำระเรียบร้อยเอง ไม่ต้องแจ้งซ้ำ
+            <StateCard tone="warning" title={t("แจ้งโอนแล้ว รอร้านตรวจยอด")}>
+              {t("บิล")} {phase.intent.ordCode} {t("· ร้านกำลังตรวจยอดในบัญชี เมื่อยืนยันแล้วหน้านี้จะเปลี่ยนเป็นชำระเรียบร้อยเอง ไม่ต้องแจ้งซ้ำ")}
             </StateCard>
           )}
 
           {phase.kind === "ended" && (
             <StateCard
               tone="danger"
-              title="การชำระเงินไม่สำเร็จหรือหมดเวลา"
+              title={t("การชำระเงินไม่สำเร็จหรือหมดเวลา")}
               actions={
                 <Button variant="secondary" block onClick={backToReview}>
-                  กลับไปเช็กบิลใหม่
+                  {t("กลับไปเช็กบิลใหม่")}
                 </Button>
               }
             >
-              ถ้ายังไม่ได้ชำระเงิน เลือกวิธีชำระแล้วเช็กบิลใหม่ได้เลย
+              {t("ถ้ายังไม่ได้ชำระเงิน เลือกวิธีชำระแล้วเช็กบิลใหม่ได้เลย")}
             </StateCard>
           )}
 
           {phase.kind === "error" && (
             <StateCard
               tone="danger"
-              title="เช็กบิลไม่สำเร็จ"
+              title={t("เช็กบิลไม่สำเร็จ")}
               actions={
                 <Button variant="secondary" block onClick={backToReview}>
-                  กลับไปหน้าเช็กบิล
+                  {t("กลับไปหน้าเช็กบิล")}
                 </Button>
               }
             >
@@ -263,14 +264,14 @@ export default function DineInBillPage() {
           {phase.kind === "paid" && (
             <StateCard
               tone="done"
-              title="ชำระเงินเรียบร้อย"
+              title={t("ชำระเงินเรียบร้อย")}
               actions={
                 <ButtonLink href="/" size="lg" block>
-                  กลับหน้าหลัก
+                  {t("กลับหน้าหลัก")}
                 </ButtonLink>
               }
             >
-              บิล {phase.ordCode} · {formatBaht(phase.total)} ขอบคุณที่ทานที่ Pound Bakery
+              {t("บิล")} {phase.ordCode} · {formatBaht(phase.total)} {t("ขอบคุณที่ทานที่ Pound Bakery")}
             </StateCard>
           )}
         </aside>
@@ -279,18 +280,18 @@ export default function DineInBillPage() {
       <Dialog
         open={confirmOpen}
         onClose={closeConfirm}
-        title="ยืนยันเช็กบิล?"
+        title={t("ยืนยันเช็กบิล?")}
         footer={
           <>
             <Button variant="secondary" onClick={closeConfirm}>
-              ยังก่อน
+              {t("ยังก่อน")}
             </Button>
-            <Button onClick={confirm}>ยืนยันเช็กบิล</Button>
+            <Button onClick={confirm}>{t("ยืนยันเช็กบิล")}</Button>
           </>
         }
       >
         <p className="m-0 rounded-2xl bg-danger-soft px-4 py-3.5 text-[15px] leading-relaxed text-danger">
-          เช็กบิลแล้วจะสั่งอาหารเพิ่มที่โต๊ะนี้ไม่ได้
+          {t("เช็กบิลแล้วจะสั่งอาหารเพิ่มที่โต๊ะนี้ไม่ได้")}
         </p>
       </Dialog>
     </div>

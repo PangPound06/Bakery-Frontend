@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { t } from "@/lib/i18n";
 
 function GoogleCallbackContent() {
   const router = useRouter();
@@ -31,7 +32,7 @@ function GoogleCallbackContent() {
 
         if (!token || !email) {
           setStatus("error");
-          setErrorMessage("ข้อมูลไม่ครบถ้วน กรุณาลองใหม่");
+          setErrorMessage(t("ข้อมูลไม่ครบถ้วน กรุณาลองใหม่"));
           return;
         }
 
@@ -61,7 +62,7 @@ function GoogleCallbackContent() {
         }, 1500);
       } catch {
         setStatus("error");
-        setErrorMessage("เกิดข้อผิดพลาด กรุณาลองใหม่");
+        setErrorMessage(t("เกิดข้อผิดพลาด กรุณาลองใหม่"));
       }
     };
 
@@ -75,32 +76,32 @@ function GoogleCallbackContent() {
           <>
             <div className="w-16 h-16 border-4 border-brick border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
             <h2 className="text-xl font-semibold text-body mb-2">
-              กำลังเข้าสู่ระบบ...
+              {t("กำลังเข้าสู่ระบบ...")}
             </h2>
-            <p className="text-muted">กรุณารอสักครู่</p>
+            <p className="text-muted">{t("กรุณารอสักครู่")}</p>
           </>
         )}
         {status === "success" && (
           <>
             <div className="text-6xl mb-6">✅</div>
             <h2 className="text-xl font-semibold text-ok mb-2">
-              เข้าสู่ระบบสำเร็จ!
+              {t("เข้าสู่ระบบสำเร็จ!")}
             </h2>
-            <p className="text-muted">กำลังพาคุณไปหน้าหลัก...</p>
+            <p className="text-muted">{t("กำลังพาคุณไปหน้าหลัก...")}</p>
           </>
         )}
         {status === "error" && (
           <>
             <div className="text-6xl mb-6">❌</div>
             <h2 className="text-xl font-semibold text-error mb-2">
-              เข้าสู่ระบบไม่สำเร็จ
+              {t("เข้าสู่ระบบไม่สำเร็จ")}
             </h2>
             <p className="text-muted mb-6">{errorMessage}</p>
             <button
               onClick={() => (window.location.href = "/login")}
               className="bg-brick hover:bg-brick-hover text-white font-semibold py-3 px-6 rounded-full transition-all"
             >
-              กลับหน้าเข้าสู่ระบบ
+              {t("กลับหน้าเข้าสู่ระบบ")}
             </button>
           </>
         )}

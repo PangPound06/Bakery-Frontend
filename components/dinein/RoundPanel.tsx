@@ -6,6 +6,7 @@ import { isPoundOption } from "@/components/cart/cartUtils";
 import { BUFFET_MINUTES, formatBaht, MAX_NOTE_LENGTH } from "@/lib/dineIn";
 import type { CartItem } from "@/types/cart";
 import { rowCanIncrease } from "./menu";
+import { t } from "@/lib/i18n";
 
 interface Props {
   roundNo: number;
@@ -45,31 +46,31 @@ export default function RoundPanel({
   const noteId = useId();
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
   const canSend = count > 0 && !closed && !busy;
-  const sendLabel = closed ? "หมดเวลาบุฟเฟต์แล้ว" : count > 0 ? `ส่งเข้าครัว · ${count} รายการ` : "ยังไม่มีรายการ";
+  const sendLabel = closed ? t("หมดเวลาบุฟเฟต์แล้ว") : count > 0 ? t("ส่งเข้าครัว · {count} รายการ", { count: count }) : t("ยังไม่มีรายการ");
 
   return (
     <div className={cx("flex flex-col gap-4 bg-ink p-6 text-cream sm:p-7", onClose ? "rounded-t-[28px]" : "rounded-[32px]")}>
       {onClose && <span aria-hidden="true" className="-mt-2 h-[5px] w-10 self-center rounded-full bg-ink-edge" />}
       <div className="flex items-baseline justify-between">
-        <h2 className="m-0 font-display text-[26px] font-bold">รอบที่ {roundNo}</h2>
+        <h2 className="m-0 font-display text-[26px] font-bold">{t("รอบที่")} {roundNo}</h2>
         {onClose ? (
           <Button variant="ghostOnDark" size="sm" onClick={onClose}>
-            ปิด
+            {t("ปิด")}
           </Button>
         ) : (
-          <span className="text-sm text-mist">ยังไม่ได้ส่ง</span>
+          <span className="text-sm text-mist">{t("ยังไม่ได้ส่ง")}</span>
         )}
       </div>
 
       {closed && (
         <p className="m-0 rounded-2xl bg-danger/40 px-4 py-3.5 text-sm leading-relaxed text-danger-line">
-          หมดเวลาสั่งบุฟเฟต์ {BUFFET_MINUTES} นาทีแล้ว สั่งเพิ่มไม่ได้ · รายการที่ส่งไปแล้วยังทำต่อตามปกติ
+          {t("หมดเวลาสั่งบุฟเฟต์")} {BUFFET_MINUTES} {t("นาทีแล้ว สั่งเพิ่มไม่ได้ · รายการที่ส่งไปแล้วยังทำต่อตามปกติ")}
         </p>
       )}
 
       {items.length === 0 ? (
         <p className="m-0 rounded-[18px] border-[1.5px] border-dashed border-ink-edge p-5 text-center text-[15px] text-mist">
-          กด + ที่เมนูเพื่อเพิ่มรายการในรอบนี้
+          {t("กด + ที่เมนูเพื่อเพิ่มรายการในรอบนี้")}
         </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -90,7 +91,7 @@ export default function RoundPanel({
                   <span className="flex items-center gap-2">
                     <span className="text-sm text-mist">× {item.quantity}</span>
                     <Button variant="secondaryOnDark" size="sm" disabled={busy} onClick={() => onQuantity(item, 0)}>
-                      เอาออก
+                      {t("เอาออก")}
                     </Button>
                   </span>
                 ) : (
@@ -112,7 +113,7 @@ export default function RoundPanel({
 
       <label htmlFor={noteId} className="flex flex-col gap-1.5 text-[13px] text-mist">
         <span className="flex justify-between">
-          <span>หมายเหตุถึงครัว (ไม่บังคับ)</span>
+          <span>{t("หมายเหตุถึงครัว (ไม่บังคับ)")}</span>
           <span aria-hidden="true">
             {note.length}/{MAX_NOTE_LENGTH}
           </span>
@@ -124,14 +125,14 @@ export default function RoundPanel({
           maxLength={MAX_NOTE_LENGTH}
           onChange={(e) => onNoteChange(e.target.value)}
           disabled={closed}
-          placeholder="เช่น ไม่หวาน แยกจาน"
+          placeholder={t("เช่น ไม่หวาน แยกจาน")}
           className="h-[46px] rounded-xl border border-ink-edge bg-ink-soft px-3.5 text-[15px] text-cream placeholder:text-muted focus:border-apricot focus:outline-none disabled:opacity-50"
         />
       </label>
 
       <div className="flex items-baseline justify-between border-t border-ink-line pt-3.5">
-        <span className="text-mist">{count} รายการ</span>
-        <span className="text-[22px] font-bold">{buffet ? "รวมในบุฟเฟต์" : formatBaht(subtotal)}</span>
+        <span className="text-mist">{count} {t("รายการ")}</span>
+        <span className="text-[22px] font-bold">{buffet ? t("รวมในบุฟเฟต์") : formatBaht(subtotal)}</span>
       </div>
 
       {error && (

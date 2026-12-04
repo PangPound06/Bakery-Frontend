@@ -6,6 +6,7 @@ import BuffetTimerChip from "@/components/dinein/BuffetTimerChip";
 import { useBuffetTimer } from "@/lib/diningSession";
 import { DINE_KEYS } from "@/lib/dineIn";
 import { useOrderMode, useStoredValue } from "@/lib/useOrderMode";
+import { t } from "@/lib/i18n";
 
 /**
  * ป้ายโต๊ะระหว่างทานที่ร้าน (จอคอมลอยมุมขวาบน มือถือ/iPad อยู่บนสุดของหน้า) — บอกโต๊ะ เวลาบุฟเฟต์ และพากลับไปหน้าสั่ง/เช็กบิล
@@ -31,14 +32,14 @@ export default function DineInBar() {
           href="/dine-in"
           className="flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-cream shadow-lg transition-colors hover:bg-ink-soft"
         >
-          <span className="rounded-full bg-apricot px-2 py-0.5 text-ink">โต๊ะ {tableNo}</span>
-          สั่งอาหาร
+          <span className="rounded-full bg-apricot px-2 py-0.5 text-ink">{t("โต๊ะ")} {tableNo}</span>
+          {t("สั่งอาหาร")}
         </Link>
         <Link
           href="/dine-in/bill"
           className="flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink shadow-lg transition-colors hover:border-brick hover:text-brick"
         >
-          เช็กบิล
+          {t("เช็กบิล")}
         </Link>
       </span>
     </div>

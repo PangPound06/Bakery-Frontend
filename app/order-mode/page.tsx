@@ -21,6 +21,7 @@ import {
   tableCapacity,
   type DineType,
 } from "@/lib/dineIn";
+import { t, dateLocale } from "@/lib/i18n";
 
 /** มื้อที่ยังไม่จ่ายของลูกค้า (จาก GET /api/dinein/my-orders) — ต้องกลับโต๊ะเดิม ห้ามเปิดโต๊ะใหม่ */
 interface OpenMeal {
@@ -116,49 +117,49 @@ export default function OrderModePage() {
     <div className="min-h-screen bg-cream px-4 py-10 font-body text-ink sm:py-16">
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6">
         <PageHeader
-          title={step === "mode" ? "วันนี้สั่งแบบไหนดี" : "ทานที่ร้าน"}
-          sub={step === "mode" ? "เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้" : "เลือกโต๊ะ แบบการทาน และจำนวนคน แล้วเริ่มสั่งได้เลย"}
+          title={step === "mode" ? t("วันนี้สั่งแบบไหนดี") : t("ทานที่ร้าน")}
+          sub={step === "mode" ? t("เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้") : t("เลือกโต๊ะ แบบการทาน และจำนวนคน แล้วเริ่มสั่งได้เลย")}
           backHref="/"
-          backLabel="กลับหน้าแรก"
+          backLabel={t("กลับหน้าแรก")}
         />
 
         {openMeal ? (
-          <section className="flex flex-col gap-4 rounded-[28px] bg-ink p-6 text-cream sm:p-7" aria-label="มื้อที่ยังไม่ชำระ">
-            <p className="m-0 font-display text-2xl font-bold">โต๊ะ {openMeal.tableNo} ยังไม่ได้เช็กบิล</p>
+          <section className="flex flex-col gap-4 rounded-[28px] bg-ink p-6 text-cream sm:p-7" aria-label={t("มื้อที่ยังไม่ชำระ")}>
+            <p className="m-0 font-display text-2xl font-bold">{t("โต๊ะ")} {openMeal.tableNo} {t("ยังไม่ได้เช็กบิล")}</p>
             <p className="m-0 text-mist">
-              {openMeal.dineType === "buffet" ? "บุฟเฟต์" : "A la carte"} · ชำระเงินมื้อนี้ก่อนจึงจะเปิดโต๊ะใหม่หรือสั่งกลับบ้านได้
+              {openMeal.dineType === "buffet" ? t("บุฟเฟต์") : "A la carte"} {t("· ชำระเงินมื้อนี้ก่อนจึงจะเปิดโต๊ะใหม่หรือสั่งกลับบ้านได้")}
             </p>
             <Button variant="primaryOnDark" size="lg" block loading={leaving} onClick={() => resumeMeal(openMeal)}>
-              กลับไปที่โต๊ะ {openMeal.tableNo}
+              {t("กลับไปที่โต๊ะ")} {openMeal.tableNo}
             </Button>
           </section>
         ) : step === "mode" ? (
           <div className="flex flex-col gap-3" role="list">
             <ModeCard
-              title="สั่งกลับบ้าน / จัดส่ง"
-              description="สั่งออนไลน์ จ่ายเงินแล้วรอรับหรือรอส่งถึงบ้าน"
+              title={t("สั่งกลับบ้าน / จัดส่ง")}
+              description={t("สั่งออนไลน์ จ่ายเงินแล้วรอรับหรือรอส่งถึงบ้าน")}
               onClick={goOnline}
               disabled={leaving}
             />
             <ModeCard
-              title="ทานที่ร้าน"
-              description="นั่งอยู่ที่ร้าน สั่งจากโต๊ะได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล"
+              title={t("ทานที่ร้าน")}
+              description={t("นั่งอยู่ที่ร้าน สั่งจากโต๊ะได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล")}
               onClick={() => setStep("dine")}
               disabled={leaving}
             />
-            <ModeCard title="จองโต๊ะล่วงหน้า" description="เลือกวัน เวลา และจำนวนคน" href="/reservation" />
+            <ModeCard title={t("จองโต๊ะล่วงหน้า")} description={t("เลือกวัน เวลา และจำนวนคน")} href="/reservation" />
           </div>
         ) : (
           <>
             <section className="flex flex-col gap-4 rounded-[28px] border border-line bg-white p-5 sm:p-6" aria-labelledby="pick-table">
               <h2 id="pick-table" className="m-0 text-lg font-bold">
-                1. โต๊ะของคุณ
+                {t("1. โต๊ะของคุณ")}
               </h2>
-              <p className="m-0 -mt-2 text-sm text-muted">ดูเลขโต๊ะได้จากป้ายบนโต๊ะ</p>
+              <p className="m-0 -mt-2 text-sm text-muted">{t("ดูเลขโต๊ะได้จากป้ายบนโต๊ะ")}</p>
               {TABLE_GROUPS.map((group) => (
                 <div key={group.seats} className="flex flex-col gap-2">
-                  <p className="m-0 text-[13px] font-semibold text-muted">โต๊ะ {group.seats} ที่นั่ง</p>
-                  <div role="radiogroup" aria-label={`โต๊ะ ${group.seats} ที่นั่ง`} className="grid grid-cols-5 gap-2">
+                  <p className="m-0 text-[13px] font-semibold text-muted">{t("โต๊ะ")} {group.seats} {t("ที่นั่ง")}</p>
+                  <div role="radiogroup" aria-label={t("โต๊ะ {seats} ที่นั่ง", { seats: group.seats })} className="grid grid-cols-5 gap-2">
                     {group.tables.map((n) => {
                       const on = table === n;
                       return (
@@ -167,7 +168,7 @@ export default function OrderModePage() {
                           type="button"
                           role="radio"
                           aria-checked={on}
-                          aria-label={`โต๊ะ ${n}`}
+                          aria-label={t("โต๊ะ {n}", { n: n })}
                           onClick={() => pickTable(n)}
                           className={cx(
                             "h-12 rounded-2xl border-2 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
@@ -185,21 +186,21 @@ export default function OrderModePage() {
 
             <section className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-5 sm:p-6" aria-labelledby="pick-type">
               <h2 id="pick-type" className="m-0 text-lg font-bold">
-                2. แบบการทาน
+                {t("2. แบบการทาน")}
               </h2>
               <div role="radiogroup" aria-labelledby="pick-type" className="flex flex-col gap-2">
                 <ChoiceCard
                   checked={dineType === "alacarte"}
                   onSelect={() => setDineType("alacarte")}
                   title="A la carte"
-                  description="สั่งตามเมนู จ่ายตามที่สั่งจริง"
+                  description={t("สั่งตามเมนู จ่ายตามที่สั่งจริง")}
                 />
                 <ChoiceCard
                   checked={dineType === "buffet"}
                   onSelect={() => setDineType("buffet")}
-                  title="บุฟเฟต์"
-                  description={`สั่งได้ไม่อั้น ${BUFFET_MINUTES} นาที นับจากรอบแรก`}
-                  trailing={`${BUFFET_PRICE_PER_PERSON.toLocaleString("th-TH")} ฿/คน`}
+                  title={t("บุฟเฟต์")}
+                  description={t("สั่งได้ไม่อั้น {BUFFET_MINUTES} นาที นับจากรอบแรก", { BUFFET_MINUTES: BUFFET_MINUTES })}
+                  trailing={t("{v0} ฿/คน", { v0: BUFFET_PRICE_PER_PERSON.toLocaleString("th-TH") })}
                 />
               </div>
 
@@ -207,13 +208,13 @@ export default function OrderModePage() {
                 <div className="flex flex-col gap-3 rounded-2xl bg-sand px-4 py-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <span>
-                      <span className="block font-semibold">จำนวนคน</span>
+                      <span className="block font-semibold">{t("จำนวนคน")}</span>
                       <span className="block text-[13px] text-muted">
-                        {table ? `โต๊ะ ${table} นั่งได้ ${capacity} คน` : "เลือกโต๊ะก่อน"}
+                        {table ? t("โต๊ะ {table} นั่งได้ {capacity} คน", { table: table, capacity: capacity }) : t("เลือกโต๊ะก่อน")}
                       </span>
                     </span>
                     <QuantityStepper
-                      label="จำนวนคน"
+                      label={t("จำนวนคน")}
                       value={pax}
                       onDecrease={() => setPax((p) => Math.max(1, p - 1))}
                       onIncrease={() => setPax((p) => Math.min(capacity, p + 1))}
@@ -223,7 +224,7 @@ export default function OrderModePage() {
                   </div>
                   <div className="flex items-baseline justify-between border-t border-line-strong pt-3">
                     <span className="text-muted">
-                      {BUFFET_PRICE_PER_PERSON.toLocaleString("th-TH")} ฿ × {pax} คน
+                      {BUFFET_PRICE_PER_PERSON.toLocaleString(dateLocale())} {t("฿ ×")} {pax} {t("คน")}
                     </span>
                     <span className="text-xl font-bold">{formatBaht(BUFFET_PRICE_PER_PERSON * pax)}</span>
                   </div>
@@ -233,10 +234,10 @@ export default function OrderModePage() {
 
             <div className="flex flex-col gap-2.5">
               <Button size="lg" block disabled={!ready} loading={leaving} onClick={startDineIn}>
-                {!table ? "เลือกโต๊ะก่อน" : !dineType ? "เลือกแบบการทานก่อน" : `เริ่มสั่งอาหาร · โต๊ะ ${table}`}
+                {!table ? t("เลือกโต๊ะก่อน") : !dineType ? t("เลือกแบบการทานก่อน") : t("เริ่มสั่งอาหาร · โต๊ะ {table}", { table: table })}
               </Button>
               <Button variant="ghost" onClick={() => setStep("mode")} disabled={leaving}>
-                ← เปลี่ยนแบบการสั่ง
+                {t("← เปลี่ยนแบบการสั่ง")}
               </Button>
             </div>
           </>

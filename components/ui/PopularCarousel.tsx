@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import ProductCard from "@/components/ui/ProductCard";
+import { t } from "@/lib/i18n";
 
 interface Product {
   id: number;
@@ -89,7 +90,7 @@ export default function PopularCarousel({
           ปุ่มเลื่อนสีส้มอ่อน ให้ต่างจากการ์ดสีขาวบนพื้นมืด */}
       <div className="flex items-center justify-center gap-2 mt-5">
         <ArrowButton
-          label="ก่อนหน้า"
+          label={t("ก่อนหน้า")}
           onClick={() => {
             setPaused(true);
             go(current - 1);
@@ -105,7 +106,7 @@ export default function PopularCarousel({
               setPaused(true);
               setCurrent(i);
             }}
-            aria-label={`ไปสไลด์ที่ ${i + 1}`}
+            aria-label={t("ไปสไลด์ที่ {v0}", { v0: i + 1 })}
             className={`h-2 rounded-full transition-all duration-300 ${
               i === current
                 ? "w-6 bg-apricot"
@@ -116,13 +117,13 @@ export default function PopularCarousel({
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? "เล่นสไลด์" : "หยุดสไลด์"}
+          aria-label={paused ? t("เล่นสไลด์") : t("หยุดสไลด์")}
           className="ml-2 w-7 h-7 rounded-full bg-ink-line text-cream hover:bg-ink-edge flex items-center justify-center text-[11px] transition-colors"
         >
           {paused ? "▶" : "❚❚"}
         </button>
         <ArrowButton
-          label="ถัดไป"
+          label={t("ถัดไป")}
           onClick={() => {
             setPaused(true);
             go(current + 1);

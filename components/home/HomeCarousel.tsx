@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ds";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { t } from "@/lib/i18n";
 
 export interface Slide {
   key: string;
@@ -62,7 +63,7 @@ export default function HomeCarousel({ slides }: { slides: Slide[] }) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="แนะนำจากร้าน"
+      aria-label={t("แนะนำจากร้าน")}
       className="flex flex-col gap-2.5"
       onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
@@ -81,7 +82,7 @@ export default function HomeCarousel({ slides }: { slides: Slide[] }) {
             key={s.key}
             href={s.href}
             aria-roledescription="slide"
-            aria-label={`${i + 1} จาก ${count}: ${s.title}`}
+            aria-label={t("{v0} จาก {count}: {title}", { v0: i + 1, count: count, title: s.title })}
             className="grid min-h-[168px] w-full flex-none snap-start grid-cols-[minmax(0,1fr)_132px] bg-ink text-cream focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-apricot sm:min-h-[200px] sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:min-h-[240px]"
           >
             <span className="flex min-w-0 flex-col justify-center gap-2 p-5 sm:p-7">
@@ -96,12 +97,12 @@ export default function HomeCarousel({ slides }: { slides: Slide[] }) {
         ))}
       </div>
       {count > 1 && (
-        <div className="flex justify-center gap-1.5" aria-label="เลือกภาพ">
+        <div className="flex justify-center gap-1.5" aria-label={t("เลือกภาพ")}>
           {slides.map((s, i) => (
             <button
               key={s.key}
               type="button"
-              aria-label={`ภาพที่ ${i + 1}: ${s.title}`}
+              aria-label={t("ภาพที่ {v0}: {title}", { v0: i + 1, title: s.title })}
               aria-current={i === index ? "true" : undefined}
               onClick={() => goTo(i)}
               // ปุ่มจริงสูง 24px ให้กดง่าย แต่จุดที่เห็นเล็ก

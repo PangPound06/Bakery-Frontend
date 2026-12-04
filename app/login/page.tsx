@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
+import { t } from "@/lib/i18n";
 
 function LoginContent() {
   const searchParams = useSearchParams();
@@ -56,7 +57,7 @@ function LoginContent() {
     setError("");
 
     if (!formData.email || !formData.password) {
-      setError("กรุณากรอกอีเมลและรหัสผ่าน");
+      setError(t("กรุณากรอกอีเมลและรหัสผ่าน"));
       setLoading(false);
       return;
     }
@@ -77,7 +78,7 @@ function LoginContent() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+        throw new Error(data.message || t("อีเมลหรือรหัสผ่านไม่ถูกต้อง"));
       }
 
       if (formData.rememberMe) {
@@ -108,11 +109,11 @@ function LoginContent() {
       window.dispatchEvent(new Event("userStatusChanged"));
 
       await Swal.fire({
-        title: "เข้าสู่ระบบสำเร็จ!",
+        title: t("เข้าสู่ระบบสำเร็จ!"),
         text:
           data.userType === "admin"
-            ? "ยินดีต้อนรับ Admin 🎉"
-            : "ยินดีต้อนรับกลับมา 🎉",
+            ? t("ยินดีต้อนรับ Admin 🎉")
+            : t("ยินดีต้อนรับกลับมา 🎉"),
         icon: "success",
         confirmButtonColor: "#a84a0e",
         timer: 1500,
@@ -126,7 +127,7 @@ function LoginContent() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+          : t("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"),
       );
     } finally {
       setLoading(false);
@@ -144,9 +145,9 @@ function LoginContent() {
               </h1>
             </Link>
             <h2 className="text-2xl font-semibold text-body mb-2">
-              เข้าสู่ระบบ
+              {t("เข้าสู่ระบบ")}
             </h2>
-            <p className="text-ink text-sm">ยินดีต้อนรับกลับมา!</p>
+            <p className="text-ink text-sm">{t("ยินดีต้อนรับกลับมา!")}</p>
           </div>
 
           {error && (
@@ -161,7 +162,7 @@ function LoginContent() {
                 htmlFor="email"
                 className="block text-sm font-medium text-body mb-2"
               >
-                อีเมล
+                {t("อีเมล")}
               </label>
               <input
                 id="email"
@@ -181,7 +182,7 @@ function LoginContent() {
                 htmlFor="password"
                 className="block text-sm font-medium text-body mb-2"
               >
-                รหัสผ่าน
+                {t("รหัสผ่าน")}
               </label>
               <div className="relative">
                 <input
@@ -214,7 +215,7 @@ function LoginContent() {
                   onChange={handleChange}
                   className="rounded border-line-strong text-brick focus:ring-brick"
                 />
-                <span className="ml-2 text-sm text-ink">จดจำฉันไว้</span>
+                <span className="ml-2 text-sm text-ink">{t("จดจำฉันไว้")}</span>
               </label>
               {/*<Link
                 href="/forgotpassword"
@@ -229,13 +230,13 @@ function LoginContent() {
               disabled={loading}
               className={`w-full bg-brick hover:bg-brick-hover text-white font-semibold py-3 px-4 rounded-full transition-all duration-200 ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
             >
-              {loading ? "🔄 กำลังเข้าสู่ระบบ..." : "🔓 เข้าสู่ระบบ"}
+              {loading ? t("🔄 กำลังเข้าสู่ระบบ...") : t("🔓 เข้าสู่ระบบ")}
             </button>
           </form>
 
           <div className="my-6 flex items-center">
             <div className="flex-1 border-t border-line-strong"></div>
-            <span className="px-4 text-sm text-muted">หรือ</span>
+            <span className="px-4 text-sm text-muted">{t("หรือ")}</span>
             <div className="flex-1 border-t border-line-strong"></div>
           </div>
 
@@ -248,7 +249,7 @@ function LoginContent() {
             {googleLoading ? (
               <>
                 <div className="w-5 h-5 border-2 border-line-strong border-t-transparent rounded-full animate-spin"></div>
-                กำลังเชื่อมต่อ Google...
+                {t("กำลังเชื่อมต่อ Google...")}
               </>
             ) : (
               <>
@@ -270,19 +271,19 @@ function LoginContent() {
                     d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
                   />
                 </svg>
-                เข้าสู่ระบบด้วย Google
+                {t("เข้าสู่ระบบด้วย Google")}
               </>
             )}
           </button>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-ink">
-              ยังไม่มีบัญชี?{" "}
+              {t("ยังไม่มีบัญชี?")}{" "}
               <Link
                 href="/register"
                 className="text-brick hover:text-body font-semibold"
               >
-                สมัครสมาชิก
+                {t("สมัครสมาชิก")}
               </Link>
             </p>
           </div>
@@ -293,7 +294,7 @@ function LoginContent() {
             href="/"
             className="text-ink hover:text-body text-sm font-medium"
           >
-            ← กลับหน้าหลัก
+            {t("← กลับหน้าหลัก")}
           </Link>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { t, dateLocale } from "@/lib/i18n";
 
 /**
  * Pagination — แถบเปลี่ยนหน้า
@@ -117,7 +118,7 @@ export default function Pagination({
   onPageSizeChange,
   tone = "site",
 }: Props) {
-  const t = TONES[tone];
+  const palette = TONES[tone];
   const [jump, setJump] = useState("");
   const [jumpPage, setJumpPage] = useState(page);
 
@@ -136,12 +137,12 @@ export default function Pagination({
   };
 
   const sizeSelect = onPageSizeChange && (
-    <label className={`flex items-center gap-2 text-sm ${t.muted}`}>
-      แสดงหน้าละ
+    <label className={`flex items-center gap-2 text-sm ${palette.muted}`}>
+      {t("แสดงหน้าละ")}
       <select
         value={pageSize}
         onChange={(e) => onPageSizeChange(Number(e.target.value))}
-        className={`px-2 py-1 rounded-lg border ${t.field} bg-white ${t.body} focus:outline-none focus:ring-2 ${t.ring}`}
+        className={`px-2 py-1 rounded-lg border ${palette.field} bg-white ${palette.body} focus:outline-none focus:ring-2 ${palette.ring}`}
       >
         {PAGE_SIZES.map((s) => (
           <option key={s} value={s}>
@@ -155,9 +156,9 @@ export default function Pagination({
   // ─── หน้าเดียวก็ไม่ต้องมีปุ่มอะไร ───
   if (totalPages <= 1) {
     return (
-      <div className={`flex flex-wrap items-center justify-between gap-3 border-t ${t.rule} px-4 py-3 sm:px-5`}>
-        <p className={`text-sm ${t.muted}`}>
-          ทั้งหมด {totalElements.toLocaleString("th-TH")} รายการ
+      <div className={`flex flex-wrap items-center justify-between gap-3 border-t ${palette.rule} px-4 py-3 sm:px-5`}>
+        <p className={`text-sm ${palette.muted}`}>
+          {t("ทั้งหมด")} {totalElements.toLocaleString(dateLocale())} {t("รายการ")}
         </p>
         {sizeSelect}
       </div>
@@ -169,20 +170,20 @@ export default function Pagination({
   const showJump = totalPages > 15;
 
   const edgeBtn =
-    `flex items-center justify-center w-9 h-9 rounded-lg ${t.muted} ${t.hover} disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors`;
+    `flex items-center justify-center w-9 h-9 rounded-lg ${palette.muted} ${palette.hover} disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors`;
   const stepBtn =
-    `flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium ${t.subtle} ${t.hover} disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors`;
+    `flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium ${palette.subtle} ${palette.hover} disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors`;
 
   return (
-    <div className={`border-t ${t.rule} px-4 py-3 sm:px-5 space-y-3`}>
+    <div className={`border-t ${palette.rule} px-4 py-3 sm:px-5 space-y-3`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         {/* ─── ซ้าย: บอกว่ากำลังดูอะไรอยู่ ─── */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className={`text-sm ${t.muted}`}>
-            <span className={`font-medium ${t.body}`}>
-              {firstRow.toLocaleString("th-TH")}–{lastRow.toLocaleString("th-TH")}
+          <p className={`text-sm ${palette.muted}`}>
+            <span className={`font-medium ${palette.body}`}>
+              {firstRow.toLocaleString(dateLocale())}–{lastRow.toLocaleString(dateLocale())}
             </span>{" "}
-            จาก {totalElements.toLocaleString("th-TH")} รายการ
+            {t("จาก")} {totalElements.toLocaleString(dateLocale())} {t("รายการ")}
           </p>
           {sizeSelect}
         </div>
@@ -194,8 +195,8 @@ export default function Pagination({
               onClick={() => go(0)}
               disabled={page <= 0}
               className={edgeBtn}
-              title="หน้าแรก"
-              aria-label="หน้าแรก"
+              title={t("หน้าแรก")}
+              aria-label={t("หน้าแรก")}
             >
               <Chevron dir="first" />
             </button>
@@ -207,7 +208,7 @@ export default function Pagination({
             className={stepBtn}
           >
             <Chevron dir="left" />
-            <span className="hidden sm:inline">ก่อนหน้า</span>
+            <span className="hidden sm:inline">{t("ก่อนหน้า")}</span>
           </button>
 
           <div className="flex items-center gap-1 mx-1">
@@ -215,7 +216,7 @@ export default function Pagination({
               p === null ? (
                 <span
                   key={`gap-${i}`}
-                  className={`w-6 text-center ${t.faint} select-none`}
+                  className={`w-6 text-center ${palette.faint} select-none`}
                 >
                   …
                 </span>
@@ -226,11 +227,11 @@ export default function Pagination({
                   aria-current={p === page ? "page" : undefined}
                   className={`min-w-9 h-9 px-2 rounded-lg text-sm transition-colors ${
                     p === page
-                      ? `${t.current} text-white font-semibold shadow-sm`
-                      : `${t.subtle} ${t.hover}`
+                      ? `${palette.current} text-white font-semibold shadow-sm`
+                      : `${palette.subtle} ${palette.hover}`
                   }`}
                 >
-                  {(p + 1).toLocaleString("th-TH")}
+                  {(p + 1).toLocaleString(dateLocale())}
                 </button>
               ),
             )}
@@ -241,7 +242,7 @@ export default function Pagination({
             disabled={page >= totalPages - 1}
             className={stepBtn}
           >
-            <span className="hidden sm:inline">ถัดไป</span>
+            <span className="hidden sm:inline">{t("ถัดไป")}</span>
             <Chevron dir="right" />
           </button>
 
@@ -250,8 +251,8 @@ export default function Pagination({
               onClick={() => go(totalPages - 1)}
               disabled={page >= totalPages - 1}
               className={edgeBtn}
-              title="หน้าสุดท้าย"
-              aria-label="หน้าสุดท้าย"
+              title={t("หน้าสุดท้าย")}
+              aria-label={t("หน้าสุดท้าย")}
             >
               <Chevron dir="last" />
             </button>
@@ -261,8 +262,8 @@ export default function Pagination({
 
       {/* ─── ช่องกรอกเลขหน้า มีเฉพาะตอนหน้าเยอะจริง ─── */}
       {showJump && (
-        <div className={`flex items-center justify-end gap-2 text-sm ${t.muted}`}>
-          <span>ข้ามไปหน้า</span>
+        <div className={`flex items-center justify-end gap-2 text-sm ${palette.muted}`}>
+          <span>{t("ข้ามไปหน้า")}</span>
           <input
             type="number"
             min={1}
@@ -275,9 +276,9 @@ export default function Pagination({
               if (!Number.isNaN(n)) go(n - 1);
             }}
             placeholder={String(page + 1)}
-            className={`w-20 px-2 py-1 rounded-lg border ${t.field} bg-white text-center ${t.body} focus:outline-none focus:ring-2 ${t.ring}`}
+            className={`w-20 px-2 py-1 rounded-lg border ${palette.field} bg-white text-center ${palette.body} focus:outline-none focus:ring-2 ${palette.ring}`}
           />
-          <span>จาก {totalPages.toLocaleString("th-TH")}</span>
+          <span>{t("จาก")} {totalPages.toLocaleString(dateLocale())}</span>
         </div>
       )}
     </div>

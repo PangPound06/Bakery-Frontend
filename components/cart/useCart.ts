@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { authHeaders, getToken } from "@/lib/auth";
 import { cartUrl, notifyCartUpdated, type CartMode } from "@/lib/cart";
 import type { CartResponse } from "@/types/cart";
+import { t } from "@/lib/i18n";
 
 /**
  * ตะกร้าใบหนึ่ง — โหลด แก้จำนวน ลบ ล้าง
@@ -34,9 +35,9 @@ export function useCart(mode: CartMode) {
       const res = await fetch(cartUrl("", mode), { headers: authHeaders() });
       if (res.status === 401) return toLogin();
       if (res.ok) setCart(await res.json());
-      else setError("โหลดตะกร้าไม่สำเร็จ กรุณาลองใหม่");
+      else setError(t("โหลดตะกร้าไม่สำเร็จ กรุณาลองใหม่"));
     } catch {
-      setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+      setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
     } finally {
       setLoading(false);
     }
@@ -56,12 +57,12 @@ export function useCart(mode: CartMode) {
       if (res.status === 401) return toLogin();
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(typeof data.error === "string" ? data.error : "ทำรายการไม่สำเร็จ กรุณาลองใหม่");
+        setError(typeof data.error === "string" ? data.error : t("ทำรายการไม่สำเร็จ กรุณาลองใหม่"));
       }
       await refresh();
       notifyCartUpdated();
     } catch {
-      setError("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่");
+      setError(t("เชื่อมต่อ server ไม่ได้ กรุณาลองใหม่"));
     } finally {
       setBusyId(null);
     }

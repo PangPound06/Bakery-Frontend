@@ -11,6 +11,7 @@ import Spinner from "./Spinner";
  * secondary       เส้นขอบ — ทางเลือกอื่นของหน้า
  * secondaryOnDark เส้นขอบบนพื้นมืด
  * danger          เส้นแดง — การกระทำที่ย้อนไม่ได้ (ต้องถามยืนยันก่อนเสมอ)
+ * dangerSolid     แดงทึบ — ปุ่มยืนยันการกระทำที่ย้อนไม่ได้ในกล่องถามยืนยัน (คู่กับ secondary)
  * ghost           ปุ่มข้อความ
  * ghostOnDark     ปุ่มข้อความบนพื้นมืด
  */
@@ -20,6 +21,7 @@ export type ButtonVariant =
   | "secondary"
   | "secondaryOnDark"
   | "danger"
+  | "dangerSolid"
   | "ghost"
   | "ghostOnDark";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -39,6 +41,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
     "border-[1.5px] border-ink-edge text-cream hover:bg-white/5 focus-visible:outline-apricot disabled:text-faint",
   danger:
     "border-[1.5px] border-danger-line text-danger hover:bg-danger-soft focus-visible:outline-danger disabled:opacity-50",
+  dangerSolid:
+    "bg-danger text-white hover:bg-danger/90 focus-visible:outline-danger disabled:bg-line disabled:text-muted",
   ghost: "text-muted hover:text-ink focus-visible:outline-ink disabled:opacity-50",
   ghostOnDark: "text-mist hover:text-cream focus-visible:outline-apricot disabled:opacity-50",
 };

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { t } from "@/lib/i18n";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -43,7 +44,7 @@ export default function LoginPage() {
     setError("");
 
     if (!formData.email || !formData.password) {
-      setError("กรุณากรอกอีเมลและรหัสผ่าน");
+      setError(t("กรุณากรอกอีเมลและรหัสผ่าน"));
       setLoading(false);
       return;
     }
@@ -64,7 +65,7 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+        throw new Error(data.message || t("อีเมลหรือรหัสผ่านไม่ถูกต้อง"));
       }
 
       // จัดการ "จดจำฉันไว้"
@@ -94,11 +95,11 @@ export default function LoginPage() {
       const isAdmin = data.email.endsWith("@empbakery.com");
 
       if (isAdmin) {
-        alert("เข้าสู่ระบบสำเร็จ! 🎉 ยินดีต้อนรับ Admin");
+        alert(t("เข้าสู่ระบบสำเร็จ! 🎉 ยินดีต้อนรับ Admin"));
         // Admin ไปหน้า Dashboard
         window.location.href = "/admin/dashboard";
       } else {
-        alert("เข้าสู่ระบบสำเร็จ! 🎉");
+        alert(t("เข้าสู่ระบบสำเร็จ! 🎉"));
         // User ทั่วไปไปหน้า Home
         window.location.href = "/";
       }
@@ -106,7 +107,7 @@ export default function LoginPage() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+          : t("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"),
       );
     } finally {
       setLoading(false);
@@ -124,9 +125,9 @@ export default function LoginPage() {
               </h1>
             </Link>
             <h2 className="text-2xl font-semibold text-body mb-2">
-              เข้าสู่ระบบ
+              {t("เข้าสู่ระบบ")}
             </h2>
-            <p className="text-ink text-sm">ยินดีต้อนรับกลับมา!</p>
+            <p className="text-ink text-sm">{t("ยินดีต้อนรับกลับมา!")}</p>
           </div>
 
           {error && (
@@ -141,7 +142,7 @@ export default function LoginPage() {
                 htmlFor="email"
                 className="block text-sm font-medium text-body mb-2"
               >
-                อีเมล
+                {t("อีเมล")}
               </label>
               <input
                 id="email"
@@ -161,7 +162,7 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="block text-sm font-medium text-body mb-2"
               >
-                รหัสผ่าน
+                {t("รหัสผ่าน")}
               </label>
               <div className="relative">
                 <input
@@ -199,7 +200,7 @@ export default function LoginPage() {
                   htmlFor="rememberMe"
                   className="ml-2 text-sm text-ink"
                 >
-                  จดจำฉันไว้
+                  {t("จดจำฉันไว้")}
                 </label>
               </div>
               {/*<Link
@@ -217,24 +218,24 @@ export default function LoginPage() {
                 loading ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >
-              {loading ? "🔄 กำลังเข้าสู่ระบบ..." : "🔓 เข้าสู่ระบบ"}
+              {loading ? t("🔄 กำลังเข้าสู่ระบบ...") : t("🔓 เข้าสู่ระบบ")}
             </button>
           </form>
 
           <div className="my-6 flex items-center">
             <div className="flex-1 border-t border-line-strong"></div>
-            <span className="px-4 text-sm text-muted">หรือ</span>
+            <span className="px-4 text-sm text-muted">{t("หรือ")}</span>
             <div className="flex-1 border-t border-line-strong"></div>
           </div>
 
           <div className="text-center">
             <p className="text-sm text-ink">
-              ยังไม่มีบัญชี?{" "}
+              {t("ยังไม่มีบัญชี?")}{" "}
               <Link
                 href="/register"
                 className="text-brick hover:text-body font-semibold"
               >
-                สมัครสมาชิก
+                {t("สมัครสมาชิก")}
               </Link>
             </p>
           </div>
@@ -245,7 +246,7 @@ export default function LoginPage() {
             href="/"
             className="text-ink hover:text-body text-sm font-medium"
           >
-            ← กลับหน้าหลัก
+            {t("← กลับหน้าหลัก")}
           </Link>
         </div>
       </div>

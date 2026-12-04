@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import ProductCard from "@/components/ui/ProductCard";
 import type { ApiProduct } from "@/types/product";
+import { t } from "@/lib/i18n";
 
 interface Product {
   id: number;
@@ -217,16 +218,16 @@ export default function CategoryPage() {
         <div className="text-center">
           <div className="text-6xl mb-4">😔</div>
           <h2 className="text-2xl font-bold text-body mb-2">
-            ไม่พบหมวดหมู่
+            {t("ไม่พบหมวดหมู่")}
           </h2>
           <p className="text-muted mb-6">
-            หมวดหมู่ &quot;{categorySlug}&quot; ไม่มีอยู่ในระบบ
+            {t("หมวดหมู่ \"")}{categorySlug}{t("\" ไม่มีอยู่ในระบบ")}
           </p>
           <Link
             href="/"
             className="px-6 py-3 bg-brick text-white rounded-full hover:bg-brick-hover transition-colors font-medium"
           >
-            ← กลับหน้าหลัก
+            {t("← กลับหน้าหลัก")}
           </Link>
         </div>
       </div>
@@ -259,7 +260,7 @@ export default function CategoryPage() {
             }}
           ></div>
           <p className="text-body text-sm font-medium">
-            กำลังโหลดข้อมูล...
+            {t("กำลังโหลดข้อมูล...")}
           </p>
         </div>
       </div>
@@ -310,13 +311,13 @@ export default function CategoryPage() {
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
               <div className="order-2 lg:order-1">
                 <p className="text-brick sm:text-lg tracking-[0.3em] uppercase mb-4">
-                  {story.tagline}
+                  {t(story.tagline)}
                 </p>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-body leading-[1.1] mb-5">
-                  {story.title}
+                  {t(story.title)}
                 </h2>
                 <p className="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
-                  {story.body}
+                  {t(story.body)}
                 </p>
               </div>
               <div className="order-1 lg:order-2 relative h-60 sm:h-80 lg:h-[460px] rounded-3xl overflow-hidden shadow-xl ring-1 ring-black/5">
@@ -332,10 +333,10 @@ export default function CategoryPage() {
           <section className="px-4 sm:px-6 lg:px-12 pb-14 sm:pb-24">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extralight text-ink leading-snug">
-                {story.highlight}
+                {t(story.highlight)}
               </h2>
               <p className="mt-3 text-muted text-sm tracking-wide">
-                {story.highlightBody}
+                {t(story.highlightBody)}
               </p>
             </div>
           </section>
@@ -350,17 +351,17 @@ export default function CategoryPage() {
           className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10 transition-all duration-700 ${contentVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
         >
           <div className="flex flex-wrap gap-2">
-            {types.map((t) => (
+            {types.map((type) => (
               <button
-                key={t}
-                onClick={() => setSelectedType(t)}
-                className={`px-5 py-2 rounded-full text-sm transition-all duration-300 ${selectedType === t ? "bg-ink text-cream" : "bg-white text-muted hover:text-body border border-line hover:border-line-strong"}`}
+                key={type}
+                onClick={() => setSelectedType(type)}
+                className={`px-5 py-2 rounded-full text-sm transition-all duration-300 ${selectedType === type ? "bg-ink text-cream" : "bg-white text-muted hover:text-body border border-line hover:border-line-strong"}`}
               >
-                {t}
+                {type}
               </button>
             ))}
           </div>
-          <p className="text-muted text-xs">{filtered.length} รายการ</p>
+          <p className="text-muted text-xs">{filtered.length} {t("รายการ")}</p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
@@ -377,7 +378,7 @@ export default function CategoryPage() {
 
         {filtered.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-faint text-sm">ไม่พบสินค้าในหมวดหมู่นี้</p>
+            <p className="text-faint text-sm">{t("ไม่พบสินค้าในหมวดหมู่นี้")}</p>
           </div>
         )}
       </section>

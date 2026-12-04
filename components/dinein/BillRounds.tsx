@@ -1,5 +1,6 @@
 import { StatusChip } from "@/components/ds";
 import { BUFFET_PRICE_PER_PERSON, formatBaht, formatClock, roundStatusView, type Round } from "@/lib/dineIn";
+import { t } from "@/lib/i18n";
 
 interface Props {
   rounds: Round[];
@@ -23,7 +24,7 @@ export default function BillRounds({ rounds, buffet, pax }: Props) {
             <li key={round.id} className="border-b border-dashed border-line-strong py-4.5">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <span className="text-sm font-bold">
-                  รอบที่ {index + 1} · {formatClock(round.createdAt)} น.
+                  {t("รอบที่")} {index + 1} · {formatClock(round.createdAt)} {t("น.")}
                 </span>
                 <StatusChip tone={status.tone} live={status.live}>
                   {status.label}
@@ -38,19 +39,19 @@ export default function BillRounds({ rounds, buffet, pax }: Props) {
                       <span className="text-muted"> × {item.quantity}</span>
                     </span>
                     <span className="flex-none font-semibold">
-                      {buffet ? "รวมในบุฟเฟต์" : formatBaht(item.price * item.quantity)}
+                      {buffet ? t("รวมในบุฟเฟต์") : formatBaht(item.price * item.quantity)}
                     </span>
                   </li>
                 ))}
               </ul>
-              {round.note && <p className="m-0 mt-1.5 text-sm text-muted">หมายเหตุ: {round.note}</p>}
+              {round.note && <p className="m-0 mt-1.5 text-sm text-muted">{t("หมายเหตุ:")} {round.note}</p>}
             </li>
           );
         })}
       </ol>
       <div className="flex items-baseline justify-between gap-3 py-5">
         <span>
-          {buffet ? `บุฟเฟต์ ${BUFFET_PRICE_PER_PERSON.toLocaleString("th-TH")} ฿ × ${pax} คน` : "รวมทั้งโต๊ะ"}
+          {buffet ? t("บุฟเฟต์ {v0} ฿ × {pax} คน", { v0: BUFFET_PRICE_PER_PERSON.toLocaleString("th-TH"), pax: pax }) : t("รวมทั้งโต๊ะ")}
         </span>
         <span className="text-[28px] font-bold sm:text-[32px]">{formatBaht(total)}</span>
       </div>

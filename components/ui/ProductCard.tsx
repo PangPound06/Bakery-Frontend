@@ -3,6 +3,7 @@ import { cx } from "@/components/ds";
 import NavIcon from "@/components/layout/NavIcon";
 import { formatBaht } from "@/lib/dineIn";
 import { FRESH_STOCK_VALUE, servingUnit } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 interface ProductOption {
   name: string;
@@ -61,7 +62,7 @@ export default function ProductCard({
   const low = !fresh && !soldOut && stockQuantity <= LOW_STOCK;
   const hasChoices = category === "cake" || optionCount(options) > 0;
 
-  const note = soldOut ? "หมดชั่วคราว" : low ? `เหลือ ${stockQuantity} ชิ้น` : fresh ? `ทำสดทุก${servingUnit(category)}` : hasChoices ? "มีให้เลือก" : "";
+  const note = soldOut ? t("หมดชั่วคราว") : low ? t("เหลือ {stockQuantity} ชิ้น", { stockQuantity: stockQuantity }) : fresh ? t("ทำสดทุก{v0}", { v0: servingUnit(category) }) : hasChoices ? t("มีให้เลือก") : "";
 
   return (
     <Link
@@ -87,7 +88,7 @@ export default function ProductCard({
         )}
         <span className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span className="min-w-0 text-[15px] font-bold sm:text-base">
-            {hasChoices ? "เริ่ม " : ""}
+            {hasChoices ? t("เริ่ม ") : ""}
             {formatBaht(price)}
           </span>
           <span

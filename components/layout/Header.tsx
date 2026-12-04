@@ -15,6 +15,7 @@ import type { ApiProduct } from "@/types/product";
 import { authHeaders } from "@/lib/auth";
 import { CART_PAGE } from "@/lib/cart";
 import { useOrderMode } from "@/lib/useOrderMode";
+import { t } from "@/lib/i18n";
 
 interface Category {
   id: number;
@@ -136,7 +137,7 @@ export default function Header() {
       ...STATIC_USER_PAGES,
       ...categories.map((cat) => ({
         href: `/${cat.slug}`,
-        label: `หน้า ${cat.name}`,
+        label: t("หน้า {name}", { name: cat.name }),
         icon: cat.icon,
         keywords: [cat.slug, cat.name.toLowerCase()],
       })),
@@ -255,8 +256,8 @@ export default function Header() {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!searchRef.current?.contains(t)) setShowResults(false);
+      const target = e.target as Node;
+      if (!searchRef.current?.contains(target)) setShowResults(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -339,7 +340,7 @@ export default function Header() {
           <div>
             <div className="px-3 py-2 bg-sand border-b border-line">
               <p className="text-[10px] text-muted uppercase tracking-wider font-semibold">
-                หน้า
+                {t("หน้า")}
               </p>
             </div>
             {pageResults.map((page) => (
@@ -375,7 +376,7 @@ export default function Header() {
           <div>
             <div className="px-3 py-2 bg-sand border-b border-line">
               <p className="text-[10px] text-muted uppercase tracking-wider font-semibold">
-                สินค้า ({searchResults.length} รายการ)
+                {t("สินค้า (")}{searchResults.length} {t("รายการ)")}
               </p>
             </div>
             <div className="max-h-72 overflow-y-auto">
@@ -397,7 +398,7 @@ export default function Header() {
                     <p className="text-xs text-muted">{product.category}</p>
                   </div>
                   <span className="text-sm font-semibold text-brick flex-shrink-0">
-                    ฿{product.price}
+                    {t("฿")}{product.price}
                   </span>
                 </button>
               ))}
@@ -407,7 +408,7 @@ export default function Header() {
         {!hasAnyResults && (
           <div className="p-6 text-center">
             <p className="text-muted text-sm">
-              ไม่พบผลลัพธ์สำหรับ &quot;{searchQuery}&quot;
+              {t("ไม่พบผลลัพธ์สำหรับ \"")}{searchQuery}&quot;
             </p>
           </div>
         )}
@@ -464,7 +465,7 @@ export default function Header() {
                         onFocus={() =>
                           searchQuery.trim() && setShowResults(true)
                         }
-                        placeholder="ค้นหา"
+                        placeholder={t("ค้นหา")}
                         className="w-44 lg:w-56 px-4 py-2 pl-9 rounded-full bg-white border border-line text-ink placeholder-faint/50 text-sm focus:outline-none focus:ring-2 focus:ring-brick focus:bg-white transition-all"
                       />
                       <svg
@@ -514,7 +515,7 @@ export default function Header() {
                     d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                   />
                 </svg>
-                <span>ที่ตั้งร้าน</span>
+                <span>{t("ที่ตั้งร้าน")}</span>
               </Link>
 
               {/* บัญชีผู้ใช้ — เดสก์ท็อปเท่านั้น (มือถือใช้ hamburger) */}
@@ -542,7 +543,7 @@ export default function Header() {
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className={`xl:hidden p-2 rounded-full transition-colors ${isAdmin ? "hover:bg-body" : "hover:bg-sand"}`}
-                aria-label="เมนูผู้ใช้"
+                aria-label={t("เมนูผู้ใช้")}
               >
                 {isMenuOpen ? (
                   <svg
@@ -610,7 +611,7 @@ export default function Header() {
                 className={`mt-4 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-full font-semibold transition-colors ${isActive("/location") ? "bg-ink text-cream" : "bg-sand hover:bg-line text-ink"}`}
               >
                 <span>📍</span>
-                <span>ที่ตั้งร้าน</span>
+                <span>{t("ที่ตั้งร้าน")}</span>
               </Link>
             </div>
           )}
