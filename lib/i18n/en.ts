@@ -584,6 +584,7 @@ export const EN: Record<string, string> = {
   "เข้าสู่ระบบสำเร็จ! 🎉": "Logged in! 🎉",
   "หมดชั่วคราว": "Temporarily sold out",
   "เหลือ {stockQuantity} ชิ้น": "{stockQuantity} left",
+  "ข้อมูลสินค้า": "Product info",
   "เริ่ม ": "From ",
   "ก่อนหน้า": "Previous",
   "ไปสไลด์ที่ {v0}": "Go to slide {v0}",

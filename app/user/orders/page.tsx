@@ -726,13 +726,16 @@ export default function OrdersPage() {
       {selectedOrder && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 bg-brick rounded-t-2xl">
-              <h2 className="text-xl font-bold text-white">
+            {/* หัวติดด้านบนขณะเลื่อน — ปุ่ม × กดปิดได้ตลอด (จึงไม่มีปุ่ม "ปิด" ด้านล่างซ้ำ) */}
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-6 bg-brick rounded-t-2xl">
+              <h2 className="min-w-0 text-lg sm:text-xl font-bold text-white break-words">
                 {t("📋 คำสั่งซื้อ #")}{selectedOrder.ordCode}
               </h2>
               <button
+                type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="p-2 hover:bg-brick-hover rounded-lg transition-colors text-white"
+                aria-label={t("ปิด")}
+                className="flex size-11 flex-none items-center justify-center rounded-full bg-danger text-white ring-2 ring-white/70 transition-colors hover:bg-danger/90"
               >
                 <svg
                   className="w-6 h-6"
@@ -944,12 +947,6 @@ export default function OrdersPage() {
                     {t("แจ้งโอนแล้ว รอร้านตรวจสอบยอด — หากต้องการยกเลิกกรุณาติดต่อร้าน")}
                   </p>
                 )}
-                <button
-                  onClick={() => setSelectedOrder(null)}
-                  className="w-full py-3 bg-sand text-ink rounded-xl hover:bg-line transition-colors font-medium"
-                >
-                  {t("ปิด")}
-                </button>
               </div>
             )}
           </div>
