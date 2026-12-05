@@ -124,7 +124,7 @@ export const choiceFits = (p: MenuProduct, choice: MenuChoice, items: CartItem[]
 export interface Availability {
   /** กดเพิ่มไม่ได้ */
   blocked: boolean;
-  /** ข้อความใต้ชื่อเมนู */
+  /** ข้อความใต้ชื่อเมนู — มีเฉพาะคำเตือน (หมด / ครบจำนวน) ไม่บอก "ทำสด" หรือ "มีให้เลือก" */
   note: string;
   /** note เป็นคำเตือน (สีแดง) */
   warn: boolean;
@@ -139,12 +139,12 @@ export function availabilityOf(p: MenuProduct, items: CartItem[], orderingClosed
   if (isFresh(p)) {
     const atMax = unitsInRound(p.id, items) >= FRESH_MAX_PER_PRODUCT;
     if (atMax) return { blocked: true, note: t("สั่งได้สูงสุด {FRESH_MAX_PER_PRODUCT} ต่อรอบ", { FRESH_MAX_PER_PRODUCT: FRESH_MAX_PER_PRODUCT }), warn: true, soldOut };
-    return { blocked: orderingClosed, note: t("ทำสด · สูงสุด {FRESH_MAX_PER_PRODUCT} ต่อรอบ", { FRESH_MAX_PER_PRODUCT: FRESH_MAX_PER_PRODUCT }), warn: false, soldOut };
+    return { blocked: orderingClosed, note: "", warn: false, soldOut };
   }
 
   const anyFits = choicesFor(p).some((c) => choiceFits(p, c, items));
   if (!anyFits) return { blocked: true, note: t("ครบจำนวนที่มีแล้ว"), warn: true, soldOut };
-  return { blocked: orderingClosed, note: needsChoice(p) ? t("มีให้เลือก") : "", warn: false, soldOut };
+  return { blocked: orderingClosed, note: "", warn: false, soldOut };
 }
 
 /** ปุ่ม + ของแถวในรอบนี้กดได้ไหม — เค้กปอนด์เพิ่มได้จากหน้าต่างเลือกขนาดเท่านั้น */

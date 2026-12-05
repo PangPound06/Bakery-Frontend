@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 
 import Chrome from "@/components/layout/Chrome";
 import LanguageProvider from "@/components/layout/LanguageProvider";
 
-// ฟอนต์ของร้าน — IBM Plex Sans Thai ตัวเดียวทั้งเว็บ (หัวข้อและเนื้อความ) ดู app/globals.css
-// ฟอนต์นี้ไม่มีแบบ variable จึงต้องระบุน้ำหนักที่ใช้จริง: 400 ปกติ · 500 · 600 semibold · 700 bold
-const plexSansThai = IBM_Plex_Sans_Thai({
-  variable: "--font-plex-sans-thai",
-  weight: ["400", "500", "600", "700"],
+// ฟอนต์ของร้าน — Noto Sans Thai (ไทยแบบมีหัว) ตัวเดียวทั้งเว็บ (หัวข้อและเนื้อความ) ดู app/globals.css
+// เป็น variable font — โหลดไฟล์เดียวได้ทุกน้ำหนัก ไม่ต้องระบุ weight
+const notoSansThai = Noto_Sans_Thai({
+  variable: "--font-noto-sans-thai",
   subsets: ["latin", "thai"],
   display: "swap",
 });
@@ -36,7 +35,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${plexSansThai.variable} ${plexSansThai.className} antialiased`}
+        className={`${notoSansThai.variable} ${notoSansThai.className} antialiased`}
       >
         <LanguageProvider>
           <Chrome>{children}</Chrome>

@@ -295,7 +295,7 @@ export default function CategoryPage() {
                 Pound Bakery
               </span>
             </div>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extralight text-white leading-[0.9]">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extralight text-white leading-[1.35]">
               <span className="font-semibold">
                 {displayIcon} {displayName}
               </span>
@@ -313,7 +313,7 @@ export default function CategoryPage() {
                 <p className="text-brick sm:text-lg tracking-[0.3em] uppercase mb-4">
                   {t(story.tagline)}
                 </p>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-body leading-[1.1] mb-5">
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-body leading-[1.35] mb-5">
                   {t(story.title)}
                 </h2>
                 <p className="text-muted text-base sm:text-lg leading-relaxed max-w-xl">

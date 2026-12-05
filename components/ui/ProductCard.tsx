@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cx } from "@/components/ds";
 import NavIcon from "@/components/layout/NavIcon";
 import { formatBaht } from "@/lib/dineIn";
-import { FRESH_STOCK_VALUE, servingUnit } from "@/lib/utils";
+import { FRESH_STOCK_VALUE } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
 interface ProductOption {
@@ -62,7 +62,8 @@ export default function ProductCard({
   const low = !fresh && !soldOut && stockQuantity <= LOW_STOCK;
   const hasChoices = category === "cake" || optionCount(options) > 0;
 
-  const note = soldOut ? t("หมดชั่วคราว") : low ? t("เหลือ {stockQuantity} ชิ้น", { stockQuantity: stockQuantity }) : fresh ? t("ทำสดทุก{v0}", { v0: servingUnit(category) }) : hasChoices ? t("มีให้เลือก") : "";
+  // ใต้ชื่อบอกเฉพาะคำเตือน (หมด / เหลือน้อย) — ไม่บอก "ทำสด" หรือ "มีให้เลือก" ตามที่เจ้าของร้านขอ
+  const warning = soldOut ? t("หมดชั่วคราว") : low ? t("เหลือ {stockQuantity} ชิ้น", { stockQuantity }) : "";
 
   return (
     <Link
@@ -83,9 +84,7 @@ export default function ProductCard({
       <span className="flex flex-1 flex-col gap-1 px-3 pt-3 pb-3 sm:px-4 sm:pt-3.5 sm:pb-4">
         <span className="line-clamp-2 text-[15px] leading-snug font-semibold break-words sm:text-[17px]">{name}</span>
         {description && <span className="line-clamp-2 text-xs leading-normal text-muted sm:text-[13px]">{description}</span>}
-        {note && (
-          <span className={cx("text-xs font-semibold", soldOut || low ? "text-danger" : "text-muted")}>{note}</span>
-        )}
+        {warning && <span className="text-xs font-semibold text-danger">{warning}</span>}
         <span className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span className="min-w-0 text-[15px] font-bold sm:text-base">
             {hasChoices ? t("เริ่ม ") : ""}

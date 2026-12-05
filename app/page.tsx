@@ -81,7 +81,7 @@ export default function HomePage() {
       {/* ── หัวเรื่อง ── */}
       <section className="mx-auto flex max-w-[1240px] flex-wrap items-end gap-10 px-4 pt-12 pb-10 sm:px-6 lg:pt-18 lg:pb-12">
         <div className="min-w-0 flex-[999_1_560px]">
-          <h1 className="m-0 font-display text-[52px] leading-[1.1] font-bold tracking-tight sm:text-[88px]">
+          <h1 className="m-0 font-display text-[52px] leading-[1.35] font-bold sm:text-[88px]">
             {t("เนยแท้")}
             <br />
             {t("หอมทั้งบ้าน")}

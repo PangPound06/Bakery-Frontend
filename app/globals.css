@@ -101,14 +101,31 @@
 }
 
 /*
- * ตัวอักษร: IBM Plex Sans Thai ตัวเดียวทั้งเว็บ — font-display (หัวข้อ) กับ font-body (เนื้อความ) ใช้ฟอนต์เดียวกัน
+ * ตัวอักษร: Noto Sans Thai ตัวเดียวทั้งเว็บ — font-display (หัวข้อ) กับ font-body (เนื้อความ) ใช้ฟอนต์เดียวกัน
  *   แยกชื่อไว้เผื่อวันหลังอยากให้หัวข้อต่างจากเนื้อความ จะได้แก้ที่นี่ที่เดียว
  * ตัวแปร --font-* มาจาก next/font ที่ใส่ไว้บน <body> (app/layout.tsx)
  * ต้องเป็น inline — ให้ utility อ่านตัวแปรที่ element นั้น ไม่ใช่ที่ :root ซึ่งยังไม่มีตัวแปรของ next/font
  */
+/*
+ * ภาษาไทยมีวรรณยุกต์/สระบนและสระล่าง — ระยะบรรทัดต่ำกว่า ~1.35 ทำให้บรรทัดชนกัน
+ * Tailwind ตั้ง text-3xl ขึ้นไปไว้ 1–1.2 (ออกแบบมาสำหรับภาษาอังกฤษ) จึงยกขึ้นทั้งหมดที่นี่ที่เดียว
+ */
+@theme {
+  --text-2xl--line-height: 1.45;
+  --text-3xl--line-height: 1.4;
+  --text-4xl--line-height: 1.4;
+  --text-5xl--line-height: 1.35;
+  --text-6xl--line-height: 1.35;
+  --text-7xl--line-height: 1.35;
+  --text-8xl--line-height: 1.35;
+  --text-9xl--line-height: 1.35;
+  --leading-tight: 1.35;
+  --leading-snug: 1.45;
+}
+
 @theme inline {
-  --font-display: var(--font-plex-sans-thai), system-ui, sans-serif;
-  --font-body: var(--font-plex-sans-thai), system-ui, sans-serif;
+  --font-display: var(--font-noto-sans-thai), system-ui, sans-serif;
+  --font-body: var(--font-noto-sans-thai), system-ui, sans-serif;
 }
 
 /* ค่าเริ่มต้นทั้งเว็บ — พื้นครีม ตัวอักษรเข้ม */
