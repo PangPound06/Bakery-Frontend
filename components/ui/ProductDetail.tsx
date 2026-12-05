@@ -344,7 +344,7 @@ export default function ProductDetail({
   return (
     // มือถือ/iPad: ทั้งหน้าสูงเต็มจอพอดี ที่ว่างที่เหลือยกให้รูปสินค้า (ไม่มีช่องว่างก่อน footer)
     <div className="flex min-h-svh flex-col bg-cream lg:block lg:min-h-screen">
-      <div className="max-w-6xl mx-auto px-4 pt-4 lg:pt-6">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-4 lg:pt-6">
         {/* มือถือ/iPad: ปุ่มย้อนกลับไปหมวดของสินค้า · จอคอม: breadcrumb แบบเดิม */}
         <Link
           href={`/menu?cat=${encodeURIComponent(category)}`}
@@ -373,11 +373,15 @@ export default function ProductDetail({
           เว้นที่ด้านล่างเท่าแถบเมนูลอย (AppNav) · จอใหญ่ (lg) รูปซ้าย ข้อมูลขวา · ข้อความไม่ทับรูป (BUSINESS_RULES.md ข้อ 7) */}
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom))] lg:py-8">
         <article className="flex flex-1 flex-col overflow-hidden rounded-[24px] border border-line bg-white lg:grid lg:grid-cols-2 lg:rounded-[32px]">
-          <div className="relative aspect-square shrink-0 grow bg-sand lg:aspect-auto lg:min-h-[480px]">
+          {/* มือถือ: รูปจัตุรัสไม่เกิน 300px วางกลางการ์ด · จอใหญ่: รูปเต็มครึ่งซ้าย */}
+          <div className="flex shrink-0 grow items-center justify-center px-4 pt-4 sm:px-6 sm:pt-6 lg:relative lg:min-h-[480px] lg:bg-sand lg:p-0">
             <img
               src={product.image}
               alt={product.name}
-              className={cx("absolute inset-0 size-full object-cover", isOutOfStock && "opacity-45")}
+              className={cx(
+                "aspect-square w-full max-w-[300px] rounded-2xl bg-sand object-cover lg:absolute lg:inset-0 lg:size-full lg:max-w-none lg:rounded-none",
+                isOutOfStock && "opacity-45",
+              )}
             />
           </div>
 
