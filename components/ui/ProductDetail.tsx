@@ -342,7 +342,8 @@ export default function ProductDetail({
             : `${t("เพิ่มลงตะกร้า — ฿")}${formatPrice(pricePerOrder * quantity)}`;
 
   return (
-    <div className="min-h-screen bg-cream   ">
+    // มือถือ/iPad: ทั้งหน้าสูงเต็มจอพอดี ที่ว่างที่เหลือยกให้รูปสินค้า (ไม่มีช่องว่างก่อน footer)
+    <div className="flex min-h-svh flex-col bg-cream lg:block lg:min-h-screen">
       <div className="max-w-6xl mx-auto px-4 pt-4 lg:pt-6">
         {/* มือถือ/iPad: ปุ่มย้อนกลับไปหมวดของสินค้า · จอคอม: breadcrumb แบบเดิม */}
         <Link
@@ -368,18 +369,15 @@ export default function ProductDetail({
         </nav>
       </div>
 
-      {/* การ์ดเดียวจบ — มือถือเห็นครบโดยไม่ต้องเลื่อน: รูปเตี้ย ข้อมูลเป็นป้ายเล็ก จำนวนกับปุ่มเพิ่มอยู่แถวเดียวกัน
-          จอใหญ่ (lg) รูปซ้าย ข้อมูลขวา · ข้อความไม่ทับรูป (BUSINESS_RULES.md ข้อ 7) */}
-      <div className="mx-auto max-w-6xl px-4 pt-1 pb-6 lg:py-8">
-        <article className="overflow-hidden rounded-[24px] border border-line bg-white lg:grid lg:grid-cols-2 lg:rounded-[32px]">
-          <div className="bg-sand">
+      {/* การ์ดเดียวจบ: รูปสี่เหลี่ยมจัตุรัส (ยืดสูงขึ้นถ้าจอยังมีที่ว่าง) ข้อมูลเป็นป้ายเล็ก จำนวนกับปุ่มเพิ่มอยู่แถวเดียวกัน
+          เว้นที่ด้านล่างเท่าแถบเมนูลอย (AppNav) · จอใหญ่ (lg) รูปซ้าย ข้อมูลขวา · ข้อความไม่ทับรูป (BUSINESS_RULES.md ข้อ 7) */}
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom))] lg:py-8">
+        <article className="flex flex-1 flex-col overflow-hidden rounded-[24px] border border-line bg-white lg:grid lg:grid-cols-2 lg:rounded-[32px]">
+          <div className="relative aspect-square shrink-0 grow bg-sand lg:aspect-auto lg:min-h-[480px]">
             <img
               src={product.image}
               alt={product.name}
-              className={cx(
-                "h-[160px] w-full object-cover sm:h-[260px] lg:h-full lg:min-h-[480px]",
-                isOutOfStock && "opacity-45",
-              )}
+              className={cx("absolute inset-0 size-full object-cover", isOutOfStock && "opacity-45")}
             />
           </div>
 

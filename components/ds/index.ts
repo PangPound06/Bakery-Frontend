@@ -1,6 +1,7 @@
 export { Button, ButtonLink, buttonClass } from "./Button";
 export type { ButtonVariant, ButtonSize } from "./Button";
 export { default as BottomSheet } from "./BottomSheet";
+export { default as CloseButton } from "./CloseButton";
 export { default as ChoiceCard } from "./ChoiceCard";
 export { default as Dialog } from "./Dialog";
 export { default as QuantityStepper } from "./QuantityStepper";

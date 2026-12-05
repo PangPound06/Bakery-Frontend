@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
+import { CloseButton } from "@/components/ds";
 import { t, dateLocale } from "@/lib/i18n";
 
 /**
@@ -259,32 +260,14 @@ export default function CancelRequestModal({
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         {/* ─── หัวข้อ ─── */}
-        <div className="sticky top-0 z-10 flex items-center justify-between p-6 bg-brick rounded-t-2xl">
-          <div>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-6 bg-brick rounded-t-2xl">
+          <div className="min-w-0">
             <h2 className="text-xl font-bold text-white">
               {t("❌ ขอยกเลิกคำสั่งซื้อ")}
             </h2>
             <p className="text-sm text-cream mt-0.5">#{ordCode}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-brick-hover rounded-lg transition-colors text-white"
-            aria-label={t("ปิด")}
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+          <CloseButton onClick={onClose} disabled={submitting} />
         </div>
 
         <div className="p-6 space-y-5">

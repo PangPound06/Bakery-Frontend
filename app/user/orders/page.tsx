@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
-import { Button, cx } from "@/components/ds";
+import { Button, CloseButton, cx } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import ActiveOrders, { isActiveOrder } from "@/components/orders/ActiveOrders";
 import CancelRequestModal from "@/components/orders/CancelRequestModal";
@@ -731,26 +731,7 @@ export default function OrdersPage() {
               <h2 className="min-w-0 text-lg sm:text-xl font-bold text-white break-words">
                 {t("📋 คำสั่งซื้อ #")}{selectedOrder.ordCode}
               </h2>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                aria-label={t("ปิด")}
-                className="flex size-11 flex-none items-center justify-center rounded-full bg-danger text-white ring-2 ring-white/70 transition-colors hover:bg-danger/90"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
+              <CloseButton onClick={() => setSelectedOrder(null)} />
             </div>
 
             {loadingDetail ? (

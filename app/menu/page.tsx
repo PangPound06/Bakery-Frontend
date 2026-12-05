@@ -244,49 +244,59 @@ export default function MenuPage() {
           />
         </label>
 
-        {/* หมวดหมู่ — มือถือเลื่อนซ้ายขวาได้ */}
-        <div className="-mx-4 mb-6 px-4 sm:mx-0 sm:px-0">
-          <div role="tablist" aria-label={t("หมวดหมู่")} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {categories.map((cat) => {
-              const active = !searching && cat.slug === selectedSlug;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setQuery("");
-                    setSelectedSlug(cat.slug);
-                  }}
-                  className={cx(
-                    "min-h-11 flex-none rounded-full border-[1.5px] px-5 text-[15px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
-                    active ? "border-ink bg-ink text-cream" : "border-line bg-white text-ink hover:border-line-strong",
-                  )}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-          {!searching && types.length > 2 && (
-            <div role="radiogroup" aria-label={t("ประเภท")} className="mt-2 flex flex-wrap gap-2">
-              {types.map((tp) => (
-                <button
-                  key={tp}
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedType === tp}
-                  onClick={() => setSelectedType(tp)}
-                  className={cx(
-                    "min-h-9 rounded-full px-4 text-sm transition-colors",
-                    selectedType === tp ? "border border-ink bg-ink font-semibold text-cream" : "border border-line-strong bg-white text-body hover:border-ink",
-                  )}
-                >
-                  {tp === "All" ? t("ทั้งหมด") : tp}
-                </button>
-              ))}
+        {/* ตัวกรอง 2 ชั้น ออกแบบให้ต่างกันชัด: หมวดหมู่ = แท็บใหญ่ทรงแคปซูลมีไอคอน สีดำเมื่อเลือก
+            ประเภท = ชิปเล็กทรงเหลี่ยมมน สีส้มอิฐเมื่อเลือก · มีหัวข้อกำกับทั้งสองแถว */}
+        <div className="mb-6 flex flex-col gap-3">
+          <FilterRow label={t("หมวดหมู่")}>
+            <div role="tablist" aria-label={t("หมวดหมู่")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+              {categories.map((cat) => {
+                const active = !searching && cat.slug === selectedSlug;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setQuery("");
+                      setSelectedSlug(cat.slug);
+                    }}
+                    className={cx(
+                      "flex min-h-11 flex-none items-center gap-1.5 rounded-full border-[1.5px] pr-5 pl-4 text-[15px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
+                      active ? "border-ink bg-ink text-cream" : "border-line bg-white text-ink hover:border-line-strong",
+                    )}
+                  >
+                    {cat.icon && <span aria-hidden="true">{cat.icon}</span>}
+                    {cat.name}
+                  </button>
+                );
+              })}
             </div>
+          </FilterRow>
+
+          {!searching && types.length > 2 && (
+            <FilterRow label={t("ประเภท")}>
+              <div role="radiogroup" aria-label={t("ประเภท")} className="flex flex-wrap gap-1.5">
+                {types.map((tp) => {
+                  const active = selectedType === tp;
+                  return (
+                    <button
+                      key={tp}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setSelectedType(tp)}
+                      className={cx(
+                        "min-h-9 rounded-lg border px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
+                        active ? "border-brick bg-warn-soft font-semibold text-brick" : "border-transparent bg-sand text-body hover:border-line-strong",
+                      )}
+                    >
+                      {tp === "All" ? t("ทั้งหมด") : tp}
+                    </button>
+                  );
+                })}
+              </div>
+            </FilterRow>
           )}
         </div>
 
@@ -345,6 +355,18 @@ export default function MenuPage() {
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+/** แถวตัวกรองพร้อมหัวข้อเล็กกำกับ เพื่อให้รู้ว่าแถวนี้เลือกอะไร */
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p aria-hidden="true" className="m-0 mb-1.5 text-xs font-semibold tracking-wide text-muted">
+        {label}
+      </p>
+      {children}
     </div>
   );
 }
