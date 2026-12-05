@@ -5,29 +5,21 @@ import { useStoreStatus } from "@/lib/useStoreStatus";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { cx, QuantityStepper } from "@/components/ds";
 import NavIcon from "@/components/layout/NavIcon";
 import { cartUrl } from "@/lib/cart";
 import { servingUnit } from "@/lib/utils";
-import { t, dateLocale } from "@/lib/i18n";
-
-interface ProductOption {
-  name: string;
-  extraPrice: number;
-}
-
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  category: string;
-  image: string;
-  type: string;
-  description: string;
-  stockQuantity: number;
-  isAvailable: boolean;
-  options?: string | null;
-}
+import { t } from "@/lib/i18n";
+import ClassicCard from "@/components/ui/product-detail/ClassicCard";
+import CompactCard from "@/components/ui/product-detail/CompactCard";
+import {
+  cakeSizeConfig,
+  FRESH_MAX_QTY,
+  formatPrice,
+  type CakeSize,
+  type Product,
+  type ProductDetailView,
+  type ProductOption,
+} from "@/components/ui/product-detail/shared";
 
 interface ProductDetailProps {
   category: string;
@@ -36,7 +28,6 @@ interface ProductDetailProps {
 }
 
 const FRESH_STOCK_VALUE = 9999;
-const FRESH_MAX_QTY = 10;
 const isFreshProduct = (p: Product) => p.stockQuantity === FRESH_STOCK_VALUE;
 const parseOptions = (optionsStr?: string | null): ProductOption[] => {
   if (!optionsStr) return [];
@@ -46,22 +37,6 @@ const parseOptions = (optionsStr?: string | null): ProductOption[] => {
     return [];
   }
 };
-
-// ✅ cake size config
-const cakeSizeConfig = {
-  slice: { label: "แบบชิ้น", deduct: 1, multiplier: 1 },
-  "1lb": { label: "1 ปอนด์ (8 ชิ้น)", deduct: 8, multiplier: 8 },
-  "2lb": { label: "2 ปอนด์ (16 ชิ้น)", deduct: 16, multiplier: 16 },
-};
-
-const formatPrice = (price: number) =>
-  price.toLocaleString(dateLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-
-/** เหลือเท่านี้หรือน้อยกว่า = ป้ายจำนวนคงเหลือเป็นสีแดง */
-const LOW_STOCK_WARNING = 5;
 
 export default function ProductDetail({
   category,
@@ -81,7 +56,7 @@ export default function ProductDetail({
   const [selectedOption, setSelectedOption] = useState<ProductOption | null>(
     null,
   );
-  const [cakeSize, setCakeSize] = useState<"slice" | "1lb" | "2lb">("slice");
+  const [cakeSize, setCakeSize] = useState<CakeSize>("slice");
 
   // หน่วยนับตามหมวด — ใช้ทั้งใน handleAddToCart และตอนแสดงผล
   const unit = servingUnit(category);
@@ -341,10 +316,45 @@ export default function ProductDetail({
             ? t("กรุณาเลือกตัวเลือกก่อน")
             : `${t("เพิ่มลงตะกร้า — ฿")}${formatPrice(pricePerOrder * quantity)}`;
 
+  const view: ProductDetailView = {
+    product,
+    categoryIcon,
+    categoryLabel,
+    unit,
+    fresh,
+    isOutOfStock,
+    isCake,
+    hasOptions,
+    productOptions,
+    selectedOption,
+    onSelectOption: setSelectedOption,
+    cakeSize,
+    onSelectCakeSize: (size) => {
+      setCakeSize(size);
+      setQuantity(1);
+    },
+    pricePerOrder,
+    quantity,
+    maxQuantity,
+    setQuantity,
+    error,
+    isFavorite,
+    togglingFav,
+    onToggleFavorite: toggleFavorite,
+    blockOnline,
+    adding,
+    added,
+    needsOption,
+    cannotAdd,
+    addLabel,
+    onAddToCart: handleAddToCart,
+    onBack: () => router.back(),
+  };
+
   return (
-    // มือถือ/iPad: ทั้งหน้าสูงเต็มจอพอดี ที่ว่างที่เหลือยกให้รูปสินค้า (ไม่มีช่องว่างก่อน footer)
-    <div className="flex min-h-svh flex-col bg-cream lg:block lg:min-h-screen">
-      <div className="mx-auto w-full max-w-6xl px-4 pt-4 lg:pt-6">
+    // มือถือ/iPad (ต่ำกว่า xl): การ์ดกระชับ หน้าสูงเต็มจอพอดี ที่ว่างที่เหลือยกให้รูป · จอคอม (xl): ดีไซน์เดิม
+    <div className="flex min-h-svh flex-col bg-cream xl:block xl:min-h-screen">
+      <div className="mx-auto w-full max-w-[34rem] px-4 pt-4 lg:pt-6 xl:max-w-6xl">
         {/* มือถือ/iPad: ปุ่มย้อนกลับไปหมวดของสินค้า · จอคอม: breadcrumb แบบเดิม */}
         <Link
           href={`/menu?cat=${encodeURIComponent(category)}`}
@@ -369,201 +379,12 @@ export default function ProductDetail({
         </nav>
       </div>
 
-      {/* การ์ดเดียวจบ: รูปสี่เหลี่ยมจัตุรัส (ยืดสูงขึ้นถ้าจอยังมีที่ว่าง) ข้อมูลเป็นป้ายเล็ก จำนวนกับปุ่มเพิ่มอยู่แถวเดียวกัน
-          เว้นที่ด้านล่างเท่าแถบเมนูลอย (AppNav) · จอใหญ่ (lg) รูปซ้าย ข้อมูลขวา · ข้อความไม่ทับรูป (BUSINESS_RULES.md ข้อ 7) */}
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom))] lg:py-8">
-        <article className="flex flex-1 flex-col overflow-hidden rounded-[24px] border border-line bg-white lg:grid lg:grid-cols-2 lg:rounded-[32px]">
-          {/* มือถือ: รูปจัตุรัสไม่เกิน 300px วางกลางการ์ด · จอใหญ่: รูปเต็มครึ่งซ้าย */}
-          <div className="flex shrink-0 grow items-center justify-center px-4 pt-4 sm:px-6 sm:pt-6 lg:relative lg:min-h-[480px] lg:bg-sand lg:p-0">
-            <img
-              src={product.image}
-              alt={product.name}
-              className={cx(
-                "aspect-square w-full max-w-[300px] rounded-2xl bg-sand object-cover lg:absolute lg:inset-0 lg:size-full lg:max-w-none lg:rounded-none",
-                isOutOfStock && "opacity-45",
-              )}
-            />
-          </div>
-
-          <div className="flex flex-col gap-3 p-4 sm:p-6 lg:gap-5 lg:p-10">
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1">
-                <h1 className="m-0 text-[22px] font-bold break-words text-ink sm:text-3xl lg:text-[40px]">{product.name}</h1>
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <span className="text-xl font-bold text-ink lg:text-3xl">
-                    {t("฿")}
-                    {formatPrice(pricePerOrder)}
-                  </span>
-                  {selectedOption?.extraPrice ? (
-                    <span className="text-sm text-ok">{t("+฿{extraPrice}", { extraPrice: selectedOption.extraPrice })}</span>
-                  ) : null}
-                  <span
-                    className={cx(
-                      "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      isOutOfStock ? "bg-danger-soft text-danger" : "bg-success-soft text-success",
-                    )}
-                  >
-                    {isOutOfStock ? t("สินค้าหมด") : t("พร้อมขาย")}
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={toggleFavorite}
-                disabled={togglingFav}
-                aria-pressed={isFavorite}
-                aria-label={isFavorite ? t("ลบออกจากรายการโปรด") : t("เพิ่มเข้ารายการโปรด")}
-                className={cx(
-                  "flex size-11 flex-none items-center justify-center rounded-full text-xl transition-colors disabled:opacity-50",
-                  isFavorite ? "bg-danger-soft" : "bg-sand hover:bg-line",
-                )}
-              >
-                {isFavorite ? "❤️" : "🤍"}
-              </button>
-            </div>
-
-            {product.description && (
-              <p className="m-0 line-clamp-2 text-sm leading-relaxed text-body lg:line-clamp-none lg:text-base">
-                {product.description}
-              </p>
-            )}
-
-            <ul aria-label={t("ข้อมูลสินค้า")} className="m-0 flex list-none flex-wrap gap-1.5 p-0 text-xs font-semibold">
-              <li className="rounded-full bg-warn-bg px-2.5 py-1 text-brick">
-                {categoryIcon} {categoryLabel || product.category}
-              </li>
-              {product.type && <li className="rounded-full bg-warn-bg px-2.5 py-1 text-brick">{product.type}</li>}
-              {!fresh && !isOutOfStock && (
-                <li
-                  className={cx(
-                    "rounded-full px-2.5 py-1",
-                    product.stockQuantity <= LOW_STOCK_WARNING ? "bg-danger-soft text-danger" : "bg-success-soft text-success",
-                  )}
-                >
-                  {t("เหลือ {stockQuantity} ชิ้น", { stockQuantity: product.stockQuantity })}
-                </li>
-              )}
-            </ul>
-
-            {hasOptions && !isCake && (
-              <fieldset className="m-0 border-0 p-0">
-                <legend className="mb-2 p-0 text-sm font-semibold text-body">
-                  {t("🎛️ เลือกตัวเลือก")} <span className="text-error">*</span>
-                </legend>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {productOptions.map((o) => (
-                    <ChoiceButton key={o.name} selected={selectedOption?.name === o.name} onClick={() => setSelectedOption(o)}>
-                      <span className="text-sm font-semibold text-body">{o.name}</span>
-                      <span className={cx("text-xs", o.extraPrice > 0 ? "font-medium text-ok" : "text-muted")}>
-                        {o.extraPrice > 0 ? t("+฿{extraPrice}", { extraPrice: o.extraPrice }) : t("ราคาเดิม")}
-                      </span>
-                    </ChoiceButton>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-
-            {isCake && (
-              <fieldset className="m-0 border-0 p-0">
-                <legend className="mb-2 p-0 text-sm font-semibold text-body">{t("🎂 เลือกขนาด")}</legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {(["slice", "1lb", "2lb"] as const).map((size) => {
-                    const cfg = cakeSizeConfig[size];
-                    const maxForSize = fresh ? FRESH_MAX_QTY : Math.floor(product.stockQuantity / cfg.deduct);
-                    const sizeSoldOut = !fresh && maxForSize <= 0;
-                    return (
-                      <ChoiceButton
-                        key={size}
-                        selected={cakeSize === size}
-                        disabled={sizeSoldOut}
-                        onClick={() => {
-                          setCakeSize(size);
-                          setQuantity(1);
-                        }}
-                      >
-                        <span className="text-center text-sm font-semibold text-body">{t(cfg.label)}</span>
-                        <span className="text-xs font-medium text-ok">
-                          {t("฿")}
-                          {formatPrice(product.price * cfg.multiplier)}
-                        </span>
-                        {sizeSoldOut && <span className="text-[11px] text-muted">{t("หมด")}</span>}
-                      </ChoiceButton>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
-
-            {error && <p className="m-0 rounded-xl bg-danger-soft p-3 text-center text-sm text-error">⚠️ {error}</p>}
-
-            {/* จำนวน + ปุ่มเพิ่มลงตะกร้า แถวเดียวกัน (ปุ่มหลักสีส้มอิฐปุ่มเดียวของหน้า) */}
-            <div className="mt-auto flex flex-col gap-1.5 pt-1">
-              <div className="flex items-center gap-3">
-                {!isOutOfStock && (
-                  <QuantityStepper
-                    value={quantity}
-                    label={product.name}
-                    onDecrease={() => setQuantity(Math.max(1, quantity - 1))}
-                    onIncrease={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
-                    decreaseDisabled={quantity <= 1}
-                    increaseDisabled={quantity >= maxQuantity}
-                  />
-                )}
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  disabled={cannotAdd}
-                  className={cx(
-                    "flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors sm:text-base",
-                    added ? "bg-ok text-white" : cannotAdd ? "cursor-not-allowed bg-line text-muted" : "bg-brick text-white hover:bg-brick-hover",
-                  )}
-                >
-                  {addLabel}
-                </button>
-              </div>
-              {!isOutOfStock && (
-                <p className="m-0 text-xs text-muted">
-                  {fresh
-                    ? t("(สูงสุด {FRESH_MAX_QTY} {unit})", { FRESH_MAX_QTY: FRESH_MAX_QTY, unit: unit })
-                    : t("(สูงสุด {maxQuantity} ออเดอร์)", { maxQuantity: maxQuantity })}
-                </p>
-              )}
-            </div>
-          </div>
-        </article>
+      <div className="flex flex-1 flex-col px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-8 xl:hidden">
+        <CompactCard {...view} />
+      </div>
+      <div className="hidden xl:block">
+        <ClassicCard {...view} />
       </div>
     </div>
-  );
-}
-
-/** ปุ่มเลือกตัวเลือก/ขนาด — กรอบส้มอิฐเมื่อเลือกแล้ว */
-function ChoiceButton({
-  selected,
-  disabled,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      disabled={disabled}
-      className={cx(
-        "flex flex-col items-center justify-center rounded-xl border-2 px-2 py-2 transition-colors",
-        selected
-          ? "border-brick bg-warn-bg"
-          : disabled
-            ? "cursor-not-allowed border-line bg-sand opacity-40"
-            : "border-line hover:border-line-strong hover:bg-warn-bg/50",
-      )}
-    >
-      {children}
-    </button>
   );
 }
