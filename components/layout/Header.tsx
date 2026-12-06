@@ -16,6 +16,7 @@ import { authHeaders } from "@/lib/auth";
 import { CART_PAGE } from "@/lib/cart";
 import { useOrderMode } from "@/lib/useOrderMode";
 import { t } from "@/lib/i18n";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 interface Category {
   id: number;
@@ -526,6 +527,7 @@ export default function Header() {
                       Admin
                     </span>
                   )}
+                  {!isAdmin && <NotificationBell className="hidden xl:flex" />}
                   <div className="hidden xl:block">
                     <UserMenu user={user} />
                   </div>

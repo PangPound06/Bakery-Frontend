@@ -17,6 +17,7 @@ const TILES: { href: string; title: string; sub: string; icon: NavIconName; tone
 ];
 
 const ROWS: { href: string; label: string; icon: NavIconName }[] = [
+  { href: "/user/notifications", label: "การแจ้งเตือน", icon: "bell" },
   { href: "/user/profile", label: "ข้อมูลส่วนตัว", icon: "user" },
   { href: "/user/orders", label: "รายการสั่งซื้อ", icon: "orders" },
   { href: "/user/settings", label: "ตั้งค่า", icon: "gear" },

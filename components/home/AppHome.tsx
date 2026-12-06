@@ -11,6 +11,7 @@ import { BUFFET_MINUTES, BUFFET_PRICE_PER_PERSON, formatBaht, MAX_BUFFET_PAX } f
 import type { Category, Product } from "@/types/product";
 import HomeCarousel, { type Slide } from "./HomeCarousel";
 import { t } from "@/lib/i18n";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 const HERO = {
   food: "/images/hero/Food.jpg",
@@ -94,7 +95,7 @@ interface Props {
  * หน้าแรกแบบแอป (iPhone / iPad — จอเล็กกว่า xl) ตามดีไซน์ "ดีไซน์ใหม่สำหรับ iPhone และ iPad"
  *
  * ทักทาย → ทางเข้าสาขา → ค้นหา → สั่งกลับบ้าน / ทานที่ร้าน → หมวด → สไลด์ → สั่งอีกครั้ง → ขายดี
- * (กระดิ่งแจ้งเตือนยังไม่แสดง — มาพร้อมระบบแจ้งเตือนในรอบถัดไป)
+ * กระดิ่งแจ้งเตือนอยู่มุมขวาของคำทักทาย (แทนตำแหน่งปุ่มโปรไฟล์เดิม)
  */
 export default function AppHome({ products, categories, popular }: Props) {
   const router = useRouter();
@@ -144,11 +145,15 @@ export default function AppHome({ products, categories, popular }: Props) {
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
       <main className="mx-auto flex max-w-[920px] flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 md:gap-6 md:pt-10">
-        <header className="flex flex-col gap-1.5">
-          <p className="m-0 text-xs font-semibold tracking-[0.08em] text-brick sm:text-[13px]">
-            {firstName ? t("สวัสดี คุณ{firstName}", { firstName: firstName }) : t("สวัสดี")}
-          </p>
-          <h1 className="m-0 font-display text-[26px] leading-normal font-bold sm:text-[32px]">{t("วันนี้อยากทานอะไรดี")}</h1>
+        {/* ทักทาย ······ กระดิ่งแจ้งเตือน (แสดงเมื่อ login) */}
+        <header className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <p className="m-0 text-xs font-semibold tracking-[0.08em] text-brick sm:text-[13px]">
+              {firstName ? t("สวัสดี คุณ{firstName}", { firstName: firstName }) : t("สวัสดี")}
+            </p>
+            <h1 className="m-0 font-display text-[26px] leading-normal font-bold sm:text-[32px]">{t("วันนี้อยากทานอะไรดี")}</h1>
+          </div>
+          <NotificationBell />
         </header>
 
         <div className="grid gap-[18px] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-4">
