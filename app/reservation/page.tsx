@@ -10,6 +10,8 @@ import {
   CreateReservationRequest,
 } from "@/types/reservation";
 import { t } from "@/lib/i18n";
+import { SkeletonRegion } from "@/components/ds";
+import { ListRowsSkeleton } from "@/components/skeletons";
 
 const TABLES = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
@@ -487,10 +489,9 @@ export default function ReservationPage() {
           </div>
 
           {loadingMy ? (
-            <div className="py-12 text-center text-muted text-sm">
-              <i className="fa-solid fa-spinner fa-spin text-xl mb-2 block" />
-              {t("กำลังโหลด...")}
-            </div>
+            <SkeletonRegion>
+              <ListRowsSkeleton rows={2} thumb={false} rowClassName="rounded-xl border border-line p-4" />
+            </SkeletonRegion>
           ) : myReservations.length === 0 ? (
             <div className="py-12 text-center text-muted text-sm">
               <i className="fa-solid fa-calendar-xmark text-3xl mb-3 block opacity-30" />

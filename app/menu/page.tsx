@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { cx, Spinner } from "@/components/ds";
+import { cx, SkeletonRegion } from "@/components/ds";
 import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
 import NavIcon from "@/components/layout/NavIcon";
 import { useCartCount } from "@/components/layout/useCartCount";
@@ -13,6 +13,7 @@ import { readQueryParam } from "@/lib/queryParam";
 import { useOrderMode } from "@/lib/useOrderMode";
 import type { ApiProduct } from "@/types/product";
 import { t } from "@/lib/i18n";
+import { MenuSkeleton, ProductGridSkeleton } from "@/components/skeletons";
 
 interface Category {
   id: number;
@@ -211,12 +212,7 @@ export default function MenuPage() {
       : products.filter((p) => p.type === selectedType);
   const listLoading = searching ? allProducts === null : loadingProducts;
 
-  if (loading)
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-cream text-brick">
-        <Spinner className="size-10" />
-      </div>
-    );
+  if (loading) return <MenuSkeleton />;
 
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
@@ -302,9 +298,9 @@ export default function MenuPage() {
         </div>
 
         {listLoading ? (
-          <div className="flex justify-center py-20 text-brick">
-            <Spinner className="size-8" />
-          </div>
+          <SkeletonRegion>
+            <ProductGridSkeleton />
+          </SkeletonRegion>
         ) : filtered.length === 0 ? (
           <p className="rounded-[28px] border-[1.5px] border-dashed border-line-strong px-6 py-16 text-center text-muted">
             {searching ? t("ไม่พบเมนู “{v0}” ลองคำอื่น", { v0: query.trim() }) : t("ยังไม่มีเมนูในหมวดนี้")}

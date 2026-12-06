@@ -20,6 +20,7 @@ import {
   type ProductDetailView,
   type ProductOption,
 } from "@/components/ui/product-detail/shared";
+import { ProductDetailSkeleton } from "@/components/skeletons";
 
 interface ProductDetailProps {
   category: string;
@@ -242,24 +243,7 @@ export default function ProductDetail({
     }
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full animate-spin"
-            style={{
-              borderWidth: 3,
-              borderStyle: "solid",
-              borderColor: "#a84a0e transparent transparent transparent",
-            }}
-          ></div>
-          <p className="text-body text-sm font-medium">
-            {t("กำลังโหลดข้อมูล...")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <ProductDetailSkeleton />;
 
   if (!product)
     return (

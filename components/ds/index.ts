@@ -6,6 +6,7 @@ export { default as ChoiceCard } from "./ChoiceCard";
 export { default as Dialog } from "./Dialog";
 export { default as QuantityStepper } from "./QuantityStepper";
 export { default as Spinner } from "./Spinner";
+export { Skeleton, SkeletonRegion, SkeletonScreen } from "./Skeleton";
 export { default as StateCard } from "./StateCard";
 export { default as StatusChip } from "./StatusChip";
 export { default as TextField } from "./TextField";

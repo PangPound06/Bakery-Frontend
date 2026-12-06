@@ -5,6 +5,9 @@ import PageHeader from "@/components/layout/PageHeader";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { t, dateLocale } from "@/lib/i18n";
+import { UserPageSkeleton } from "@/components/skeletons";
+import { SkeletonRegion } from "@/components/ds";
+import { ProductGridSkeleton } from "@/components/skeletons";
 
 interface FavoriteItem {
   id: number;
@@ -83,24 +86,7 @@ export default function FavoritesPage() {
     return `${process.env.NEXT_PUBLIC_API_URL}${img}`;
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full animate-spin"
-            style={{
-              borderWidth: 3,
-              borderStyle: "solid",
-              borderColor: "#a84a0e transparent transparent transparent",
-            }}
-          ></div>
-          <p className="text-body text-sm font-medium">
-            {t("กำลังโหลดข้อมูล...")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <UserPageSkeleton variant="grid" />;
 
   return (
     <div className="min-h-screen bg-cream   py-8">
@@ -157,9 +143,9 @@ export default function FavoritesPage() {
           <div className="md:col-span-3">
             <div className="bg-white rounded-2xl shadow-lg p-6">
               {loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="w-8 h-8 border-4 border-brick border-t-transparent rounded-full animate-spin"></div>
-                </div>
+                <SkeletonRegion>
+                  <ProductGridSkeleton count={4} className="grid grid-cols-2 gap-3 sm:gap-4" />
+                </SkeletonRegion>
               ) : favorites.length === 0 ? (
                 <div className="text-center py-12">
                   <div className="text-6xl mb-4">💔</div>

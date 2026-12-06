@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ButtonLink, cx, Spinner } from "@/components/ds";
+import { ButtonLink, cx } from "@/components/ds";
 import PopularCarousel from "@/components/ui/PopularCarousel";
 import { productHref } from "@/components/ui/ProductCard";
 import { BranchArt, DineInArt, MenuArt, ReserveArt } from "@/components/home/TileArt";
@@ -11,6 +11,7 @@ import { formatBaht } from "@/lib/dineIn";
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { ApiProduct, Category } from "@/types/product";
 import { t } from "@/lib/i18n";
+import { HomeSkeleton } from "@/components/skeletons";
 
 interface Product {
   id: number;
@@ -64,12 +65,7 @@ export default function HomePage() {
   // มือถือ / iPad ใช้หน้าแรกแบบแอป (AppHome) — จอคอมใช้หน้าแบบเดิมด้านล่าง
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
-  if (loading)
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-cream text-brick">
-        <Spinner className="size-10" />
-      </div>
-    );
+  if (loading) return <HomeSkeleton />;
 
   if (!isDesktop) return <AppHome products={products} categories={categories} popular={popular} />;
 

@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import ProductDetail from "@/components/ui/ProductDetail";
+import { ProductDetailSkeleton } from "@/components/skeletons";
 
 interface Category {
   id: number;
@@ -44,13 +45,7 @@ export default function ProductDetailPage() {
     document.title = `${name} - PoundBakery`;
   }, [params.name]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-warn-bg flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-brick border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  if (loading) return <ProductDetailSkeleton />;
 
   return (
     <ProductDetail

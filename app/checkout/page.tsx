@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, ChoiceCard, cx, Spinner, TextField } from "@/components/ds";
+import { Button, ChoiceCard, cx, Skeleton, SkeletonRegion, TextField } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import { shippingFeeFor } from "@/components/cart/cartUtils";
 import CheckoutSteps from "@/components/checkout/CheckoutSteps";
@@ -24,6 +24,7 @@ import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/pa
 import type { Fulfillment } from "@/lib/receive";
 import { useStoreStatus } from "@/lib/useStoreStatus";
 import { t } from "@/lib/i18n";
+import { CheckoutSkeleton } from "@/components/skeletons";
 
 /**
  * หน้าชำระเงินออนไลน์ — ทุกอย่างจบในเว็บเรา ไม่ redirect ออกไปหา Stripe
@@ -64,12 +65,9 @@ export default function CheckoutPage() {
   );
 }
 
+/** ระหว่างโหลดหน้าชำระเงิน — โครงร่างเดียวกับหน้าจริง */
 function PageLoader() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-cream text-brick">
-      <Spinner className="size-10" />
-    </div>
-  );
+  return <CheckoutSkeleton />;
 }
 
 interface Recipient {
@@ -383,7 +381,10 @@ function CheckoutInner() {
                 <fieldset className="m-0 border-0 p-0">
                   <legend className="mb-2 p-0 text-sm text-muted">{t("สาขาที่จะไปรับ")}</legend>
                   {options === null ? (
-                    <Spinner className="text-brick" />
+                    <SkeletonRegion className="flex flex-col gap-2">
+                      <Skeleton className="h-16 rounded-2xl" />
+                      <Skeleton className="h-16 rounded-2xl" />
+                    </SkeletonRegion>
                   ) : (
                     <div role="radiogroup" aria-label={t("สาขาที่จะไปรับ")} className="flex flex-col gap-2">
                       {branches.map((b) => (
@@ -412,9 +413,10 @@ function CheckoutInner() {
               )}
 
               {options === null ? (
-                <div className="flex items-center gap-2 text-sm text-muted">
-                  <Spinner className="size-4" /> {t("กำลังโหลดเวลารับ…")}
-                </div>
+                <SkeletonRegion className="flex flex-col gap-2">
+                  <Skeleton className="h-3.5 w-28" />
+                  <Skeleton className="h-12 rounded-2xl" />
+                </SkeletonRegion>
               ) : (
                 <ReceiveTimePicker
                   legend={pickup ? t("เวลามารับที่ร้าน") : t("เวลาที่สะดวกรับของ")}

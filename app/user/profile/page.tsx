@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
 import { t } from "@/lib/i18n";
+import { UserPageSkeleton } from "@/components/skeletons";
 
 interface Profile {
   id: number;
@@ -220,24 +221,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full animate-spin"
-            style={{
-              borderWidth: 3,
-              borderStyle: "solid",
-              borderColor: "#a84a0e transparent transparent transparent",
-            }}
-          ></div>
-          <p className="text-body text-sm font-medium">
-            {t("กำลังโหลดข้อมูล...")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <UserPageSkeleton variant="form" />;
 
   return (
     <div className="min-h-screen bg-cream   py-8">

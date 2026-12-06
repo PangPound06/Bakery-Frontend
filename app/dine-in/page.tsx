@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BottomSheet, Button, cx, Spinner } from "@/components/ds";
+import { BottomSheet, Button, cx, Skeleton, SkeletonRegion } from "@/components/ds";
 import ChoiceDialog from "@/components/dinein/ChoiceDialog";
 import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
 import DineInTopBar from "@/components/dinein/DineInTopBar";
@@ -15,10 +15,13 @@ import { DINING_SESSION_CHANGED, useBuffetTimer } from "@/lib/diningSession";
 import { sendRound, UnauthorizedError } from "@/lib/dineIn";
 import type { ApiProduct, Category } from "@/types/product";
 import { t } from "@/lib/i18n";
+import { ProductGridSkeleton } from "@/components/skeletons";
 
 /** ข้อความยืนยันหลังส่งรอบ แสดงค้างไว้กี่มิลลิวินาที */
 const TOAST_MS = 2600;
 const ALL = "all";
+/** กริดเมนูทานที่ร้าน — ใช้ทั้งรายการจริงและโครงร่างตอนโหลด */
+const DINE_IN_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-[18px]";
 
 /**
  * สั่งอาหารที่โต๊ะ — เลือกเมนูใส่ "รอบ" แล้วส่งเข้าครัวทีละรอบ (จ่ายเงินทีหลังที่หน้าเช็กบิล)
@@ -164,9 +167,9 @@ export default function DineInMenuPage() {
           </div>
 
           {catalog.state === "loading" && (
-            <div className="flex justify-center py-20 text-brick">
-              <Spinner className="size-8" />
-            </div>
+            <SkeletonRegion>
+              <ProductGridSkeleton count={6} className={DINE_IN_GRID} />
+            </SkeletonRegion>
           )}
           {catalog.state === "error" && (
             <div className="flex flex-col items-start gap-3 rounded-[26px] border border-line bg-white p-6">
@@ -180,7 +183,7 @@ export default function DineInMenuPage() {
             <p className="rounded-[26px] border border-line bg-white p-6 text-muted">{t("ยังไม่มีเมนูในหมวดนี้")}</p>
           )}
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-[18px]">
+          <div className={DINE_IN_GRID}>
             {visible.map((p) => (
               <MenuTile
                 key={p.id}
@@ -196,9 +199,12 @@ export default function DineInMenuPage() {
 
         <aside className="sticky top-24 hidden min-w-0 flex-[1_1_360px] flex-col gap-3.5 lg:flex" aria-label={t("รอบที่กำลังสั่ง")}>
           {loading ? (
-            <div className="flex justify-center rounded-[32px] bg-ink py-16 text-apricot">
-              <Spinner className="size-8" />
-            </div>
+            <SkeletonRegion className="flex flex-col gap-3 rounded-[32px] bg-ink p-6">
+              <Skeleton className="h-5 w-32 bg-ink-line" />
+              <Skeleton className="h-12 bg-ink-line" />
+              <Skeleton className="h-12 bg-ink-line" />
+              <Skeleton className="mt-2 h-12 rounded-full bg-ink-line" />
+            </SkeletonRegion>
           ) : (
             panel(false)
           )}

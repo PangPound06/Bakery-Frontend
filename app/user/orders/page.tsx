@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
-import { Button, CloseButton, cx } from "@/components/ds";
+import { Button, CloseButton, cx, SkeletonRegion } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import ActiveOrders, { isActiveOrder } from "@/components/orders/ActiveOrders";
 import CancelRequestModal from "@/components/orders/CancelRequestModal";
@@ -17,6 +17,8 @@ import {
   paymentStatusBadge,
 } from "@/lib/payment";
 import { t, dateLocale, tIn } from "@/lib/i18n";
+import { UserPageSkeleton } from "@/components/skeletons";
+import { ListRowsSkeleton } from "@/components/skeletons";
 
 interface OrderItem {
   id: number;
@@ -418,24 +420,7 @@ export default function OrdersPage() {
     safePage * pageSize + pageSize,
   );
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full animate-spin"
-            style={{
-              borderWidth: 3,
-              borderStyle: "solid",
-              borderColor: "#a84a0e transparent transparent transparent",
-            }}
-          ></div>
-          <p className="text-body text-sm font-medium">
-            {t("กำลังโหลดข้อมูล...")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <UserPageSkeleton variant="list" />;
 
   return (
     <div className="min-h-screen bg-cream   py-8">
@@ -735,10 +720,9 @@ export default function OrdersPage() {
             </div>
 
             {loadingDetail ? (
-              <div className="p-12 text-center">
-                <div className="w-10 h-10 border-4 border-brick border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-muted">{t("กำลังโหลด...")}</p>
-              </div>
+              <SkeletonRegion className="p-6">
+                <ListRowsSkeleton rows={3} rowClassName="rounded-2xl border border-line p-3" />
+              </SkeletonRegion>
             ) : (
               <div className="p-6 space-y-5">
                 <div className="flex items-center justify-between">

@@ -7,14 +7,12 @@ import PageHeader from "@/components/layout/PageHeader";
 import { api } from "@/lib/api";
 import type { Branch } from "./StoreLocationMap";
 import { t } from "@/lib/i18n";
+import { Skeleton, SkeletonRegion } from "@/components/ds";
+import { ListRowsSkeleton } from "@/components/skeletons";
 
 const StoreLocationMap = dynamic(() => import("./StoreLocationMap"), {
   ssr: false,
-  loading: () => (
-    <div className="h-full w-full flex items-center justify-center bg-warn-bg text-body text-sm">
-      {t("กำลังโหลดแผนที่...")}
-    </div>
-  ),
+  loading: () => <Skeleton className="size-full rounded-none" />,
 });
 
 export default function StoreLocationSection() {
@@ -67,9 +65,10 @@ export default function StoreLocationSection() {
       </div>
 
       {loading ? (
-        <div className="h-[420px] rounded-2xl bg-white/60 flex items-center justify-center text-body">
-          {t("กำลังโหลด...")}
-        </div>
+        <SkeletonRegion className="grid gap-6 lg:grid-cols-3">
+          <Skeleton className="h-[320px] rounded-2xl sm:h-[460px] lg:col-span-2" />
+          <ListRowsSkeleton rows={3} thumb={false} rowClassName="rounded-2xl border border-line bg-white p-4" />
+        </SkeletonRegion>
       ) : loadFailed ? (
         <div className="h-[200px] rounded-2xl bg-white/60 flex items-center justify-center text-error">
           {t("โหลดข้อมูลสาขาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง")}

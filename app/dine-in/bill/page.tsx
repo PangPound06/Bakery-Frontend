@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, ButtonLink, Dialog, Spinner, StateCard } from "@/components/ds";
+import { Button, ButtonLink, Dialog, SkeletonRegion, Spinner, StateCard } from "@/components/ds";
 import PaymentPanel from "@/components/checkout/PaymentPanel";
 import BillRounds, { billTotalOf } from "@/components/dinein/BillRounds";
 import BuffetTimerChip from "@/components/dinein/BuffetTimerChip";
@@ -14,6 +14,7 @@ import { BUFFET_MINUTES, endDineSession, formatBaht, isRoundDone } from "@/lib/d
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import { pollPaymentStatus } from "@/lib/paymentStatus";
 import { t } from "@/lib/i18n";
+import { ListRowsSkeleton } from "@/components/skeletons";
 
 const POLL_MS = 2000;
 /** รอแอดมินตรวจยอดโอน — ไม่ต้องถามถี่ */
@@ -158,9 +159,9 @@ export default function DineInBillPage() {
           {paid ? (
             <p className="text-muted">{t("ชำระเงินเรียบร้อยแล้ว ขอบคุณที่ทานที่ Pound Bakery")}</p>
           ) : !session.roundsLoaded ? (
-            <div className="flex justify-center py-16 text-brick">
-              <Spinner className="size-8" />
-            </div>
+            <SkeletonRegion>
+              <ListRowsSkeleton rows={2} thumb={false} rowClassName="rounded-[28px] border border-line bg-white p-5" />
+            </SkeletonRegion>
           ) : rounds.length === 0 ? (
             <div className="flex flex-col items-start gap-4 rounded-[28px] border border-line bg-white p-7">
               <p className="m-0 text-lg">{t("ยังไม่ได้ส่งรายการเข้าครัว")}</p>

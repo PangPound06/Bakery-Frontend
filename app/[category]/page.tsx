@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import ProductCard from "@/components/ui/ProductCard";
 import type { ApiProduct } from "@/types/product";
 import { t } from "@/lib/i18n";
+import { CategorySkeleton } from "@/components/skeletons";
 
 interface Product {
   id: number;
@@ -247,24 +248,7 @@ export default function CategoryPage() {
   const displayIcon = categoryInfo?.icon || "";
   const story = CATEGORY_STORY[categorySlug];
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full animate-spin"
-            style={{
-              borderWidth: 3,
-              borderStyle: "solid",
-              borderColor: "#a84a0e transparent transparent transparent",
-            }}
-          ></div>
-          <p className="text-body text-sm font-medium">
-            {t("กำลังโหลดข้อมูล...")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <CategorySkeleton />;
 
   return (
     <div

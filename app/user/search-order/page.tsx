@@ -6,6 +6,7 @@ import Link from "next/link";
 import { authHeaders } from "@/lib/auth";
 import { paymentMethodLabel, paymentStatusBadge } from "@/lib/payment";
 import { t, dateLocale, tIn } from "@/lib/i18n";
+import { UserPageSkeleton } from "@/components/skeletons";
 
 interface OrderItem {
   id?: number;
@@ -141,24 +142,7 @@ export default function SearchOrderPage() {
       `ORD${String((order.id * 104729) % 1000000).padStart(6, "0")}${order.id}`
     : "";
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full animate-spin"
-            style={{
-              borderWidth: 3,
-              borderStyle: "solid",
-              borderColor: "#a84a0e transparent transparent transparent",
-            }}
-          ></div>
-          <p className="text-body text-sm font-medium">
-            {t("กำลังโหลดข้อมูล...")}
-          </p>
-        </div>
-      </div>
-    );
+  if (loading) return <UserPageSkeleton variant="form" />;
 
   return (
     <div className="min-h-screen bg-cream   py-8">

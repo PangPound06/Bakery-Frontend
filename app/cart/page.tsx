@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, ButtonLink, Dialog, Spinner } from "@/components/ds";
+import { Button, ButtonLink, Dialog } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import CartItemCard from "@/components/cart/CartItemCard";
 import { shippingFeeFor } from "@/components/cart/cartUtils";
@@ -12,6 +12,7 @@ import { formatBaht } from "@/lib/dineIn";
 import { useOrderMode } from "@/lib/useOrderMode";
 import type { CartItem } from "@/types/cart";
 import { t } from "@/lib/i18n";
+import { CartSkeleton } from "@/components/skeletons";
 
 /** ลบทีละรายการ หรือทั้งตะกร้า — ต้องยืนยันก่อน (ย้อนไม่ได้) */
 type PendingRemoval = { kind: "item"; item: CartItem } | { kind: "all" };
@@ -43,12 +44,7 @@ export default function OnlineCartPage() {
     setPending(null);
   };
 
-  if (loading)
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-cream text-brick">
-        <Spinner className="size-10" />
-      </div>
-    );
+  if (loading) return <CartSkeleton />;
 
   const items = cart?.items ?? [];
   const count = cart?.totalItems ?? 0;
