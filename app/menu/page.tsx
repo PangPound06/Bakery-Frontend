@@ -245,10 +245,11 @@ export default function MenuPage() {
         </label>
 
         {/* ตัวกรอง 2 ชั้น ออกแบบให้ต่างกันชัด: หมวดหมู่ = แท็บใหญ่ทรงแคปซูลมีไอคอน สีดำเมื่อเลือก
-            ประเภท = ชิปเล็กทรงเหลี่ยมมน สีส้มอิฐเมื่อเลือก · มีหัวข้อกำกับทั้งสองแถว */}
+            ประเภท = ชิปเล็กทรงเหลี่ยมมน สีส้มอิฐเมื่อเลือก · มีหัวข้อกำกับทั้งสองแถว
+            ทั้งสองแถวเป็นแถวเดียวเลื่อนซ้ายขวา ไม่ตัดขึ้นบรรทัดใหม่ (แถวไม่เบี้ยวไม่ว่าแต่ละหมวดมีกี่ประเภท) */}
         <div className="mb-6 flex flex-col gap-3">
           <FilterRow label={t("หมวดหมู่")}>
-            <div role="tablist" aria-label={t("หมวดหมู่")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+            <div role="tablist" aria-label={t("หมวดหมู่")} className={cx(SCROLL_ROW, "gap-2")}>
               {categories.map((cat) => {
                 const active = !searching && cat.slug === selectedSlug;
                 return (
@@ -276,7 +277,7 @@ export default function MenuPage() {
 
           {!searching && types.length > 2 && (
             <FilterRow label={t("ประเภท")}>
-              <div role="radiogroup" aria-label={t("ประเภท")} className="flex flex-wrap gap-1.5">
+              <div role="radiogroup" aria-label={t("ประเภท")} className={cx(SCROLL_ROW, "gap-1.5")}>
                 {types.map((tp) => {
                   const active = selectedType === tp;
                   return (
@@ -287,7 +288,7 @@ export default function MenuPage() {
                       aria-checked={active}
                       onClick={() => setSelectedType(tp)}
                       className={cx(
-                        "min-h-9 rounded-lg border px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
+                        "min-h-9 flex-none rounded-lg border px-3 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
                         active ? "border-brick bg-warn-soft font-semibold text-brick" : "border-transparent bg-sand text-body hover:border-line-strong",
                       )}
                     >
@@ -358,6 +359,10 @@ export default function MenuPage() {
     </div>
   );
 }
+
+/** แถวเดียวเลื่อนซ้ายขวา ซ่อนแถบเลื่อน — มือถือให้ล้นชนขอบจอเพื่อบอกว่ายังเลื่อนต่อได้ */
+const SCROLL_ROW =
+  "-mx-4 flex overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden";
 
 /** แถวตัวกรองพร้อมหัวข้อเล็กกำกับ เพื่อให้รู้ว่าแถวนี้เลือกอะไร */
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
