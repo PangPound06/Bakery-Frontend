@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import PageHeader from "@/components/layout/PageHeader";
 import { api } from "@/lib/api";
 import type { Branch } from "./StoreLocationMap";
 import { t } from "@/lib/i18n";
@@ -40,8 +41,14 @@ export default function StoreLocationSection() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-2 pb-12 bg-warn-bg">
-      {/* ── Header ── */}
-      <div className="mb-4">
+      {/* ── Header ── มือถือ/iPad: หัวแบบแอป ปุ่ม < ย้อนไปหน้าที่มา · จอคอม (xl): แบบเดิม */}
+      <PageHeader
+        className="mb-4 xl:hidden"
+        title={`📍 ${t("ที่ตั้งร้าน")}`}
+        sub={`${t("ทั้งหมด")} ${branches.length} ${t("สาขา")}`}
+        backHref="/"
+      />
+      <div className="mb-4 hidden xl:block">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-brick hover:text-body mb-4"

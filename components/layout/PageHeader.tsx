@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ds";
+import BackLink from "./BackLink";
 import NavIcon from "./NavIcon";
 import { t } from "@/lib/i18n";
 
@@ -8,7 +8,8 @@ interface Props {
   title: ReactNode;
   /** บรรทัดเล็กใต้หัวข้อ — เยื้องให้ตรงกับตัวอักษรแรกของหัวข้อเมื่อมีปุ่มย้อนกลับ */
   sub?: ReactNode;
-  /** มีค่า = แสดงปุ่ม "<" หน้าหัวข้อ (ไม่มีวงกลมรอบ ตามดีไซน์) */
+  /** มีค่า = แสดงปุ่ม "<" หน้าหัวข้อ (ไม่มีวงกลมรอบ ตามดีไซน์) กดแล้วย้อนไปหน้าที่มา
+   *  ใช้ backHref เฉพาะตอนไม่มีหน้าก่อนหน้าในเว็บ (เปิดลิงก์ตรง/รีเฟรช) */
   backHref?: string;
   backLabel?: string;
   /** ปุ่ม/ป้ายชิดขวาของหัวข้อ */
@@ -28,13 +29,13 @@ export default function PageHeader({ title, sub, backHref, backLabel = t("ย้
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-0.5">
           {backHref && (
-            <Link
-              href={backHref}
+            <BackLink
+              fallbackHref={backHref}
               aria-label={backLabel}
               className="-my-1 -ml-2.5 flex h-11 w-9 flex-none items-center justify-center text-ink hover:text-brick focus-visible:outline-2 focus-visible:outline-brick"
             >
               <NavIcon name="back" size={24} className="-translate-y-px" />
-            </Link>
+            </BackLink>
           )}
           <h1 className="m-0 min-w-0 flex-1 font-display text-[26px] leading-normal font-bold break-words sm:text-[32px]">
             {title}
