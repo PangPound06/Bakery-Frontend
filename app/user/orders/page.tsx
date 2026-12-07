@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
-import { Button, CloseButton, cx, SkeletonRegion } from "@/components/ds";
+import { Button, ButtonLink, CloseButton, cx, SkeletonRegion } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import ActiveOrders, { isActiveOrder } from "@/components/orders/ActiveOrders";
 import CancelRequestModal from "@/components/orders/CancelRequestModal";
@@ -20,6 +20,7 @@ import { t, dateLocale, tIn } from "@/lib/i18n";
 import { UserPageSkeleton } from "@/components/skeletons";
 import { ListRowsSkeleton } from "@/components/skeletons";
 import UserSidebar from "@/components/user/UserSidebar";
+import { canTrack, trackHref } from "@/lib/delivery";
 
 interface OrderItem {
   id: number;
@@ -474,6 +475,11 @@ export default function OrdersPage() {
                   if (!order) return null;
                   return (
                     <>
+                      {canTrack(order) && (
+                        <ButtonLink href={trackHref(order.ordCode)} size="sm">
+                          {t("ติดตามการจัดส่ง")}
+                        </ButtonLink>
+                      )}
                       <Button variant="secondary" size="sm" onClick={() => fetchOrderDetail(order.id)}>
                         {t("ดูรายละเอียด")}
                       </Button>
@@ -859,6 +865,11 @@ export default function OrdersPage() {
                   </div>
                 </div>
 
+                {canTrack(selectedOrder) && (
+                  <ButtonLink href={trackHref(selectedOrder.ordCode)} block>
+                    {t("ติดตามการจัดส่ง")}
+                  </ButtonLink>
+                )}
                 {canCancel(selectedOrder) && (
                   <button
                     onClick={() => startCancel(selectedOrder)}

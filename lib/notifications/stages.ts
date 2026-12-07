@@ -1,4 +1,5 @@
 import type { NavIconName } from "@/components/layout/NavIcon";
+import { trackHref } from "@/lib/delivery";
 
 /**
  * การแจ้งเตือนแต่ละชนิด: ขั้นตอนตามลำดับ + ข้อความของแต่ละขั้น
@@ -113,12 +114,14 @@ export function describe(n: AppNotification): NotificationView | null {
   const stage = kind?.stages[n.stage];
   if (!kind || !stage) return null;
   const pickup = n.kind === "order" && n.detail === "pickup";
+  // "กำลังจัดส่ง" ของออเดอร์แบบจัดส่ง → ไปหน้าติดตามบนแผนที่ตรง ๆ
+  const trackCode = n.kind === "order" && n.stage === "shipping" && !pickup ? n.refCode : null;
   return {
     title: kind.title,
     titleVars: { code: n.refCode ?? "", table: n.detail ?? "" },
     label: pickup && stage.pickupLabel ? stage.pickupLabel : stage.label,
     icon: kind.icon,
-    href: kind.href,
+    href: trackCode ? trackHref(trackCode) : kind.href,
     step: stage.step ?? null,
     totalSteps: kind.totalSteps,
     tone: stage.tone ?? "progress",

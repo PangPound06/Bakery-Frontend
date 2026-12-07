@@ -120,6 +120,26 @@ const adminNavLinks = [
     ),
   },
   {
+    // หน้าไรเดอร์ (ระบบติดตามการจัดส่ง) — อยู่นอก /admin เพื่อใช้เต็มจอบนมือถือ
+    href: "/rider",
+    label: "Delivery (Rider)",
+    icon: (
+      <svg
+        className="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+          d="M3 7h11v8H3zM14 10h4l3 3v2h-7M7.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"
+        />
+      </svg>
+    ),
+  },
+  {
     href: "/admin/cancel-requests",
     label: "Cancel Requests",
     icon: (

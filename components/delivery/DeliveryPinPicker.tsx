@@ -1,0 +1,59 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { Button, Skeleton } from "@/components/ds";
+import type { LatLng } from "@/lib/delivery";
+import { t } from "@/lib/i18n";
+
+/** แผนที่คลิก/ลากหมุด (ตัวเดียวกับหน้าตั้งพิกัดสาขา) — Leaflet ใช้ได้เฉพาะฝั่งเบราว์เซอร์ */
+const PinMap = dynamic(() => import("@/components/ui/BranchLocationPicker"), {
+  ssr: false,
+  loading: () => <Skeleton className="size-full rounded-none" />,
+});
+
+type GeoState = "idle" | "locating" | "denied";
+
+/**
+ * ปักหมุดตำแหน่งจัดส่ง (หน้าชำระเงิน แบบจัดส่ง) — ใช้กับระบบติดตามการจัดส่ง
+ * กด "ใช้ตำแหน่งปัจจุบัน" ได้ หรือแตะ/ลากหมุดบนแผนที่เอง
+ */
+export default function DeliveryPinPicker({ value, onChange }: { value: LatLng | null; onChange: (p: LatLng) => void }) {
+  const [geo, setGeo] = useState<GeoState>("idle");
+
+  const useCurrent = () => {
+    if (!("geolocation" in navigator)) return setGeo("denied");
+    setGeo("locating");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        onChange({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeo("idle");
+      },
+      () => setGeo("denied"),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  };
+
+  return (
+    <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+      <legend className="mb-1 p-0 text-sm text-muted">
+        {t("ปักหมุดตำแหน่งจัดส่ง")} <span className="text-error">*</span>
+      </legend>
+      <div className="h-[240px] overflow-hidden rounded-2xl border border-line">
+        <PinMap lat={value?.lat ?? null} lng={value?.lng ?? null} onChange={(lat, lng) => onChange({ lat, lng })} />
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" size="sm" onClick={useCurrent} loading={geo === "locating"}>
+          {t("📍 ใช้ตำแหน่งปัจจุบัน")}
+        </Button>
+        <p className="m-0 text-xs text-muted">
+          {geo === "denied"
+            ? t("เปิดตำแหน่งไม่ได้ — แตะบนแผนที่เพื่อปักหมุดเองได้")
+            : value
+              ? t("ลากหมุดเพื่อปรับให้ตรงหน้าบ้านได้")
+              : t("แตะบนแผนที่เพื่อปักหมุด")}
+        </p>
+      </div>
+    </fieldset>
+  );
+}

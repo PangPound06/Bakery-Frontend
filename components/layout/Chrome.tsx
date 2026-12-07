@@ -9,7 +9,7 @@ import StoreClosedBanner from "@/components/ui/StoreClosedBanner";
 import { recordPageView } from "@/lib/navHistory";
 
 // หน้าที่ไม่ต้องแสดง Header / Footer / DineInBar
-const HIDE_CHROME_ON = ["/order-mode"];
+const HIDE_CHROME_ON = ["/order-mode", "/rider"]; // /rider = หน้าไรเดอร์บนมือถือ ใช้จอเต็ม
 
 export default function Chrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

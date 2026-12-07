@@ -6,6 +6,7 @@ import { Button, ChoiceCard, cx, Skeleton, SkeletonRegion, TextField } from "@/c
 import PageHeader from "@/components/layout/PageHeader";
 import { shippingFeeFor } from "@/components/cart/cartUtils";
 import CheckoutSteps from "@/components/checkout/CheckoutSteps";
+import DeliveryPinPicker from "@/components/delivery/DeliveryPinPicker";
 import PaymentPanel from "@/components/checkout/PaymentPanel";
 import ReceiveTimePicker from "@/components/checkout/ReceiveTimePicker";
 import { authHeaders, getToken, removeToken } from "@/lib/auth";
@@ -19,6 +20,7 @@ import {
   type CheckoutSummary,
   type ReceiveOptions,
 } from "@/lib/checkout";
+import type { LatLng } from "@/lib/delivery";
 import { formatBaht } from "@/lib/dineIn";
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import type { Fulfillment } from "@/lib/receive";
@@ -94,6 +96,8 @@ function CheckoutInner() {
     note: "",
   });
   const [pickedBranch, setPickedBranch] = useState<number | null>(null);
+  /** หมุดปลายทาง (จัดส่ง) — ใช้กับระบบติดตามการจัดส่ง */
+  const [deliveryPin, setDeliveryPin] = useState<LatLng | null>(null);
   const [pickedTime, setPickedTime] = useState<string | null>(null);
   const [method, setMethod] = useState<CheckoutMethod | null>(null);
 
@@ -218,7 +222,9 @@ function CheckoutInner() {
           ? t("กรอกเบอร์โทรให้ครบก่อน")
           : !pickup && !recipient.address.trim()
             ? t("กรอกที่อยู่จัดส่งก่อน")
-            : pickup && branchId === null
+            : !pickup && !deliveryPin
+              ? t("ปักหมุดตำแหน่งจัดส่งบนแผนที่ก่อน")
+              : pickup && branchId === null
               ? t("เลือกสาขาที่จะไปรับก่อน")
               : !options
                 ? t("กำลังโหลดเวลารับ…")
@@ -245,6 +251,8 @@ function CheckoutInner() {
           receiverPhone: recipient.phone,
           receiverAddress: pickup ? null : recipient.address.trim(),
           branchId: pickup ? branchId : null,
+          deliveryLat: pickup ? null : deliveryPin?.lat,
+          deliveryLng: pickup ? null : deliveryPin?.lng,
           receiveAt,
           note: recipient.note.trim() || null,
           paymentMethod: method,
@@ -400,16 +408,19 @@ function CheckoutInner() {
                   )}
                 </fieldset>
               ) : (
-                <TextField
-                  multiline
-                  label={t("ที่อยู่จัดส่ง")}
-                  autoComplete="street-address"
-                  maxLength={500}
-                  rows={3}
-                  placeholder={t("บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
-                  value={recipient.address}
-                  onChange={(e) => setRecipient((r) => ({ ...r, address: e.target.value }))}
-                />
+                <>
+                  <TextField
+                    multiline
+                    label={t("ที่อยู่จัดส่ง")}
+                    autoComplete="street-address"
+                    maxLength={500}
+                    rows={3}
+                    placeholder={t("บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
+                    value={recipient.address}
+                    onChange={(e) => setRecipient((r) => ({ ...r, address: e.target.value }))}
+                  />
+                  <DeliveryPinPicker value={deliveryPin} onChange={setDeliveryPin} />
+                </>
               )}
 
               {options === null ? (
