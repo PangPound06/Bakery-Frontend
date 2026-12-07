@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import AdminModal from "./AdminModal";
+import AdminModal from "@/components/admin/shared/AdminModal";
 import SupplyItemFormModal from "./SupplyItemFormModal";
 import { formatBaht, lastPriceOf } from "./format";
-import { showError, showSaved, unwrap } from "./supplierActions";
+import { showError, showSaved, unwrap } from "@/components/admin/shared/alerts";
 import { createPurchaseOrder, updatePurchaseOrderLines, type PoLinesPayload } from "./supplierApi";
-import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from "./ui";
+import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from "@/components/admin/shared/ui";
 import { CATEGORIES, type LineDraft, type PurchaseOrder, type Supplier, type SupplyItem } from "./types";
 
 const NEW_ITEM = "new";

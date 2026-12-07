@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import AdminModal from "@/components/admin/supplier/AdminModal";
+import AdminModal from "@/components/admin/shared/AdminModal";
 import InvoiceTab from "@/components/admin/supplier/InvoiceTab";
 import KpiCards from "@/components/admin/supplier/KpiCards";
 import PurchaseOrderFormModal from "@/components/admin/supplier/PurchaseOrderFormModal";
@@ -14,9 +14,10 @@ import SupplierSkeleton from "@/components/admin/supplier/SupplierSkeleton";
 import SupplyItemFormModal from "@/components/admin/supplier/SupplyItemFormModal";
 import SupplyItemsTab from "@/components/admin/supplier/SupplyItemsTab";
 import { isFinal, isOverdue } from "@/components/admin/supplier/format";
-import { confirmDeleteSupplier, confirmToggleSupplier, showError } from "@/components/admin/supplier/supplierActions";
+import { confirmDeleteSupplier, confirmToggleSupplier } from "@/components/admin/supplier/supplierActions";
+import { showError } from "@/components/admin/shared/alerts";
 import type { PurchaseOrder, Supplier, SupplierTab, SupplyItem } from "@/components/admin/supplier/types";
-import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/admin/supplier/ui";
+import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/admin/shared/ui";
 import { useSupplierData } from "@/components/admin/supplier/useSupplierData";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useRequireAdmin } from "@/lib/useRequireAdmin";

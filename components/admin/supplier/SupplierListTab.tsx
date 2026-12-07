@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatDate } from "./format";
-import { BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "./ui";
+import { BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "@/components/admin/shared/ui";
 import { CATEGORIES, type PurchaseOrder, type Supplier } from "./types";
 
 const CATEGORY_BADGE: Record<string, string> = {

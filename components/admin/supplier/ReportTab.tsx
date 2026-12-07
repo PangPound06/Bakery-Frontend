@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { formatBaht, formatDate, formatMonth, formatQty, RANGE_PRESETS } from "./format";
-import { showError } from "./supplierActions";
+import { showError } from "@/components/admin/shared/alerts";
 import { downloadPurchaseCsv, fetchReport } from "./supplierApi";
-import { BarRow, BTN_PRIMARY, EmptyState, INPUT, StatCard, TD, TH } from "./ui";
+import { BarRow, BTN_PRIMARY, EmptyState, INPUT, StatCard, TD, TH } from "@/components/admin/shared/ui";
 import type { DateRange, PurchaseReport } from "./types";
 
 type Loaded = { key: string } & ({ ok: true; report: PurchaseReport } | { ok: false; message: string });

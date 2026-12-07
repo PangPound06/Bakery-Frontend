@@ -1,6 +1,6 @@
 import { avatarClass, statusBadge } from "./SupplierListTab";
 import { formatBaht, formatDate, isOutstanding, PO_STATUS, sumTotal } from "./format";
-import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, Badge } from "./ui";
+import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, Badge } from "@/components/admin/shared/ui";
 import type { PurchaseOrder, Supplier } from "./types";
 
 /** รายละเอียด Supplier — แผงขวาบนจอกว้าง / ในโมดัลบนจอเล็ก */

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { daysUntil, formatBaht, formatDate, isOutstanding, isOverdue, PAYMENT, sumTotal } from "./format";
 import { togglePoPaid } from "./supplierActions";
-import { Badge, EmptyState, StatCard, TD, TH } from "./ui";
+import { Badge, EmptyState, StatCard, TD, TH } from "@/components/admin/shared/ui";
 import type { PurchaseOrder } from "./types";
 
 /** "เลยกำหนด 3 วัน" / "ครบกำหนดวันนี้" / "อีก 12 วัน" */

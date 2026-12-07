@@ -1,5 +1,5 @@
 import { formatBaht, isFinal, isOutstanding, isOverdue, sumTotal } from "./format";
-import { StatCard } from "./ui";
+import { StatCard } from "@/components/admin/shared/ui";
 import type { PurchaseOrder, Supplier } from "./types";
 
 /** สรุปบนสุดของหน้า: Supplier · PO ที่รอรับของ · หนี้ค้างจ่าย */

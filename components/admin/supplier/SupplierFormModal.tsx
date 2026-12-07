@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import AdminModal from "./AdminModal";
-import { showError, showSaved, unwrap } from "./supplierActions";
+import AdminModal from "@/components/admin/shared/AdminModal";
+import { showError, showSaved, unwrap } from "@/components/admin/shared/alerts";
 import { createSupplier, updateSupplier } from "./supplierApi";
-import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from "./ui";
+import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from "@/components/admin/shared/ui";
 import { CATEGORIES, EMPTY_SUPPLIER_FORM, PAYMENT_TERMS, type Supplier, type SupplierForm } from "./types";
 
 type TextKey = "name" | "contactName" | "phone" | "email" | "taxId" | "address";

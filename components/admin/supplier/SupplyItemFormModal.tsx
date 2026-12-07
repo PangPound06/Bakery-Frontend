@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import AdminModal from "./AdminModal";
-import { showError, showSaved, unwrap } from "./supplierActions";
+import AdminModal from "@/components/admin/shared/AdminModal";
+import { showError, showSaved, unwrap } from "@/components/admin/shared/alerts";
 import { createSupplyItem, updateSupplyItem } from "./supplierApi";
-import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from "./ui";
+import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL } from "@/components/admin/shared/ui";
 import { CATEGORIES, EMPTY_ITEM_FORM, UNITS, type SupplyItem, type SupplyItemForm } from "./types";
 
 /** เพิ่ม/แก้ไขรายการวัตถุดิบ — หน่วยเลือกจากรายการหรือพิมพ์เองได้ */

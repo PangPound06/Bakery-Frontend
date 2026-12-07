@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { categoryBadge } from "./SupplierListTab";
 import { formatBaht, formatDate } from "./format";
-import { unwrap } from "./supplierActions";
+import { unwrap } from "@/components/admin/shared/alerts";
 import { toggleSupplyItem } from "./supplierApi";
-import { BTN_PRIMARY, BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "./ui";
+import { BTN_PRIMARY, BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "@/components/admin/shared/ui";
 import { CATEGORIES, type PurchaseOrder, type SupplyItem } from "./types";
 
 /** ราคาและวันที่ซื้อล่าสุดของแต่ละรายการ (pos เรียงใหม่สุดก่อน · ไม่นับ PO ที่ปฏิเสธ) */

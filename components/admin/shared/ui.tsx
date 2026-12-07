@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** ชิ้นส่วน UI เล็กๆ ที่ใช้ซ้ำในหน้า Supplier (ชุดสี admin: amber/gray) */
+/** ชิ้นส่วน UI เล็กๆ ที่ใช้ซ้ำในหน้าหลังร้าน (ชุดสี admin: amber/gray) */
 
 export const INPUT =
   "w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatBaht, formatDate, isFinal, lineSummary, PAYMENT, PO_STATUS } from "./format";
 import { pickPoStatus, togglePoPaid } from "./supplierActions";
-import { BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "./ui";
+import { BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "@/components/admin/shared/ui";
 import type { PoStatus, PurchaseOrder } from "./types";
 
 type StatusFilter = "" | "open" | PoStatus;

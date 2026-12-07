@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 const openModals: symbol[] = [];
 
 /**
- * กรอบโมดัลของหน้า Supplier — หัวสี amber + ปุ่มปิด · กด Esc ปิดได้
+ * กรอบโมดัลของหน้าหลังร้าน — หัวสี amber + ปุ่มปิด · กด Esc ปิดได้
  * จอเล็กขึ้นจากด้านล่างแบบ sheet และเลื่อนในตัวโมดัล (หัวกับท้ายค้างไว้)
  */
 export default function AdminModal({ title, onClose, footer, wide, children }: {
