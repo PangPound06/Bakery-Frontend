@@ -4,7 +4,7 @@ import { trackHref } from "@/lib/delivery";
 /**
  * การแจ้งเตือนแต่ละชนิด: ขั้นตอนตามลำดับ + ข้อความของแต่ละขั้น
  *
- * backend ส่งมาแค่ kind + stage (ดู my-project notification/NotificationRules) — เลขขั้นตอนและข้อความอยู่ที่นี่ที่เดียว
+ * backend ส่งมาแค่ kind + stage (ดู my-project service/NotificationRules) — เลขขั้นตอนและข้อความอยู่ที่นี่ที่เดียว
  * ข้อความเป็นภาษาไทย แปลตอนแสดงผลด้วย t()
  */
 export type NotificationKind = "order" | "cancel_request" | "reservation" | "dine_in_round";

@@ -7,7 +7,7 @@ export interface LatLng {
   lng: number;
 }
 
-/** ข้อมูลการจัดส่งจาก backend (delivery/DeliveryController.toJson) — ค่าที่ไม่มีเป็น null */
+/** ข้อมูลการจัดส่งจาก backend (DeliveryController.toJson) — ค่าที่ไม่มีเป็น null */
 export interface Delivery {
   orderId: number;
   ordCode: string;
