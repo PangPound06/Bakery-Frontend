@@ -224,7 +224,7 @@ export default function AdminBranchesPage() {
     <div className="min-h-screen bg-amber-50 p-6">
       <div className="max-w-5xl mx-auto">
         <h1 className="text-2xl md:text-3xl font-bold text-amber-800 flex items-center gap-3">
-          Manage Branches
+          <span className="text-4xl">📍</span> Manage Branches
         </h1>
         <p className="text-sm text-gray-500 mb-6">
           เพิ่ม/แก้ไข/ลบสาขา — สาขาที่ &quot;เปิดใช้งาน&quot; จะแสดงบนหน้าที่ตั้งร้านของลูกค้า

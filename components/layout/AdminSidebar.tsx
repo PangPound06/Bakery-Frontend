@@ -120,8 +120,8 @@ const adminNavLinks = [
     ),
   },
   {
-    // หน้าไรเดอร์ (ระบบติดตามการจัดส่ง) — อยู่นอก /admin เพื่อใช้เต็มจอบนมือถือ
-    href: "/rider",
+    // งานจัดส่งของไรเดอร์ (ระบบติดตามการจัดส่ง)
+    href: "/admin/delivery",
     label: "Delivery (Rider)",
     icon: (
       <svg

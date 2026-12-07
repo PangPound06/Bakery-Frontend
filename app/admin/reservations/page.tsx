@@ -5,6 +5,9 @@ import Swal from "sweetalert2";
 import { Reservation } from "@/types/reservation";
 import { useReservationPolling } from "@/lib/useReservationPolling";
 
+/** สถานะที่จบแล้ว — ลบทิ้งได้ (ตรงกับ backend TableReservationController.FINISHED_STATUSES) */
+const FINISHED_STATUSES = ["completed", "cancelled"];
+
 const STATUS_LABEL: Record<string, string> = {
   pending: "รอยืนยัน",
   confirmed: "ยืนยันแล้ว",
@@ -403,6 +406,48 @@ export default function AdminReservationsPage() {
       </div>
     );
 
+
+  /** การจองที่จบแล้ว (เสร็จสิ้น/ยกเลิก) — ไม่ต้องเก็บค้างไว้ในฐานข้อมูล */
+  const finishedCount = reservations.filter((r) => FINISHED_STATUSES.includes(r.status)).length;
+
+  const deleteFinished = async () => {
+    const result = await Swal.fire({
+      icon: "warning",
+      title: `ลบการจองที่จบแล้ว ${finishedCount} รายการ?`,
+      html:
+        '<div class="text-sm text-gray-600">จะลบการจองที่ <b>เสร็จสิ้น</b> และ <b>ยกเลิก</b> ทั้งหมดอย่างถาวร</div>' +
+        '<div class="text-sm text-gray-500 mt-2">การจองที่รอยืนยัน/ยืนยันแล้วจะไม่ถูกลบ</div>',
+      input: "text",
+      inputPlaceholder: 'พิมพ์ "ลบทั้งหมด" เพื่อยืนยัน',
+      showCancelButton: true,
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "ลบถาวร",
+      cancelButtonText: "ยกเลิก",
+      inputValidator: (value) => (value !== "ลบทั้งหมด" ? 'กรุณาพิมพ์ "ลบทั้งหมด" ให้ถูกต้อง' : null),
+    });
+    if (!result.isConfirmed) return;
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/reservations/admin/finished`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || "ลบไม่สำเร็จ");
+      await Swal.fire({
+        icon: "success",
+        title: "ลบการจองที่จบแล้วเรียบร้อย",
+        text: `ลบ ${data.deleted ?? 0} รายการ`,
+        timer: 1800,
+        showConfirmButton: false,
+      });
+      fetchReservations();
+    } catch (e) {
+      Swal.fire({ icon: "error", title: "ลบไม่สำเร็จ", text: e instanceof Error ? e.message : "กรุณาลองใหม่" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-amber-50 py-8 px-4">
       <div className="max-w-7xl mx-auto">
@@ -415,6 +460,25 @@ export default function AdminReservationsPage() {
             <p className="text-amber-600 mt-1">
               การจองทั้งหมด {reservations.length} รายการ
             </p>
+          </div>
+          {/* ปุ่มจัดการ — ตำแหน่ง/สีเดียวกับหน้า Restaurant */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={fetchReservations}
+              disabled={loading}
+              className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-xl hover:bg-amber-600 transition-colors disabled:opacity-50"
+            >
+              <i className={`fa-solid fa-rotate-right ${loading ? "fa-spin" : ""}`} />
+              รีเฟรช
+            </button>
+            <button
+              onClick={deleteFinished}
+              disabled={finishedCount === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors disabled:opacity-50"
+            >
+              <i className="fa-solid fa-trash" />
+              ลบที่จบแล้วทั้งหมด ({finishedCount})
+            </button>
           </div>
         </div>
 
@@ -441,7 +505,7 @@ export default function AdminReservationsPage() {
           ))}
         </div>
 
-        {/* Search + Refresh */}
+        {/* Search */}
         <div className="bg-white rounded-2xl p-4 mb-6 shadow-md flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <input
@@ -465,16 +529,6 @@ export default function AdminReservationsPage() {
               />
             </svg>
           </div>
-          <button
-            onClick={fetchReservations}
-            disabled={loading}
-            className="flex items-center justify-center gap-2 px-5 py-3 bg-amber-500 text-white text-sm font-medium rounded-xl hover:bg-amber-600 transition-colors disabled:opacity-50 shrink-0"
-          >
-            <i
-              className={`fa-solid fa-rotate-right ${loading ? "fa-spin" : ""}`}
-            />
-            รีเฟรช
-          </button>
         </div>
 
         {/* ===== Table (iPad / Desktop) ===== */}
