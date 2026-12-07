@@ -916,4 +916,5 @@ export const EN: Record<string, string> = {
   "เมื่อสักครู่": "Just now",
   "{n} นาทีที่แล้ว": "{n} min ago",
   "{n} ชั่วโมงที่แล้ว": "{n} h ago",
+  "เมนูบัญชี": "Account menu",
 };

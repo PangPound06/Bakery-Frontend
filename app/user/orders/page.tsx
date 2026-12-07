@@ -19,6 +19,7 @@ import {
 import { t, dateLocale, tIn } from "@/lib/i18n";
 import { UserPageSkeleton } from "@/components/skeletons";
 import { ListRowsSkeleton } from "@/components/skeletons";
+import UserSidebar from "@/components/user/UserSidebar";
 
 interface OrderItem {
   id: number;
@@ -428,6 +429,9 @@ export default function OrdersPage() {
         <PageHeader
           className="mb-5 sm:mb-8"
           title={t("ออเดอร์")}
+          backHref="/user"
+          backLabel={t("กลับไปหน้าบัญชี")}
+          backOn="desktop"
           sub={
             tab === "active"
               ? t("กำลังดำเนินการ {length} รายการ", { length: activeOrders.length })
@@ -436,49 +440,7 @@ export default function OrdersPage() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Sidebar */}
-          <div className="hidden md:block md:col-span-1">
-            <div className="bg-white rounded-2xl shadow-lg p-4">
-              <nav className="space-y-2">
-                <Link
-                  href="/user/profile"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
-                >
-                  <span>👤</span> {t("ข้อมูลส่วนตัว")}
-                </Link>
-                <Link
-                  href="/user/orders"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-warn-soft text-body font-medium"
-                >
-                  <span>📋</span> {t("รายการสั่งซื้อ")}
-                </Link>
-                <Link
-                  href="/user/search-order"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
-                >
-                  <span>🔍</span> {t("ค้นหาคำสั่งซื้อ")}
-                </Link>
-                <Link
-                  href="/user/reservations"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
-                >
-                  <span>📅</span> {t("การจองคิว")}
-                </Link>
-                <Link
-                  href="/user/favorites"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
-                >
-                  <span>❤️</span> {t("รายการโปรด")}
-                </Link>
-                <Link
-                  href="/user/settings"
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-sand text-body"
-                >
-                  <span>⚙️</span> {t("ตั้งค่า")}
-                </Link>
-              </nav>
-            </div>
-          </div>
+          <UserSidebar />
 
           <div className="md:col-span-3 space-y-4">
             <div role="tablist" aria-label={t("ออเดอร์")} className="grid grid-cols-2 rounded-full bg-sand p-1">

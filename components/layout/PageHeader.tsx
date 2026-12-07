@@ -12,6 +12,8 @@ interface Props {
    *  ใช้ backHref เฉพาะตอนไม่มีหน้าก่อนหน้าในเว็บ (เปิดลิงก์ตรง/รีเฟรช) */
   backHref?: string;
   backLabel?: string;
+  /** "desktop" = แสดงปุ่ม < เฉพาะจอคอม (xl) — หน้าที่เป็นแท็บของแถบล่างบนมือถือ (เช่น ออเดอร์) ไม่ต้องมีปุ่มย้อน */
+  backOn?: "all" | "desktop";
   /** ปุ่ม/ป้ายชิดขวาของหัวข้อ */
   right?: ReactNode;
   className?: string;
@@ -23,7 +25,8 @@ interface Props {
  * ลูกศรอยู่บรรทัดเดียวกับหัวข้อเท่านั้น (จัดกึ่งกลางกับบรรทัดหัวข้อ ไม่ใช่ทั้งก้อน)
  * พื้นที่กดของลูกศรสูง 44px แต่ไม่ดันความสูงบรรทัด (margin ติดลบ)
  */
-export default function PageHeader({ title, sub, backHref, backLabel = t("ย้อนกลับ"), right, className }: Props) {
+export default function PageHeader({ title, sub, backHref, backLabel = t("ย้อนกลับ"), backOn = "all", right, className }: Props) {
+  const desktopOnly = backOn === "desktop";
   return (
     <div className={cx("flex items-start gap-3", className)}>
       <div className="min-w-0 flex-1">
@@ -32,7 +35,10 @@ export default function PageHeader({ title, sub, backHref, backLabel = t("ย้
             <BackLink
               fallbackHref={backHref}
               aria-label={backLabel}
-              className="-my-1 -ml-2.5 flex h-11 w-9 flex-none items-center justify-center text-ink hover:text-brick focus-visible:outline-2 focus-visible:outline-brick"
+              className={cx(
+                "-my-1 -ml-2.5 h-11 w-9 flex-none items-center justify-center text-ink hover:text-brick focus-visible:outline-2 focus-visible:outline-brick",
+                desktopOnly ? "hidden xl:flex" : "flex",
+              )}
             >
               <NavIcon name="back" size={24} className="-translate-y-px" />
             </BackLink>
@@ -41,7 +47,7 @@ export default function PageHeader({ title, sub, backHref, backLabel = t("ย้
             {title}
           </h1>
         </div>
-        {sub && <p className={cx("m-0 text-[13px] text-muted sm:text-sm", backHref && "pl-7")}>{sub}</p>}
+        {sub && <p className={cx("m-0 text-[13px] text-muted sm:text-sm", backHref && (desktopOnly ? "xl:pl-7" : "pl-7"))}>{sub}</p>}
       </div>
       {right && <div className="flex flex-none items-center pt-1">{right}</div>}
     </div>

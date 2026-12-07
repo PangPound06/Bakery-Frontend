@@ -1,4 +1,5 @@
 import { Skeleton, SkeletonScreen } from "@/components/ds";
+import { USER_SIDEBAR_ITEMS } from "@/components/user/UserSidebar";
 import ListRowsSkeleton from "./ListRowsSkeleton";
 import PageHeaderSkeleton from "./PageHeaderSkeleton";
 import { ProductGridSkeleton } from "./ProductGridSkeleton";
@@ -37,7 +38,7 @@ export default function UserPageSkeleton({ variant }: { variant: UserPageVariant
         <PageHeaderSkeleton className="mb-5 sm:mb-8" />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
           <div className="hidden flex-col gap-2 rounded-2xl bg-white p-4 shadow-lg md:col-span-1 md:flex">
-            {Array.from({ length: 6 }, (_, i) => (
+            {Array.from({ length: USER_SIDEBAR_ITEMS }, (_, i) => (
               <Skeleton key={i} className="h-11" />
             ))}
           </div>

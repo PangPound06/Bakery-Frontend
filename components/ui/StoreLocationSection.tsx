@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import PageHeader from "@/components/layout/PageHeader";
 import { api } from "@/lib/api";
@@ -38,31 +37,15 @@ export default function StoreLocationSection() {
   }, []);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-2 pb-12 bg-warn-bg">
-      {/* ── Header ── มือถือ/iPad: หัวแบบแอป ปุ่ม < ย้อนไปหน้าที่มา · จอคอม (xl): แบบเดิม */}
+    <section className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 lg:px-12">
+      {/* หัวแบบเดียวกับหน้าบัญชี (PageHeader) ทุกขนาดจอ — ปุ่ม < ย้อนไปหน้าที่มา */}
       <PageHeader
-        className="mb-4 xl:hidden"
-        title={`📍 ${t("ที่ตั้งร้าน")}`}
+        className="mb-5 sm:mb-8"
+        title={t("ที่ตั้งร้าน")}
         sub={`${t("ทั้งหมด")} ${branches.length} ${t("สาขา")}`}
         backHref="/"
+        backLabel={t("กลับหน้าหลัก")}
       />
-      <div className="mb-4 hidden xl:block">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-brick hover:text-body mb-4"
-        >
-          {t("← กลับหน้าหลัก")}
-        </Link>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <span>📍</span>
-          <span className="bg-brick   bg-clip-text text-transparent">
-            {t("ที่ตั้งร้าน")}
-          </span>
-        </h1>
-        <p className="text-brick mt-1">
-          {t("ทั้งหมด")} {branches.length} {t("สาขา")}
-        </p>
-      </div>
 
       {loading ? (
         <SkeletonRegion className="grid gap-6 lg:grid-cols-3">
