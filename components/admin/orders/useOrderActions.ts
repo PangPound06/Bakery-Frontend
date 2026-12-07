@@ -224,6 +224,8 @@ export function useOrderActions(refreshList: () => void, detail: Detail) {
         return decideTransfer(order, "confirm");
       case "reject-transfer":
         return decideTransfer(order, "reject");
+      case "link":
+        return; // ActionButtons แสดงเป็นลิงก์ ไม่ผ่านตรงนี้
     }
   };
 

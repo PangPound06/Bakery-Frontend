@@ -133,6 +133,7 @@ export const showsAddItemSection = (order: Order) =>
 // ─── ปุ่มดำเนินการ ─────────────────────────────────────────
 
 const RED = "bg-red-100 hover:bg-red-200 text-red-600";
+const PURPLE = "bg-purple-500 hover:bg-purple-600 text-white";
 const GREEN = "bg-green-500 hover:bg-green-600 text-white";
 
 /** โอนพร้อมเพย์ที่แอดมินยังไม่ได้ตัดสิน (ลูกค้าแจ้งโอนแล้ว หรือโอนแล้วลืมแจ้ง) */
@@ -149,6 +150,20 @@ const TRANSFER_ACTIONS: OrderAction[] = [
 const isAwaitingStripe = (order: Order) =>
   order.paymentStatus === PAYMENT_STATUS.AWAITING &&
   (order.paymentMethod === PAYMENT_METHOD.STRIPE_PROMPTPAY || order.paymentMethod === PAYMENT_METHOD.CARD);
+
+/** จัดส่งถึงบ้าน (ไม่ใช่มารับที่ร้าน) — order เก่าไม่มี fulfillment ถือเป็นจัดส่ง (ตรงกับ backend Fulfillment.isHomeDelivery) */
+const isHomeDelivery = (order: Order) => order.orderType === "online" && order.fulfillment !== "pickup";
+
+/**
+ * ช่วงส่งของ: จัดส่งถึงบ้าน = งานของไรเดอร์ที่หน้า Delivery (Rider) เท่านั้น (backend ตอบ USE_DELIVERY ถ้าเปลี่ยนจากที่นี่)
+ * มารับที่ร้าน = ร้านกดเองที่นี่ (พร้อมรับ → ลูกค้ารับแล้ว)
+ */
+const handOverActions = (order: Order, next: "shipping" | "delivered"): OrderAction[] => {
+  if (isHomeDelivery(order)) return [{ kind: "link", label: "🛵 ไปหน้าจัดส่ง", href: "/admin/delivery", color: PURPLE }];
+  return next === "shipping"
+    ? [{ kind: "status", label: "🛍️ พร้อมรับ", orderStatus: "shipping", color: PURPLE }]
+    : [{ kind: "status", label: "✅ ลูกค้ารับแล้ว", orderStatus: "delivered", color: GREEN }];
+};
 
 /**
  * ปุ่มที่แอดมินกดได้ต่อจากสถานะปัจจุบัน
@@ -198,11 +213,9 @@ export const nextActionsFor = (order: Order): OrderAction[] => {
         { kind: "status", label: "👨‍🍳 เตรียมสินค้า", orderStatus: "preparing", color: "bg-indigo-500 hover:bg-indigo-600 text-white" },
       ];
     case "preparing":
-      return [
-        { kind: "status", label: "🚚 จัดส่ง", orderStatus: "shipping", color: "bg-purple-500 hover:bg-purple-600 text-white" },
-      ];
+      return handOverActions(order, "shipping");
     case "shipping":
-      return [{ kind: "status", label: "📦 จัดส่งสำเร็จ", orderStatus: "delivered", color: GREEN }];
+      return handOverActions(order, "delivered");
     default:
       return [];
   }

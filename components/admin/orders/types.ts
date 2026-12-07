@@ -61,6 +61,8 @@ export type OrderAction = { label: string; color: string } & (
   | { kind: "cancel" }
   | { kind: "confirm-transfer" }
   | { kind: "reject-transfer" }
+  /** ไปหน้าอื่น (ไม่เรียก API) — เช่น ออเดอร์จัดส่งต่อที่หน้า Delivery (Rider) */
+  | { kind: "link"; href: string }
 );
 
 export type DateRangeKey = "today" | "7d" | "30d" | "month" | "year" | "all" | "custom";
