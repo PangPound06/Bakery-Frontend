@@ -22,6 +22,7 @@ import {
   type DineType,
 } from "@/lib/dineIn";
 import { t, dateLocale } from "@/lib/i18n";
+import { rememberOrderChoice } from "@/lib/orderChoice";
 
 /** มื้อที่ยังไม่จ่ายของลูกค้า (จาก GET /api/dinein/my-orders) — ต้องกลับโต๊ะเดิม ห้ามเปิดโต๊ะใหม่ */
 interface OpenMeal {
@@ -36,6 +37,8 @@ type Step = "mode" | "dine";
  * (ทั้งสองทางยังเช็กมื้อที่ยังไม่จ่ายก่อนเสมอ — มีมื้อค้าง = ต้องกลับโต๊ะเดิม)
  */
 const readStepParam = () => readQueryParam("step");
+/** มาจากหน้าเข้าสู่ระบบโดยตรง (/order-mode?from=login) — ไม่มีหน้าก่อนหน้าให้ย้อนกลับ */
+const readFromLogin = () => readQueryParam("from") === "login";
 const subscribeNothing = () => () => {};
 
 /**
@@ -50,6 +53,7 @@ export default function OrderModePage() {
   const stepParam = useSyncExternalStore(subscribeNothing, readStepParam, () => "");
   const [chosenStep, setStep] = useState<Step | null>(null);
   const step: Step = chosenStep ?? (stepParam === "dine" ? "dine" : "mode");
+  const fromLogin = useSyncExternalStore(subscribeNothing, readFromLogin, () => false);
   const [openMeal, setOpenMeal] = useState<OpenMeal | null>(null);
   const [table, setTable] = useState<number | null>(null);
   const [dineType, setDineType] = useState<DineType | null>(null);
@@ -59,6 +63,7 @@ export default function OrderModePage() {
   useEffect(() => {
     const wantOnline = readStepParam() === "online";
     const toMenu = () => {
+      rememberOrderChoice("online");
       switchToOnline();
       router.replace("/menu");
     };
@@ -96,6 +101,7 @@ export default function OrderModePage() {
 
   const goOnline = () => {
     setLeaving(true);
+    rememberOrderChoice("online");
     switchToOnline();
     router.push("/menu");
   };
@@ -103,12 +109,14 @@ export default function OrderModePage() {
   const startDineIn = () => {
     if (table === null || dineType === null) return;
     setLeaving(true);
+    rememberOrderChoice("dine");
     saveDineSelection({ tableNo: String(table), dineType, pax: dineType === "buffet" ? pax : 1 });
     router.push("/dine-in");
   };
 
   const resumeMeal = (meal: OpenMeal) => {
     setLeaving(true);
+    rememberOrderChoice("dine");
     saveDineSelection({ ...meal, pax: parsePax(localStorage.getItem(DINE_KEYS.pax)) });
     router.push("/dine-in");
   };
@@ -119,7 +127,8 @@ export default function OrderModePage() {
         <PageHeader
           title={step === "mode" ? t("วันนี้สั่งแบบไหนดี") : t("ทานที่ร้าน")}
           sub={step === "mode" ? t("เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้") : t("เลือกโต๊ะ แบบการทาน และจำนวนคน แล้วเริ่มสั่งได้เลย")}
-          backHref="/"
+          // เพิ่งเข้าสู่ระบบ: หน้านี้คือหน้าแรกของการใช้งาน ไม่มีที่ให้ย้อนกลับ
+          backHref={fromLogin && step === "mode" ? undefined : "/"}
           backLabel={t("กลับหน้าแรก")}
         />
 
@@ -147,7 +156,12 @@ export default function OrderModePage() {
               onClick={() => setStep("dine")}
               disabled={leaving}
             />
-            <ModeCard title={t("จองโต๊ะล่วงหน้า")} description={t("เลือกวัน เวลา และจำนวนคน")} href="/reservation" />
+            <ModeCard
+              title={t("จองโต๊ะล่วงหน้า")}
+              description={t("เลือกวัน เวลา และจำนวนคน")}
+              href="/reservation"
+              onClick={() => rememberOrderChoice("reserve")}
+            />
           </div>
         ) : (
           <>
@@ -273,7 +287,7 @@ function ModeCard({ title, description, onClick, href, disabled }: ModeCardProps
   return (
     <div role="listitem">
       {href ? (
-        <Link href={href} className={style}>
+        <Link href={href} onClick={onClick} className={style}>
           {body}
         </Link>
       ) : (

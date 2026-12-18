@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { t } from "@/lib/i18n";
-import { takeNextFromGoogle } from "@/lib/loginRedirect";
+import { afterLoginHref, takeNextFromGoogle } from "@/lib/loginRedirect";
 
 function GoogleCallbackContent() {
   const router = useRouter();
@@ -60,7 +60,7 @@ function GoogleCallbackContent() {
 
         const next = takeNextFromGoogle();
         setTimeout(() => {
-          window.location.href = next ?? "/order-mode";
+          window.location.href = afterLoginHref(next ?? "/order-mode");
         }, 1500);
       } catch {
         setStatus("error");

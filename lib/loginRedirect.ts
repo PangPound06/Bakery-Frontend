@@ -33,3 +33,6 @@ export function takeNextFromGoogle(): string | null {
   sessionStorage.removeItem(GOOGLE_NEXT_KEY);
   return target;
 }
+
+/** หน้าเลือกแบบการสั่งหลังเข้าสู่ระบบ — ติด ?from=login ไว้ให้หน้านั้นรู้ว่าไม่มีหน้าก่อนหน้าให้ย้อนกลับ */
+export const afterLoginHref = (href: string): string => (href === "/order-mode" ? "/order-mode?from=login" : href);

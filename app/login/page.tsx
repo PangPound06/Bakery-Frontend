@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import { t } from "@/lib/i18n";
-import { rememberNextForGoogle, safeNext } from "@/lib/loginRedirect";
+import { afterLoginHref, rememberNextForGoogle, safeNext } from "@/lib/loginRedirect";
 
 function LoginContent() {
   const searchParams = useSearchParams();
@@ -124,10 +124,9 @@ function LoginContent() {
       });
 
       const isAdmin = data.userType === "admin";
-      window.location.href =
-        (!isAdmin && next) ||
-        data.redirectUrl ||
-        (isAdmin ? "/admin/dashboard" : "/order-mode");
+      window.location.href = afterLoginHref(
+        (!isAdmin && next) || data.redirectUrl || (isAdmin ? "/admin/dashboard" : "/order-mode"),
+      );
     } catch (err) {
       setError(
         err instanceof Error && err.message
