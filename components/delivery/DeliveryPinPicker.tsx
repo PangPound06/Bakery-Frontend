@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button, Skeleton } from "@/components/ds";
 import type { LatLng } from "@/lib/delivery";
+import { MapLockToggle, useMapTouchLock } from "@/components/delivery/MapTouchLock";
 import { t } from "@/lib/i18n";
 
 /** แผนที่คลิก/ลากหมุด (ตัวเดียวกับหน้าตั้งพิกัดสาขา) — Leaflet ใช้ได้เฉพาะฝั่งเบราว์เซอร์ */
@@ -20,6 +21,7 @@ type GeoState = "idle" | "locating" | "denied";
  */
 export default function DeliveryPinPicker({ value, onChange }: { value: LatLng | null; onChange: (p: LatLng) => void }) {
   const [geo, setGeo] = useState<GeoState>("idle");
+  const lock = useMapTouchLock();
 
   const useCurrent = () => {
     if (!("geolocation" in navigator)) return setGeo("denied");
@@ -40,18 +42,26 @@ export default function DeliveryPinPicker({ value, onChange }: { value: LatLng |
         {t("ปักหมุดตำแหน่งจัดส่ง")} <span className="text-error">*</span>
       </legend>
       <div className="h-[240px] overflow-hidden rounded-2xl border border-line">
-        <PinMap lat={value?.lat ?? null} lng={value?.lng ?? null} onChange={(lat, lng) => onChange({ lat, lng })} />
+        <PinMap
+          lat={value?.lat ?? null}
+          lng={value?.lng ?? null}
+          onChange={(lat, lng) => onChange({ lat, lng })}
+          dragLocked={lock.locked}
+          wheelZoom={false}
+        />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="sm" onClick={useCurrent} loading={geo === "locating"}>
           {t("📍 ใช้ตำแหน่งปัจจุบัน")}
         </Button>
-        <p className="m-0 text-xs text-muted">
+        <MapLockToggle lock={lock} />
+        <p className="m-0 text-[13px] text-muted">
           {geo === "denied"
             ? t("เปิดตำแหน่งไม่ได้ — แตะบนแผนที่เพื่อปักหมุดเองได้")
             : value
               ? t("ลากหมุดเพื่อปรับให้ตรงหน้าบ้านได้")
               : t("แตะบนแผนที่เพื่อปักหมุด")}
+          {lock.locked && t(" · กด “เลื่อนแผนที่” ถ้าต้องการลากแผนที่")}
         </p>
       </div>
     </fieldset>

@@ -928,7 +928,7 @@ export const EN: Record<string, string> = {
   "{n} ม.": "{n} m",
   "กลับไปหน้าออเดอร์": "Back to orders",
   "ขอบคุณที่สั่งกับ Pound Bakery": "Thank you for ordering from Pound Bakery",
-  "คำสั่งซื้อนี้ไม่ได้ปักหมุดปลายทาง จึงแสดงเส้นทางไม่ได้": "This order has no destination pin, so no route can be shown",
+  "คำสั่งซื้อนี้ไม่ได้ปักหมุดปลายทาง จึงแสดงเส้นทาง เวลาถึง และระยะทางไม่ได้": "This order has no destination pin, so the route, arrival time and distance can't be shown",
   "ตำแหน่งไรเดอร์อัปเดต {when}": "Rider location updated {when}",
   "ติดตามการจัดส่ง": "Track delivery",
   "ติดตามได้เฉพาะคำสั่งซื้อแบบจัดส่งถึงบ้านของบัญชีนี้": "Only home-delivery orders from this account can be tracked",
@@ -957,4 +957,11 @@ export const EN: Record<string, string> = {
   "ไรเดอร์": "Rider",
   "ไรเดอร์กำลังไปส่ง": "The rider is on the way",
   "📍 ใช้ตำแหน่งปัจจุบัน": "📍 Use my current location",
+  "✋ เลื่อนแผนที่": "✋ Move map",
+  "🔒 ล็อกแผนที่": "🔒 Lock map",
+  " · กด “เลื่อนแผนที่” ถ้าต้องการลากแผนที่": " · Tap “Move map” to drag the map",
+  "ปัดผ่านแผนที่เพื่อเลื่อนหน้าได้ · ใช้สองนิ้วซูม": "Swipe over the map to scroll the page · Pinch to zoom",
+  "ตำแหน่งไรเดอร์ไม่ได้อัปเดตมาสักพัก (ล่าสุด {when}) ตำแหน่งบนแผนที่อาจไม่ใช่ตำแหน่งจริง สอบถามร้านได้ที่ 02-587-9990":
+    "The rider's location hasn't updated for a while (last {when}), so the map may be out of date. Call the shop at 02-587-9990",
+  "ปัดไปทางขวาเพื่อดูเวลาอื่น →": "Swipe right for more times →",
 };

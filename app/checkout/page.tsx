@@ -211,31 +211,34 @@ function CheckoutInner() {
   const phone = checkPhone(recipient.phone, recipient.phoneTypedOther);
   const pickup = fulfillment === "pickup";
 
-  /** สิ่งแรกที่ยังขาด — null = พร้อมจ่าย */
-  const missing = blockOnline
-    ? t("ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว")
+  /**
+   * สิ่งแรกที่ยังขาด — null = พร้อมจ่าย
+   * field = ช่องที่ต้องไปแก้ (กดปุ่มแล้วเลื่อนไปที่ช่องนั้น) · ไม่มี field = รอระบบ กดไม่ได้
+   */
+  const missing: { text: string; field?: CheckoutField } | null = blockOnline
+    ? { text: t("ร้านปิดรับออเดอร์ออนไลน์ชั่วคราว") }
     : !summary || summaryLoading
-      ? t("กำลังโหลดยอด…")
+      ? { text: t("กำลังโหลดยอด…") }
       : !recipient.name.trim()
-        ? t("กรอกชื่อผู้รับก่อน")
+        ? { text: t("กรอกชื่อผู้รับก่อน"), field: "name" }
         : !phone.valid
-          ? t("กรอกเบอร์โทรให้ครบก่อน")
+          ? { text: t("กรอกเบอร์โทรให้ครบก่อน"), field: "phone" }
           : !pickup && !recipient.address.trim()
-            ? t("กรอกที่อยู่จัดส่งก่อน")
+            ? { text: t("กรอกที่อยู่จัดส่งก่อน"), field: "address" }
             : !pickup && !deliveryPin
-              ? t("ปักหมุดตำแหน่งจัดส่งบนแผนที่ก่อน")
+              ? { text: t("ปักหมุดตำแหน่งจัดส่งบนแผนที่ก่อน"), field: "pin" }
               : pickup && branchId === null
-              ? t("เลือกสาขาที่จะไปรับก่อน")
-              : !options
-                ? t("กำลังโหลดเวลารับ…")
-                : receiveAt === null
-                  ? t("เลือกเวลารับสินค้าก่อน")
-                  : !method
-                    ? t("เลือกวิธีชำระเงินก่อน")
-                    : null;
+                ? { text: t("เลือกสาขาที่จะไปรับก่อน"), field: "branch" }
+                : !options
+                  ? { text: t("กำลังโหลดเวลารับ…") }
+                  : receiveAt === null
+                    ? { text: t("เลือกเวลารับสินค้าก่อน"), field: "time" }
+                    : !method
+                      ? { text: t("เลือกวิธีชำระเงินก่อน"), field: "method" }
+                      : null;
 
   const startPayment = async () => {
-    if (missing || !method || startingRef.current) return;
+    if (missing !== null || !method || startingRef.current) return;
     startingRef.current = true;
     setStarting(true);
     setError("");
@@ -286,6 +289,12 @@ function CheckoutInner() {
     }
   };
 
+  /** ปุ่มจ่าย: พร้อมแล้ว = เริ่มจ่าย · ยังขาดช่องไหน = เลื่อนไปที่ช่องนั้นให้ */
+  const onPayButton = () => {
+    if (missing?.field) return goToField(missing.field);
+    void startPayment();
+  };
+
   /** จ่ายสำเร็จ หรือแจ้งโอนแล้ว — หน้า success ถามสถานะจริงจาก backend เอง */
   const handlePaid = () => {
     window.dispatchEvent(new Event("cartUpdated"));
@@ -316,12 +325,14 @@ function CheckoutInner() {
   }
 
   const deliveryFee = shippingFeeFor(summary?.subtotal ?? 0);
+  const payLabel = method ? `${t(PAY_LABEL[method])} · ${formatBaht(summary?.total ?? 0)}` : "";
   const itemCount = summary?.items.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
 
   // ═══ โหมดกรอกฟอร์ม ═══
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
-      <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-28 sm:px-6 lg:pt-12 lg:pb-24">
+      {/* < lg เว้นล่างให้แถบจ่ายเงิน (~84px) + แถบนำทาง (96px) */}
+      <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-[calc(200px+env(safe-area-inset-bottom))] sm:px-6 lg:pt-12 lg:pb-24">
         <PageHeader className="mb-4" title={t("ชำระเงิน")} backHref="/cart" backLabel={t("กลับไปตะกร้า")} />
         <CheckoutSteps current={2} />
 
@@ -358,35 +369,39 @@ function CheckoutInner() {
 
             <Section title={t("ข้อมูลผู้รับ")}>
               <div className="grid gap-3.5 sm:grid-cols-2">
-                <TextField
-                  label={t("ชื่อผู้รับ")}
-                  autoComplete="name"
-                  maxLength={100}
-                  value={recipient.name}
-                  onChange={(e) => setRecipient((r) => ({ ...r, name: e.target.value }))}
-                />
-                <TextField
-                  label={t("เบอร์โทร")}
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel"
-                  placeholder="0XX-XXX-XXXX"
-                  value={formatPhone(recipient.phone)}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setRecipient((r) => ({
-                      ...r,
-                      phone: raw.replace(/\D/g, "").slice(0, 10),
-                      phoneTypedOther: /[^\d\-\s]/.test(raw),
-                    }));
-                  }}
-                  help={phone.help}
-                  tone={phone.tone}
-                />
+                <div {...fieldAnchor("name")}>
+                  <TextField
+                    label={t("ชื่อผู้รับ")}
+                    autoComplete="name"
+                    maxLength={100}
+                    value={recipient.name}
+                    onChange={(e) => setRecipient((r) => ({ ...r, name: e.target.value }))}
+                  />
+                </div>
+                <div {...fieldAnchor("phone")}>
+                  <TextField
+                    label={t("เบอร์โทร")}
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    placeholder="0XX-XXX-XXXX"
+                    value={formatPhone(recipient.phone)}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setRecipient((r) => ({
+                        ...r,
+                        phone: raw.replace(/\D/g, "").slice(0, 10),
+                        phoneTypedOther: /[^\d\-\s]/.test(raw),
+                      }));
+                    }}
+                    help={phone.help}
+                    tone={phone.tone}
+                  />
+                </div>
               </div>
 
               {pickup ? (
-                <fieldset className="m-0 border-0 p-0">
+                <fieldset className="m-0 border-0 p-0" {...fieldAnchor("branch")}>
                   <legend className="mb-2 p-0 text-sm text-muted">{t("สาขาที่จะไปรับ")}</legend>
                   {options === null ? (
                     <SkeletonRegion className="flex flex-col gap-2">
@@ -409,17 +424,21 @@ function CheckoutInner() {
                 </fieldset>
               ) : (
                 <>
-                  <TextField
-                    multiline
-                    label={t("ที่อยู่จัดส่ง")}
-                    autoComplete="street-address"
-                    maxLength={500}
-                    rows={3}
-                    placeholder={t("บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
-                    value={recipient.address}
-                    onChange={(e) => setRecipient((r) => ({ ...r, address: e.target.value }))}
-                  />
-                  <DeliveryPinPicker value={deliveryPin} onChange={setDeliveryPin} />
+                  <div {...fieldAnchor("address")}>
+                    <TextField
+                      multiline
+                      label={t("ที่อยู่จัดส่ง")}
+                      autoComplete="street-address"
+                      maxLength={500}
+                      rows={3}
+                      placeholder={t("บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
+                      value={recipient.address}
+                      onChange={(e) => setRecipient((r) => ({ ...r, address: e.target.value }))}
+                    />
+                  </div>
+                  <div {...fieldAnchor("pin")}>
+                    <DeliveryPinPicker value={deliveryPin} onChange={setDeliveryPin} />
+                  </div>
                 </>
               )}
 
@@ -429,13 +448,15 @@ function CheckoutInner() {
                   <Skeleton className="h-12 rounded-2xl" />
                 </SkeletonRegion>
               ) : (
-                <ReceiveTimePicker
-                  legend={pickup ? t("เวลามารับที่ร้าน") : t("เวลาที่สะดวกรับของ")}
-                  asapAvailable={options.asapAvailable}
-                  slots={options.slots}
-                  value={receiveAt}
-                  onChange={setPickedTime}
-                />
+                <div {...fieldAnchor("time")}>
+                  <ReceiveTimePicker
+                    legend={pickup ? t("เวลามารับที่ร้าน") : t("เวลาที่สะดวกรับของ")}
+                    asapAvailable={options.asapAvailable}
+                    slots={options.slots}
+                    value={receiveAt}
+                    onChange={setPickedTime}
+                  />
+                </div>
               )}
 
               <TextField
@@ -476,7 +497,7 @@ function CheckoutInner() {
             className="flex w-full min-w-0 flex-col gap-5 rounded-[28px] border border-line bg-white p-5 sm:p-7 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_380px]"
             aria-label={t("ชำระเงิน")}
           >
-            <fieldset className="m-0 border-0 p-0">
+            <fieldset className="m-0 border-0 p-0" {...fieldAnchor("method")}>
               <legend className="mb-2 p-0 text-sm font-semibold text-muted">{t("วิธีชำระเงิน")}</legend>
               <div role="radiogroup" aria-label={t("วิธีชำระเงิน")} className="flex flex-col gap-2">
                 {METHODS.map((m) => (
@@ -503,13 +524,72 @@ function CheckoutInner() {
               </div>
             </dl>
 
-            <Button size="lg" block disabled={missing !== null} loading={starting} onClick={startPayment}>
-              {missing ?? `${t(PAY_LABEL[method as CheckoutMethod])} · ${formatBaht(summary?.total ?? 0)}`}
-            </Button>
+            {/* มือถือ / iPad แนวตั้งใช้ปุ่มในแถบติดล่างแทน (ปุ่มหลักมีปุ่มเดียวต่อหน้าจอ) */}
+            <div className="hidden lg:block">
+              <PayButton missing={missing} starting={starting} label={payLabel} onClick={onPayButton} />
+            </div>
           </aside>
         </div>
       </main>
+
+      {/* แถบยอดชำระ + ปุ่มจ่ายติดล่างจอ (< lg) — ลอยเหนือแถบนำทางของ AppNav ไม่ต้องเลื่อนลงไปหาปุ่ม */}
+      <div className="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 px-3 lg:hidden">
+        <div className="mx-auto flex max-w-[560px] items-center gap-3 rounded-[24px] border border-line bg-white p-3 shadow-lg">
+          <div className="flex-none pl-1">
+            <p className="m-0 text-xs text-muted">{t("ยอดชำระ")}</p>
+            <p className="m-0 text-lg font-bold">{formatBaht(summary?.total ?? 0)}</p>
+          </div>
+          <div className="min-w-0 flex-1">
+            <PayButton missing={missing} starting={starting} label={payLabel} onClick={onPayButton} compact />
+          </div>
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** ช่องที่ปุ่มจ่ายพาไปได้เมื่อยังกรอกไม่ครบ */
+type CheckoutField = "name" | "phone" | "address" | "pin" | "branch" | "time" | "method";
+
+const fieldAnchor = (field: CheckoutField) => ({ "data-checkout-field": field });
+
+/** เลื่อนไปที่ช่องที่ยังขาด แล้ววางเคอร์เซอร์ในช่องพิมพ์ (ถ้ามี) */
+function goToField(field: CheckoutField) {
+  const el = document.querySelector<HTMLElement>(`[data-checkout-field="${field}"]`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
+}
+
+/**
+ * ปุ่มจ่าย — พร้อมแล้วเป็นปุ่มหลักทึบ · ยังขาดอะไรเป็นปุ่มเส้นขอบที่บอกสิ่งที่ขาดและพาไปที่ช่องนั้น
+ * รอระบบ (โหลดยอด / ร้านปิด) กดไม่ได้
+ */
+function PayButton({
+  missing,
+  starting,
+  label,
+  onClick,
+  compact = false,
+}: {
+  missing: { text: string; field?: CheckoutField } | null;
+  starting: boolean;
+  label: string;
+  onClick: () => void;
+  compact?: boolean;
+}) {
+  return (
+    <Button
+      size={compact ? "md" : "lg"}
+      block
+      variant={missing ? "secondary" : "primary"}
+      disabled={missing !== null && !missing.field}
+      loading={starting}
+      onClick={onClick}
+      className={compact ? "px-4 leading-snug" : undefined}
+    >
+      {missing ? missing.text : label}
+    </Button>
   );
 }
 

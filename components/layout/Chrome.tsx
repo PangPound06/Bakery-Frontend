@@ -10,14 +10,17 @@ import { recordPageView } from "@/lib/navHistory";
 
 // หน้าที่ไม่ต้องแสดง Header / Footer / DineInBar
 const HIDE_CHROME_ON = ["/order-mode"];
+// หน้าที่ลูกค้ากำลังทำงานให้จบ (จ่ายเงิน / ติดตามของ) — ไม่แสดง Footer ที่พาออกไปหน้าอื่น
+const HIDE_FOOTER_ON = ["/checkout", "/user/orders/track"];
+const matches = (pathname: string, prefixes: string[]) =>
+  prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
 export default function Chrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // จำลำดับหน้าให้ปุ่มย้อนกลับ (BackLink) ย้อนไปหน้าที่มาได้จริง
   useEffect(() => recordPageView(pathname), [pathname]);
-  const hideChrome = HIDE_CHROME_ON.some(
-    (p) => pathname === p || pathname.startsWith(p + "/"),
-  );
+  const hideChrome = matches(pathname, HIDE_CHROME_ON);
+  const hideFooter = matches(pathname, HIDE_FOOTER_ON);
 
   if (hideChrome) {
     return <>{children}</>;
@@ -30,7 +33,7 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
       <StoreClosedBanner />
       <DineInBar />
       {children}
-      <Footer />
+      {!hideFooter && <Footer />}
     </div>
   );
-}
+}

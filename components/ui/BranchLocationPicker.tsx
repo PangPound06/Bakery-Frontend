@@ -1,8 +1,10 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { MapDragLock } from "@/components/delivery/MapTouchLock";
 
 // แก้ marker icon หายเวลา bundle
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
@@ -27,6 +29,16 @@ function ClickHandler({
   return null;
 }
 
+/** หมุดถูกตั้งจากที่อื่น (เช่น "ใช้ตำแหน่งปัจจุบัน") แล้วอยู่นอกจอ → เลื่อนแผนที่ไปหาหมุด */
+function FollowPin({ lat, lng }: { lat: number | null; lng: number | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) return;
+    if (!map.getBounds().contains([lat, lng])) map.setView([lat, lng], Math.max(map.getZoom(), 16));
+  }, [lat, lng, map]);
+  return null;
+}
+
 /**
  * แผนที่สำหรับ "คลิกปักหมุด" เพื่อกำหนดพิกัดสาขา
  *  - คลิกที่ไหนบนแผนที่ → ส่ง lat/lng กลับผ่าน onChange
@@ -36,10 +48,16 @@ export default function BranchLocationPicker({
   lat,
   lng,
   onChange,
+  dragLocked = false,
+  wheelZoom = true,
 }: {
   lat: number | null;
   lng: number | null;
   onChange: (lat: number, lng: number) => void;
+  /** ปิดการลากแผนที่ (จอสัมผัส — ดู MapTouchLock) */
+  dragLocked?: boolean;
+  /** ล้อเมาส์ซูมแผนที่ — ปิดในหน้าลูกค้าที่แผนที่อยู่กลางหน้า (เลื่อนหน้าผ่านแผนที่ได้ ใช้ปุ่ม +/- ซูมแทน) */
+  wheelZoom?: boolean;
 }) {
   const hasPos =
     typeof lat === "number" &&
@@ -54,6 +72,7 @@ export default function BranchLocationPicker({
     <MapContainer
       center={center}
       zoom={hasPos ? 16 : 12}
+      scrollWheelZoom={wheelZoom}
       style={{ height: "100%", width: "100%" }}
     >
       <TileLayer
@@ -61,6 +80,8 @@ export default function BranchLocationPicker({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <ClickHandler onPick={onChange} />
+      <MapDragLock locked={dragLocked} />
+      <FollowPin lat={hasPos ? (lat as number) : null} lng={hasPos ? (lng as number) : null} />
       {hasPos && (
         <Marker
           position={[lat as number, lng as number]}

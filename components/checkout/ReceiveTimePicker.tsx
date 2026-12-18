@@ -1,3 +1,6 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/components/ds";
 import { ASAP, type ReceiveSlot } from "@/lib/checkout";
 import { t } from "@/lib/i18n";
@@ -25,17 +28,66 @@ export default function ReceiveTimePicker({ legend, asapAvailable, slots, value,
       {days.map((group) => (
         <div key={group.day} className="flex min-w-0 flex-col gap-2">
           <p className="m-0 text-[13px] font-semibold text-muted">{t(DAY_LABEL[group.day])}</p>
-          <div role="radiogroup" aria-label={`${legend} ${t(DAY_LABEL[group.day])}`} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <ChipRow label={`${legend} ${t(DAY_LABEL[group.day])}`}>
             {group.day === "today" && asapAvailable && (
               <Chip label={t("เร็วที่สุด")} checked={value === ASAP} onSelect={() => onChange(ASAP)} />
             )}
             {group.slots.map((s) => (
               <Chip key={s.value} label={t("{time} น.", { time: s.time })} checked={value === s.value} onSelect={() => onChange(s.value)} />
             ))}
-          </div>
+          </ChipRow>
         </div>
       ))}
     </fieldset>
+  );
+}
+
+/**
+ * แถวปุ่มเวลาที่ปัดแนวนอนได้ — ถ้ายังมีเวลาซ่อนอยู่ทางขวา จะมีแถบจางที่ขอบขวาและข้อความ "ปัดดูเวลาอื่น"
+ * (แถบจางอยู่ช่องว่างท้ายแถว ไม่บังข้อความบนปุ่มที่กดได้ เพราะปุ่มที่ถูกจางยังเลื่อนเข้ามาได้)
+ */
+function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [moreRight, setMoreRight] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (el) setMoreRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const first = requestAnimationFrame(measure);
+    const resize = new ResizeObserver(measure);
+    resize.observe(el);
+    return () => {
+      cancelAnimationFrame(first);
+      resize.disconnect();
+    };
+  }, [measure]);
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="relative min-w-0">
+        <div
+          ref={ref}
+          role="radiogroup"
+          aria-label={label}
+          onScroll={measure}
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+        >
+          {children}
+        </div>
+        {moreRight && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-white to-transparent"
+          />
+        )}
+      </div>
+      {moreRight && <p className="m-0 text-xs text-muted">{t("ปัดไปทางขวาเพื่อดูเวลาอื่น →")}</p>}
+    </div>
   );
 }
 

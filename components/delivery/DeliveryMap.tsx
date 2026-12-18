@@ -5,6 +5,7 @@ import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "reac
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/delivery";
+import { MapDragLock } from "@/components/delivery/MapTouchLock";
 import { t } from "@/lib/i18n";
 
 /** หมุดวงกลมสีตาม token (Tailwind สแกนคลาสในสตริงนี้ได้) — ไม่ต้องโหลดรูปหมุดจากภายนอก */
@@ -44,22 +45,34 @@ export default function DeliveryMap({
   destination,
   rider,
   route,
+  dragLocked = false,
+  wheelZoom = true,
 }: {
   origin: LatLng | null;
   destination: LatLng | null;
   rider: LatLng | null;
   route: [number, number][] | null;
+  /** ปิดการลากแผนที่ (จอสัมผัส — ดู MapTouchLock) */
+  dragLocked?: boolean;
+  /** ล้อเมาส์ซูมแผนที่ — ปิดในหน้าลูกค้า (เลื่อนหน้าผ่านแผนที่ได้ ใช้ปุ่ม +/- ซูมแทน) */
+  wheelZoom?: boolean;
 }) {
   const points = [origin, destination, rider].filter((p): p is LatLng => p !== null);
   const center = points[0] ?? { lat: 13.7563, lng: 100.5018 };
 
   return (
-    <MapContainer center={[center.lat, center.lng]} zoom={14} style={{ height: "100%", width: "100%" }}>
+    <MapContainer
+      center={[center.lat, center.lng]}
+      zoom={14}
+      scrollWheelZoom={wheelZoom}
+      style={{ height: "100%", width: "100%" }}
+    >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <FitOnce points={points} />
+      <MapDragLock locked={dragLocked} />
       {route && route.length > 1 && <Polyline positions={route} pathOptions={ROUTE_STYLE} />}
       {origin && (
         <Marker position={[origin.lat, origin.lng]} icon={ICONS.shop}>

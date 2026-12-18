@@ -45,7 +45,7 @@ export default function OrderStepper({ labels, now, tone = "light", label }: Pro
             />
             <span
               className={cx(
-                "text-center text-[11px] leading-snug sm:text-xs",
+                "text-center text-xs leading-snug sm:text-[13px]",
                 state === "current" ? "font-bold" : "font-medium",
                 state === "todo" ? (dark ? "text-faint" : "text-muted") : dark ? "text-cream" : "text-ink",
               )}

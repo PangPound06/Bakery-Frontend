@@ -225,14 +225,8 @@ export default function ProductDetail({
       );
       const data = await response.json();
       if (response.ok) {
+        // stock ยังไม่ถูกตัดตอนใส่ตะกร้า (ตัดตอนเริ่มจ่าย) — ไม่ลดตัวเลขบนหน้านี้ ให้ตรงกับหน้าตะกร้า
         setAdded(true);
-        if (!isFreshProduct(product)) {
-          setProduct((prev) =>
-            prev
-              ? { ...prev, stockQuantity: prev.stockQuantity - actualQuantity }
-              : null,
-          );
-        }
         window.dispatchEvent(new Event("cartUpdated"));
         setTimeout(() => setAdded(false), 2000);
       } else setError(data.error || t("เกิดข้อผิดพลาด"));

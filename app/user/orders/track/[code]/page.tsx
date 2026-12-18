@@ -8,12 +8,17 @@ import StepBar from "@/components/notifications/StepBar";
 import { DELIVERED, etaMinutes, formatDistance, SHIPPING, type Delivery } from "@/lib/delivery";
 import { useTracking } from "@/lib/delivery/useTracking";
 import { timeAgo } from "@/lib/notifications/time";
+import { MapLockToggle, useMapTouchLock } from "@/components/delivery/MapTouchLock";
 import { t } from "@/lib/i18n";
 
 const DeliveryMap = dynamic(() => import("@/components/delivery/DeliveryMap"), {
   ssr: false,
   loading: () => <Skeleton className="size-full rounded-none" />,
 });
+
+/** ตำแหน่งไรเดอร์เก่ากว่านี้ระหว่างกำลังส่ง = อาจไม่ใช่ตำแหน่งจริงแล้ว (ไรเดอร์ส่ง GPS ทุก 10 วินาที) */
+const RIDER_STALE_MS = 10 * 60_000;
+const isStale = (iso: string | null) => iso !== null && Date.now() - new Date(iso).getTime() > RIDER_STALE_MS;
 
 /** ขั้นตอนคำสั่งซื้อ 5 ขั้น (ตรงกับการแจ้งเตือน) — ติดตามได้ช่วงขั้น 4 */
 const ORDER_STEPS = 5;
@@ -56,11 +61,28 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
   const delivered = d.orderStatus === DELIVERED;
   const minutes = etaMinutes(d.etaSeconds);
   const step = STEP_OF[d.orderStatus] ?? 1;
+  const lock = useMapTouchLock();
+  const riderStale = shipping && isStale(d.riderUpdatedAt);
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <div className="h-[320px] overflow-hidden rounded-[24px] border border-line bg-sand sm:h-[420px] lg:h-[520px]">
-        <DeliveryMap origin={d.origin} destination={d.destination} rider={d.rider} route={d.route} />
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="h-[320px] overflow-hidden rounded-[24px] border border-line bg-sand sm:h-[420px] lg:h-[520px]">
+          <DeliveryMap
+            origin={d.origin}
+            destination={d.destination}
+            rider={d.rider}
+            route={d.route}
+            dragLocked={lock.locked}
+            wheelZoom={false}
+          />
+        </div>
+        {lock.touch && (
+          <div className="flex flex-wrap items-center gap-3">
+            <MapLockToggle lock={lock} />
+            {lock.locked && <p className="m-0 text-[13px] text-muted">{t("ปัดผ่านแผนที่เพื่อเลื่อนหน้าได้ · ใช้สองนิ้วซูม")}</p>}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-4">
@@ -75,28 +97,39 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
           </div>
           <StepBar step={step} total={ORDER_STEPS} tone={delivered ? "success" : "progress"} />
 
-          {shipping && (
+          {/* ไม่มีหมุดปลายทาง = คำนวณเวลา/ระยะไม่ได้ — ไม่แสดงกล่องว่าง "–" */}
+          {shipping && d.destination && (
             <dl className="m-0 grid grid-cols-2 gap-3">
               <Stat label={t("ถึงในอีกประมาณ")} value={minutes === null ? "–" : t("{n} นาที", { n: minutes })} />
               <Stat label={t("ระยะทางที่เหลือ")} value={formatDistance(d.remainingMeters)} />
             </dl>
           )}
 
-          <p className="m-0 text-xs text-muted">
-            {!shipping
-              ? delivered
-                ? t("ขอบคุณที่สั่งกับ Pound Bakery")
-                : t("แผนที่จะเริ่มแสดงตำแหน่งไรเดอร์เมื่อร้านออกส่ง")
-              : d.riderUpdatedAt
-                ? t("ตำแหน่งไรเดอร์อัปเดต {when}", { when: timeAgo(d.riderUpdatedAt) })
-                : t("รอไรเดอร์เปิดตำแหน่ง…")}
-          </p>
+          {riderStale ? (
+            <p role="status" className="m-0 rounded-2xl border border-warn-line bg-warn-bg px-3 py-2 text-[13px] text-warn-ink">
+              {t("ตำแหน่งไรเดอร์ไม่ได้อัปเดตมาสักพัก (ล่าสุด {when}) ตำแหน่งบนแผนที่อาจไม่ใช่ตำแหน่งจริง สอบถามร้านได้ที่ 02-587-9990", {
+                when: timeAgo(d.riderUpdatedAt),
+              })}
+            </p>
+          ) : (
+            <p className="m-0 text-[13px] text-muted">
+              {!shipping
+                ? delivered
+                  ? t("ขอบคุณที่สั่งกับ Pound Bakery")
+                  : t("แผนที่จะเริ่มแสดงตำแหน่งไรเดอร์เมื่อร้านออกส่ง")
+                : d.riderUpdatedAt
+                  ? t("ตำแหน่งไรเดอร์อัปเดต {when}", { when: timeAgo(d.riderUpdatedAt) })
+                  : t("รอไรเดอร์เปิดตำแหน่ง…")}
+            </p>
+          )}
         </section>
 
         <section className="flex flex-col gap-2 rounded-[24px] border border-line bg-white p-5 text-sm">
           <Row label={t("ส่งถึง")} value={[d.receiverName, d.receiverAddress].filter(Boolean).join(" · ") || "–"} />
           {d.originName && <Row label={t("ออกจากสาขา")} value={d.originName} />}
-          {!d.destination && <p className="m-0 text-xs text-muted">{t("คำสั่งซื้อนี้ไม่ได้ปักหมุดปลายทาง จึงแสดงเส้นทางไม่ได้")}</p>}
+          {!d.destination && (
+            <p className="m-0 text-[13px] text-muted">{t("คำสั่งซื้อนี้ไม่ได้ปักหมุดปลายทาง จึงแสดงเส้นทาง เวลาถึง และระยะทางไม่ได้")}</p>
+          )}
         </section>
 
         {d.routeSource && <RouteCompare delivery={d} />}

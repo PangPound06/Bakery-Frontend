@@ -109,7 +109,7 @@ export default function OnlineCartPage() {
                   <dt className="text-muted">{t("ค่าจัดส่ง")}</dt>
                   <dd className="m-0 text-right">{deliveryFee === 0 ? t("ส่งฟรี") : t("{deliveryFee} ฿", { deliveryFee: deliveryFee })}</dd>
                 </div>
-                <p className="m-0 text-[13px] text-muted">{t("มารับที่ร้านไม่มีค่าส่ง ·")} {shippingHint(subtotal)}</p>
+                <p className="m-0 text-sm leading-relaxed text-muted">{t("มารับที่ร้านไม่มีค่าส่ง ·")} {shippingHint(subtotal)}</p>
               </dl>
               <div className="flex items-baseline justify-between border-t border-line pt-4">
                 <span className="font-semibold">{t("รวมถ้าจัดส่ง")}</span>
