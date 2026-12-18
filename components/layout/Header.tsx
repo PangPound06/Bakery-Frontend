@@ -27,6 +27,9 @@ interface Category {
   isActive: boolean;
 }
 
+/** หน้าเข้าสู่ระบบ / สมัครสมาชิก */
+const AUTH_PAGES = ["/login", "/register", "/auth"];
+
 const adminNavLinks = [
   { href: "/admin/dashboard", label: "Dashboard", icon: "📊" },
 ];
@@ -332,6 +335,8 @@ export default function Header() {
   const mounted = useIsClient();
   if (!mounted) return <nav className="sticky top-0 z-50 hidden h-[72px] border-b border-line bg-cream/80 backdrop-blur-xl xl:block" />;
   if (pathname?.startsWith("/admin")) return null;
+  // แอดมินเพิ่งเข้าสู่ระบบ (ระหว่างรอพาไป dashboard) — ไม่ต้องโชว์แถบแอดมินบนหน้าเข้าสู่ระบบ/สมัครสมาชิก
+  if (isAdmin && AUTH_PAGES.some((p) => pathname?.startsWith(p))) return null;
 
   const renderSearchDropdown = () => {
     if (!showResults || searchQuery.trim() === "") return null;
@@ -624,4 +629,4 @@ export default function Header() {
       {!isAdmin && <AppNav />}
     </>
   );
-}
+}

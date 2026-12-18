@@ -16,14 +16,15 @@ export default function LoginPage() {
 
   // โหลดข้อมูลที่บันทึกไว้เมื่อเปิดหน้า Login
   useEffect(() => {
+    // "จดจำฉันไว้" จำแค่อีเมล — ห้ามเก็บรหัสผ่านในเบราว์เซอร์ (สคริปต์ใดก็อ่าน localStorage ได้)
+    // ลบรหัสผ่านที่เวอร์ชันก่อนเคยเก็บไว้ทิ้ง
+    localStorage.removeItem("rememberedPassword");
     const savedEmail = localStorage.getItem("rememberedEmail");
-    const savedPassword = localStorage.getItem("rememberedPassword");
 
     if (savedEmail) {
       setFormData((prev) => ({
         ...prev,
         email: savedEmail,
-        password: savedPassword || "",
         rememberMe: true,
       }));
     }
@@ -71,10 +72,8 @@ export default function LoginPage() {
       // จัดการ "จดจำฉันไว้"
       if (formData.rememberMe) {
         localStorage.setItem("rememberedEmail", formData.email);
-        localStorage.setItem("rememberedPassword", formData.password);
       } else {
         localStorage.removeItem("rememberedEmail");
-        localStorage.removeItem("rememberedPassword");
       }
 
       const userDataToSave = {
