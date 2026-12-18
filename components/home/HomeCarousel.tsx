@@ -97,7 +97,7 @@ export default function HomeCarousel({ slides }: { slides: Slide[] }) {
         ))}
       </div>
       {count > 1 && (
-        <div className="flex justify-center gap-1.5" aria-label={t("เลือกภาพ")}>
+        <div className="-mt-2 flex justify-center" aria-label={t("เลือกภาพ")}>
           {slides.map((s, i) => (
             <button
               key={s.key}
@@ -105,8 +105,8 @@ export default function HomeCarousel({ slides }: { slides: Slide[] }) {
               aria-label={t("ภาพที่ {v0}: {title}", { v0: i + 1, title: s.title })}
               aria-current={i === index ? "true" : undefined}
               onClick={() => goTo(i)}
-              // ปุ่มจริงสูง 24px ให้กดง่าย แต่จุดที่เห็นเล็ก
-              className="flex h-6 items-center justify-center px-0.5"
+              // พื้นที่กด 44×44px ตามขนาดนิ้ว แต่จุดที่เห็นยังเล็กเท่าเดิม
+              className="flex h-11 min-w-11 items-center justify-center"
             >
               <span
                 className={cx(

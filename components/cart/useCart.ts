@@ -11,7 +11,7 @@ import { t } from "@/lib/i18n";
  * ตะกร้าใบหนึ่ง — โหลด แก้จำนวน ลบ ล้าง
  *
  * การถามยืนยันก่อนลบเป็นหน้าที่ของหน้าจอ (Dialog) hook นี้ทำตามคำสั่งเลย
- * ยังไม่ login → ไปหน้า login / token หมดอายุ (401) → ล้าง token แล้วไปหน้า login
+ * ยังไม่ login → signedOut = true (หน้าจอบอกเหตุผลและพาไปเข้าสู่ระบบเอง) / token หมดอายุ (401) → ล้าง token แล้วไปหน้า login
  */
 export function useCart(mode: CartMode) {
   const router = useRouter();
@@ -20,6 +20,8 @@ export function useCart(mode: CartMode) {
   /** id ของแถวที่กำลังแก้ / "all" = กำลังล้างตะกร้า */
   const [busyId, setBusyId] = useState<number | "all" | null>(null);
   const [error, setError] = useState("");
+  /** ยังไม่ได้เข้าสู่ระบบ — ไม่มีตะกร้าให้โหลด */
+  const [signedOut, setSignedOut] = useState(false);
 
   const toLogin = useCallback(() => {
     localStorage.removeItem("token");
@@ -28,9 +30,12 @@ export function useCart(mode: CartMode) {
 
   const refresh = useCallback(async () => {
     if (!getToken()) {
-      router.replace("/login");
+      await Promise.resolve(); // ตั้ง state หลัง await เสมอ (refresh ถูกเรียกจาก effect)
+      setSignedOut(true);
+      setLoading(false);
       return;
     }
+    setSignedOut(false);
     try {
       const res = await fetch(cartUrl("", mode), { headers: authHeaders() });
       if (res.status === 401) return toLogin();
@@ -41,7 +46,7 @@ export function useCart(mode: CartMode) {
     } finally {
       setLoading(false);
     }
-  }, [mode, router, toLogin]);
+  }, [mode, toLogin]);
 
   useEffect(() => {
     // setState เกิดหลัง await ใน refresh ไม่ใช่ใน effect ตรงๆ
@@ -84,5 +89,5 @@ export function useCart(mode: CartMode) {
 
   const clearAll = () => run("all", () => fetch(cartUrl("/clear", mode), { method: "DELETE", headers: authHeaders() }));
 
-  return { cart, loading, busyId, error, refresh, updateQuantity, removeItem, clearAll };
+  return { cart, loading, signedOut, busyId, error, refresh, updateQuantity, removeItem, clearAll };
 }

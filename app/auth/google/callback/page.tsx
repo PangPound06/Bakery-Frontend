@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { t } from "@/lib/i18n";
+import { takeNextFromGoogle } from "@/lib/loginRedirect";
 
 function GoogleCallbackContent() {
   const router = useRouter();
@@ -57,8 +58,9 @@ function GoogleCallbackContent() {
 
         setStatus("success");
 
+        const next = takeNextFromGoogle();
         setTimeout(() => {
-          window.location.href = "/order-mode";
+          window.location.href = next ?? "/order-mode";
         }, 1500);
       } catch {
         setStatus("error");

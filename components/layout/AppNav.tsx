@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cx } from "@/components/ds";
 import { CART_PAGE } from "@/lib/cart";
 import { useLoggedIn } from "@/lib/useStoredUser";
+import { loginHref } from "@/lib/loginRedirect";
 import { useOrderMode } from "@/lib/useOrderMode";
 import NavIcon, { type NavIconName } from "./NavIcon";
 import { useCartCount } from "./useCartCount";
@@ -72,7 +73,7 @@ export default function AppNav() {
     { key: "home", label: t("หน้าแรก"), href: "/", icon: "home", active: pathname === "/" },
     { key: "menu", label: t("เมนู"), href: "/menu", icon: "menu", active: onMenu },
     { key: "cart", label: t("ตะกร้า"), href: cartHref, icon: "cart", active: onCart, badge: cart.items },
-    { key: "orders", label: t("ออเดอร์"), href: loggedIn ? "/user/orders" : "/login", icon: "orders", active: onOrders },
+    { key: "orders", label: t("ออเดอร์"), href: loggedIn ? "/user/orders" : loginHref("/user/orders"), icon: "orders", active: onOrders },
     { key: "account", label: t("บัญชี"), href: loggedIn ? "/user" : "/login", icon: "account", active: onAccount },
   ];
 

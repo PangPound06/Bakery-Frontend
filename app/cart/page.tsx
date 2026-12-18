@@ -10,6 +10,7 @@ import { useCart } from "@/components/cart/useCart";
 import { CART_PAGE, currentCartMode } from "@/lib/cart";
 import { formatBaht } from "@/lib/dineIn";
 import { useOrderMode } from "@/lib/useOrderMode";
+import { loginHref } from "@/lib/loginRedirect";
 import type { CartItem } from "@/types/cart";
 import { t } from "@/lib/i18n";
 import { CartSkeleton } from "@/components/skeletons";
@@ -26,7 +27,7 @@ type PendingRemoval = { kind: "item"; item: CartItem } | { kind: "all" };
 export default function OnlineCartPage() {
   const router = useRouter();
   const mode = useOrderMode();
-  const { cart, loading, busyId, error, updateQuantity, removeItem, clearAll } = useCart("online");
+  const { cart, loading, signedOut, busyId, error, updateQuantity, removeItem, clearAll } = useCart("online");
   const [pending, setPending] = useState<PendingRemoval | null>(null);
 
   // อยู่โหมดทานในร้าน → หน้าสั่งที่โต๊ะ (อ่าน localStorage ตรงๆ — รอบ hydrate hook ยังได้ค่าของ server)
@@ -45,6 +46,28 @@ export default function OnlineCartPage() {
   };
 
   if (loading) return <CartSkeleton />;
+
+  // ยังไม่ได้เข้าสู่ระบบ — บอกเหตุผลแทนการเด้งไปหน้าเข้าสู่ระบบเฉย ๆ
+  if (signedOut)
+    return (
+      <div className="min-h-screen bg-cream font-body text-ink">
+        <main className="mx-auto max-w-[1240px] px-5 pt-8 pb-10 sm:px-6 lg:pt-14 lg:pb-24">
+          <PageHeader className="mb-5 lg:mb-10" title={t("ตะกร้า")} />
+          <div className="rounded-[28px] border-[1.5px] border-dashed border-line-strong px-6 py-16 text-center">
+            <p className="m-0 mb-2 font-display text-[28px] font-bold">{t("เข้าสู่ระบบเพื่อดูตะกร้า")}</p>
+            <p className="m-0 mb-5 text-[15px] text-muted">{t("ตะกร้าผูกกับบัญชีของคุณ เข้าสู่ระบบแล้วจะพากลับมาหน้านี้")}</p>
+            <div className="mx-auto flex max-w-sm flex-col gap-2.5">
+              <ButtonLink href={loginHref("/cart")} size="lg" block>
+                {t("เข้าสู่ระบบ")}
+              </ButtonLink>
+              <ButtonLink href="/menu" variant="secondary" block>
+                {t("ดูเมนูก่อน")}
+              </ButtonLink>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
 
   const items = cart?.items ?? [];
   const count = cart?.totalItems ?? 0;

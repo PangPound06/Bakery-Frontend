@@ -964,4 +964,12 @@ export const EN: Record<string, string> = {
   "ตำแหน่งไรเดอร์ไม่ได้อัปเดตมาสักพัก (ล่าสุด {when}) ตำแหน่งบนแผนที่อาจไม่ใช่ตำแหน่งจริง สอบถามร้านได้ที่ 02-587-9990":
     "The rider's location hasn't updated for a while (last {when}), so the map may be out of date. Call the shop at 02-587-9990",
   "ปัดไปทางขวาเพื่อดูเวลาอื่น →": "Swipe right for more times →",
+  "เข้าสู่ระบบก่อน": "Sign in first",
+  "เข้าสู่ระบบก่อน เพื่อบันทึกสินค้าไว้ในรายการโปรด": "Sign in to save this item to your favorites",
+  "เข้าสู่ระบบก่อน เพื่อเพิ่มสินค้าลงตะกร้า — ตะกร้าผูกกับบัญชีของคุณ สั่งต่อได้ทุกเครื่อง": "Sign in to add items to your cart — your cart is saved to your account, so you can continue on any device",
+  "เข้าสู่ระบบเสร็จแล้ว ระบบจะพากลับมาหน้านี้ให้": "After signing in, you'll come right back to this page",
+  "เข้าสู่ระบบเพื่อดูตะกร้า": "Sign in to see your cart",
+  "ตะกร้าผูกกับบัญชีของคุณ เข้าสู่ระบบแล้วจะพากลับมาหน้านี้": "Your cart is saved to your account. After signing in you'll come back here",
+  "ดูเมนูก่อน": "Browse the menu first",
+  "เข้าสู่ระบบแล้วจะพากลับไปหน้าที่คุณค้างไว้": "After signing in, we'll take you back to where you were",
 };

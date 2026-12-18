@@ -21,6 +21,7 @@ import {
   type ProductOption,
 } from "@/components/ui/product-detail/shared";
 import { ProductDetailSkeleton } from "@/components/skeletons";
+import { useLoginPrompt } from "@/components/auth/LoginPrompt";
 
 interface ProductDetailProps {
   category: string;
@@ -46,6 +47,7 @@ export default function ProductDetail({
 }: ProductDetailProps) {
   const params = useParams();
   const router = useRouter();
+  const login = useLoginPrompt();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -81,7 +83,7 @@ export default function ProductDetail({
     if (!product || togglingFav) return;
     const token = localStorage.getItem("token");
     if (!token) {
-      router.push("/login");
+      login.ask(t("เข้าสู่ระบบก่อน เพื่อบันทึกสินค้าไว้ในรายการโปรด"));
       return;
     }
     const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -162,7 +164,7 @@ export default function ProductDetail({
     }
     const token = localStorage.getItem("token");
     if (!token) {
-      router.push("/login");
+      login.ask(t("เข้าสู่ระบบก่อน เพื่อเพิ่มสินค้าลงตะกร้า — ตะกร้าผูกกับบัญชีของคุณ สั่งต่อได้ทุกเครื่อง"));
       return;
     }
 
@@ -363,6 +365,7 @@ export default function ProductDetail({
       <div className="hidden xl:block">
         <ClassicCard {...view} />
       </div>
+      {login.dialog}
     </div>
   );
 }

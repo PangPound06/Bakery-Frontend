@@ -6,9 +6,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import { t } from "@/lib/i18n";
+import { rememberNextForGoogle, safeNext } from "@/lib/loginRedirect";
 
 function LoginContent() {
   const searchParams = useSearchParams();
+  /** หน้าที่ลูกค้าค้างไว้ก่อนถูกขอให้เข้าสู่ระบบ (เช่น หน้าสินค้า) — เข้าสำเร็จแล้วพากลับไป */
+  const next = safeNext(searchParams.get("next"));
 
   const [formData, setFormData] = useState({
     email: "",
@@ -48,6 +51,7 @@ function LoginContent() {
   const handleGoogleLogin = () => {
     setGoogleLoading(true);
     setError("");
+    rememberNextForGoogle(next);
     window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/auth/google`;
   };
 
@@ -120,9 +124,11 @@ function LoginContent() {
         showConfirmButton: false,
       });
 
+      const isAdmin = data.userType === "admin";
       window.location.href =
+        (!isAdmin && next) ||
         data.redirectUrl ||
-        (data.userType === "admin" ? "/admin/dashboard" : "/order-mode");
+        (isAdmin ? "/admin/dashboard" : "/order-mode");
     } catch (err) {
       setError(
         err instanceof Error && err.message
@@ -147,7 +153,9 @@ function LoginContent() {
             <h2 className="text-2xl font-semibold text-body mb-2">
               {t("เข้าสู่ระบบ")}
             </h2>
-            <p className="text-ink text-sm">{t("ยินดีต้อนรับกลับมา!")}</p>
+            <p className="text-ink text-sm">
+              {next ? t("เข้าสู่ระบบแล้วจะพากลับไปหน้าที่คุณค้างไว้") : t("ยินดีต้อนรับกลับมา!")}
+            </p>
           </div>
 
           {error && (
