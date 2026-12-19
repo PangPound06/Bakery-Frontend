@@ -5,6 +5,7 @@ import { formatBaht } from "@/lib/dineIn";
 import type { CartItem } from "@/types/cart";
 import { canIncrease, FRESH_STOCK, isPoundOption } from "./cartUtils";
 import { t } from "@/lib/i18n";
+import ItemNoteText from "@/components/orders/ItemNoteText";
 
 interface Props {
   item: CartItem;
@@ -34,6 +35,7 @@ export default function CartItemCard({ item, allItems, busy, onQuantity, onRemov
         {(item.selectedOption || stockNote) && (
           <p className="m-0 mt-1 text-sm text-muted">{[item.selectedOption, stockNote].filter(Boolean).join(" · ")}</p>
         )}
+        <ItemNoteText note={item.note} className="mt-1" />
         <p className="m-0 mt-2.5 font-semibold">{formatBaht(item.subtotal)}</p>
         {pound && <p className="m-0 mt-1 text-xs text-muted">{t("เค้กปอนด์เปลี่ยนจำนวนไม่ได้ — ลบแล้วเลือกขนาดใหม่ที่หน้าสินค้า")}</p>}
       </div>

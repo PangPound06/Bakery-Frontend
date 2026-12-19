@@ -1,6 +1,7 @@
 import { StatusChip } from "@/components/ds";
 import { BUFFET_PRICE_PER_PERSON, formatBaht, formatClock, roundStatusView, type Round } from "@/lib/dineIn";
 import { t } from "@/lib/i18n";
+import ItemNoteText from "@/components/orders/ItemNoteText";
 
 interface Props {
   rounds: Round[];
@@ -37,6 +38,7 @@ export default function BillRounds({ rounds, buffet, pax }: Props) {
                       {item.productName}
                       {item.selectedOption && <span className="text-muted"> · {item.selectedOption}</span>}
                       <span className="text-muted"> × {item.quantity}</span>
+                      <ItemNoteText note={item.note} />
                     </span>
                     <span className="flex-none font-semibold">
                       {buffet ? t("รวมในบุฟเฟต์") : formatBaht(item.price * item.quantity)}

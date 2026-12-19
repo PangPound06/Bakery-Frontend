@@ -1,6 +1,7 @@
 "use client";
 
 import { t } from "@/lib/i18n";
+import NoteField from "./NoteField";
 import { CAKE_SIZES, cakeSizeConfig, FRESH_MAX_QTY, formatPrice, type ProductDetailView } from "./shared";
 
 /**
@@ -31,6 +32,8 @@ export default function ClassicCard({
   blockOnline,
   adding,
   added,
+  note,
+  onNoteChange,
   onAddToCart,
   onBack,
 }: ProductDetailView) {
@@ -341,6 +344,12 @@ export default function ClassicCard({
                   </>
                 )}
               </button>
+
+              {!isOutOfStock && (
+                <div className="mt-4">
+                  <NoteField value={note} onChange={onNoteChange} />
+                </div>
+              )}
 
               <button
                 onClick={onBack}

@@ -100,6 +100,8 @@ export interface RoundItem {
   /** ราคาต่อหน่วยที่ server คิดตอนส่งรอบ */
   price: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
   image?: string | null;
 }
 

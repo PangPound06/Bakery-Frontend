@@ -51,6 +51,7 @@ export default function ProductDetail({
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  const [note, setNote] = useState("");
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
@@ -222,6 +223,7 @@ export default function ProductDetail({
             image: product.image,
             quantity: actualQuantity,
             selectedOption: optionLabel,
+            note: note.trim() || null,
           }),
         },
       );
@@ -229,6 +231,7 @@ export default function ProductDetail({
       if (response.ok) {
         // stock ยังไม่ถูกตัดตอนใส่ตะกร้า (ตัดตอนเริ่มจ่าย) — ไม่ลดตัวเลขบนหน้านี้ ให้ตรงกับหน้าตะกร้า
         setAdded(true);
+        setNote(""); // หมายเหตุเป็นของรายการที่เพิ่งเพิ่ม — ชิ้นถัดไปเริ่มว่าง
         window.dispatchEvent(new Event("cartUpdated"));
         setTimeout(() => setAdded(false), 2000);
       } else setError(data.error || t("เกิดข้อผิดพลาด"));
@@ -327,6 +330,8 @@ export default function ProductDetail({
     needsOption,
     cannotAdd,
     addLabel,
+    note,
+    onNoteChange: setNote,
     onAddToCart: handleAddToCart,
     onBack: () => router.back(),
   };

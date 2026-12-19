@@ -9,6 +9,8 @@ export interface OrderItem {
   /** จำนวน "ชิ้น" ที่สั่ง (เค้ก 1 ปอนด์ = 8) */
   quantity: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
   /** จำนวน "ชิ้น" ที่ถูกยกเลิกและคืนเงินไปแล้ว */
   cancelledQty?: number | null;
 }

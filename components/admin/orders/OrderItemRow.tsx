@@ -56,6 +56,9 @@ export default function OrderItemRow({ item, editable, refundable, onSaveQuantit
             คืนเงินแล้ว {cancelled}
           </span>
         )}
+        {item.note && (
+          <p className="text-xs text-gray-600 mt-0.5 break-words">หมายเหตุ: {item.note}</p>
+        )}
         {editing ? (
           <QuantityStepper value={quantity} unitPrice={item.price} onChange={setQuantity} />
         ) : (

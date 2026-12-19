@@ -10,6 +10,8 @@ export interface CartItem {
   image: string;
   stock: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
 }
 
 export interface CartResponse {

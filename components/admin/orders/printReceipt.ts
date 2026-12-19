@@ -17,7 +17,8 @@ export function printReceipt(order: Order, items: OrderItem[]) {
       const { active } = splitQty(item);
       if (active === 0) return "";
       const name = escapeHtml(item.productName + (item.selectedOption ? ` (${item.selectedOption})` : ""));
-      return `<div class="row"><span>${name}</span><span>x${active}</span><span>฿${(item.price * active).toLocaleString()}</span></div>`;
+      const note = item.note ? `<div style="font-size:11px;padding-left:4px">หมายเหตุ: ${escapeHtml(item.note)}</div>` : "";
+      return `<div class="row"><span>${name}</span><span>x${active}</span><span>฿${(item.price * active).toLocaleString()}</span></div>${note}`;
     })
     .join("");
 

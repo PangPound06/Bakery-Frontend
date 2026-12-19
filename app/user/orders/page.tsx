@@ -21,6 +21,7 @@ import { UserPageSkeleton } from "@/components/skeletons";
 import { ListRowsSkeleton } from "@/components/skeletons";
 import UserSidebar from "@/components/user/UserSidebar";
 import { canTrack, trackHref } from "@/lib/delivery";
+import ItemNoteText from "@/components/orders/ItemNoteText";
 
 interface OrderItem {
   id: number;
@@ -29,6 +30,8 @@ interface OrderItem {
   price: number;
   quantity: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
   /** จำนวนชิ้นที่ถูกยกเลิกไปแล้ว — backend ส่งมาใน itemToMap */
   cancelledQty?: number | null;
 }
@@ -747,6 +750,7 @@ export default function OrdersPage() {
                                 {isPound ? tIn("หน่วย", "ออเดอร์") : t("ชิ้น")}
                               </span>
                             )}
+                            <ItemNoteText note={item.note} className="mt-0.5" />
                             <p className="text-xs text-muted mt-0.5">
                               {allCancelled ? (
                                 t("ยกเลิกทั้งรายการแล้ว")
@@ -912,4 +916,4 @@ export default function OrdersPage() {
       )}
     </div>
   );
-}
+}

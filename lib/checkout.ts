@@ -13,6 +13,7 @@ export interface SummaryItem {
   productName: string;
   image: string | null;
   selectedOption: string | null;
+  note: string | null;
   unitPrice: number;
   quantity: number;
   lineTotal: number;

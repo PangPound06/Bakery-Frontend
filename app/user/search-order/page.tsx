@@ -7,6 +7,7 @@ import { paymentMethodLabel, paymentStatusBadge } from "@/lib/payment";
 import { t, dateLocale, tIn } from "@/lib/i18n";
 import { UserPageSkeleton } from "@/components/skeletons";
 import UserSidebar from "@/components/user/UserSidebar";
+import ItemNoteText from "@/components/orders/ItemNoteText";
 
 interface OrderItem {
   id?: number;
@@ -14,6 +15,8 @@ interface OrderItem {
   price: number;
   quantity: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
 }
 
 interface Order {
@@ -222,6 +225,7 @@ export default function SearchOrderPage() {
                                   {item.selectedOption}
                                 </span>
                               )}
+                              <ItemNoteText note={item.note} className="mt-0.5" />
                               <p className="text-xs text-muted mt-0.5">
                                 {t("฿")}{formatPrice(item.price)} × {item.quantity}{" "}
                                 {isPound ? tIn("หน่วย", "ออเดอร์") : t("ชิ้น")}

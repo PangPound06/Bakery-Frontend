@@ -2,6 +2,7 @@
 
 import { cx, QuantityStepper } from "@/components/ds";
 import { t } from "@/lib/i18n";
+import NoteField from "./NoteField";
 import { CAKE_SIZES, cakeSizeConfig, FRESH_MAX_QTY, formatPrice, LOW_STOCK_WARNING, type ProductDetailView } from "./shared";
 
 /**
@@ -34,6 +35,8 @@ export default function CompactCard({
   added,
   cannotAdd,
   addLabel,
+  note,
+  onNoteChange,
   onAddToCart,
 }: ProductDetailView) {
   return (
@@ -157,6 +160,11 @@ export default function CompactCard({
                 ? t("(สูงสุด {FRESH_MAX_QTY} {unit})", { FRESH_MAX_QTY: FRESH_MAX_QTY, unit: unit })
                 : t("(สูงสุด {maxQuantity} ออเดอร์)", { maxQuantity: maxQuantity })}
             </p>
+          )}
+          {!isOutOfStock && (
+            <div className="mt-2">
+              <NoteField value={note} onChange={onNoteChange} />
+            </div>
           )}
         </div>
       </div>

@@ -5,6 +5,8 @@ export interface OrderItem {
   price: number;
   quantity: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
 }
 
 export interface Order {

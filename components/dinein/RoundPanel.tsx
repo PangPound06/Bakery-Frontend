@@ -7,6 +7,7 @@ import { BUFFET_MINUTES, formatBaht, MAX_NOTE_LENGTH } from "@/lib/dineIn";
 import type { CartItem } from "@/types/cart";
 import { rowCanIncrease } from "./menu";
 import { t } from "@/lib/i18n";
+import ItemNoteText from "@/components/orders/ItemNoteText";
 
 interface Props {
   roundNo: number;
@@ -85,6 +86,7 @@ export default function RoundPanel({
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold break-words">{item.productName}</span>
                   {detail && <span className="block text-[13px] text-faint">{detail}</span>}
+                  <ItemNoteText note={item.note} tone="dark" />
                 </span>
                 {pound ? (
                   // เค้กปอนด์เปลี่ยนจำนวนไม่ได้ (นับเป็นชิ้นใน stock) — เอาออกแล้วเลือกใหม่

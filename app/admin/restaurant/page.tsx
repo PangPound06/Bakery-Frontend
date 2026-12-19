@@ -12,6 +12,8 @@ interface OrderItem {
   price: number;
   quantity: number;
   selectedOption?: string | null;
+  /** หมายเหตุของลูกค้าต่อรายการ (null = ไม่มี) */
+  note?: string | null;
   image?: string;
 }
 
@@ -758,6 +760,9 @@ export default function AdminRestaurantPage() {
                             <span className="inline-block px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full mt-0.5">
                               {item.selectedOption}
                             </span>
+                          )}
+                          {item.note && (
+                            <p className="text-xs text-gray-600 mt-0.5 break-words">หมายเหตุ: {item.note}</p>
                           )}
                           <p className="text-xs text-gray-500 mt-0.5">
                             ฿{formatPrice(item.price)} × {item.quantity}

@@ -29,6 +29,9 @@ export const cakeSizeConfig: Record<CakeSize, { label: string; deduct: number; m
   "2lb": { label: "2 ปอนด์ (16 ชิ้น)", deduct: 16, multiplier: 16 },
 };
 
+/** หมายเหตุต่อสินค้ายาวได้เท่านี้ (เท่าคอลัมน์ note ฝั่ง server) */
+export const ITEM_NOTE_MAX = 200;
+
 /** สินค้าทำสด (สต็อก 9999) สั่งได้สูงสุดเท่านี้ต่อครั้ง */
 export const FRESH_MAX_QTY = 10;
 
@@ -67,6 +70,9 @@ export interface ProductDetailView {
   needsOption: boolean;
   cannotAdd: boolean;
   addLabel: string;
+  /** หมายเหตุถึงร้านของรายการนี้ — ส่งไปพร้อมตอนเพิ่มลงตะกร้า */
+  note: string;
+  onNoteChange: (note: string) => void;
   onAddToCart: () => void;
   onBack: () => void;
 }

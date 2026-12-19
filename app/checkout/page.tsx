@@ -27,6 +27,7 @@ import type { Fulfillment } from "@/lib/receive";
 import { useStoreStatus } from "@/lib/useStoreStatus";
 import { t } from "@/lib/i18n";
 import { CheckoutSkeleton } from "@/components/skeletons";
+import ItemNoteText from "@/components/orders/ItemNoteText";
 
 /**
  * หน้าชำระเงินออนไลน์ — ทุกอย่างจบในเว็บเรา ไม่ redirect ออกไปหา Stripe
@@ -472,8 +473,9 @@ function CheckoutInner() {
 
             <Section title={t("รายการสินค้า · {itemCount} ชิ้น", { itemCount: itemCount })}>
               <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
-                {summary?.items.map((item) => (
-                  <li key={`${item.productId}-${item.selectedOption ?? ""}`} className="flex items-center gap-3.5">
+                {summary?.items.map((item, i) => (
+                  // สินค้าเดียวกันแต่หมายเหตุต่างกันเป็นคนละแถว — ใส่ลำดับใน key กันซ้ำ
+                  <li key={`${i}-${item.productId}-${item.selectedOption ?? ""}`} className="flex items-center gap-3.5">
                     <span className="size-14 flex-none overflow-hidden rounded-[14px] bg-sand">
                       {item.image && (
                         // รูปสินค้ามาจากหลายโดเมน (ตั้งค่าใน admin) — ใช้ img ธรรมดา
@@ -485,6 +487,7 @@ function CheckoutInner() {
                       <span className="block text-sm text-muted">
                         {[item.selectedOption, `× ${item.quantity}`].filter(Boolean).join(" · ")}
                       </span>
+                      <ItemNoteText note={item.note} />
                     </span>
                     <span className="flex-none font-semibold">{formatBaht(item.lineTotal)}</span>
                   </li>
