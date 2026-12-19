@@ -2,12 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
-/** แบบการสั่งที่ลูกค้าเลือกล่าสุดจากหน้า "วันนี้สั่งแบบไหนดี" หรือทางลัดหน้าแรก */
-export type OrderChoice = "online" | "dine" | "reserve";
+/** แบบการสั่งที่ลูกค้าเลือกล่าสุด (สั่งกลับบ้าน / ทานที่ร้าน) — การจองโต๊ะไม่นับเป็นแบบการสั่ง */
+export type OrderChoice = "online" | "dine";
 
 const KEY = "lastOrderChoice";
 const CHANGED = "orderChoiceChanged";
-const CHOICES: readonly OrderChoice[] = ["online", "dine", "reserve"];
+const CHOICES: readonly OrderChoice[] = ["online", "dine"];
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener("storage", onChange);

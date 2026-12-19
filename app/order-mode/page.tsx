@@ -160,7 +160,6 @@ export default function OrderModePage() {
               title={t("จองโต๊ะล่วงหน้า")}
               description={t("เลือกวัน เวลา และจำนวนคน")}
               href="/reservation"
-              onClick={() => rememberOrderChoice("reserve")}
             />
           </div>
         ) : (

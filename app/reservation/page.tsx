@@ -12,6 +12,7 @@ import {
 import { t } from "@/lib/i18n";
 import { SkeletonRegion } from "@/components/ds";
 import { ListRowsSkeleton } from "@/components/skeletons";
+import PageHeader from "@/components/layout/PageHeader";
 
 const TABLES = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
@@ -229,34 +230,13 @@ export default function ReservationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-warn-bg pb-16">
-      {/* ── Page Header ── */}
-      <div className="bg-white border-b border-line px-4 py-5">
-        <div className="max-w-5xl mx-auto flex items-center gap-3">
-          {/* ✅ ปุ่มย้อนกลับ */}
-          <button
-            type="button"
-            onClick={() => router.back()}
-            aria-label={t("ย้อนกลับ")}
-            className="w-10 h-10 flex items-center justify-center rounded-full text-brick hover:bg-warn-bg active:bg-warn-soft transition-colors shrink-0"
-          >
-            <i className="fa-solid fa-chevron-left text-lg" />
-          </button>
-
-          {/* ── Title ── */}
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl font-bold text-ink">
-              <i className="fa-solid fa-calendar-check mr-2 text-brick" />
-              {t("จองโต๊ะอาหาร")}
-            </h1>
-            <p className="text-sm text-muted mt-0.5">
-              {t("เลือกโต๊ะ วัน และเวลาที่ต้องการ")}
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-cream pb-16">
+      {/* หัวหน้าแบบเดียวกับหน้าอื่นของลูกค้า (เช่น การจองคิว) */}
+      <div className="max-w-5xl mx-auto px-4 pt-8">
+        <PageHeader title={t("จองโต๊ะอาหาร")} sub={t("เลือกโต๊ะ วัน และเวลาที่ต้องการ")} backHref="/" backLabel={t("ย้อนกลับ")} />
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="max-w-5xl mx-auto px-4 pt-5 pb-6 sm:pt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* ─────────────────── ฟอร์มจองโต๊ะ ─────────────────── */}
         <div className="bg-white rounded-2xl shadow-sm border border-line p-6">
           <h2 className="text-lg font-semibold text-ink mb-5">

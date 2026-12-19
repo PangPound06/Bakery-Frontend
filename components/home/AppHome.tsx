@@ -12,7 +12,7 @@ import type { Category, Product } from "@/types/product";
 import HomeCarousel, { type Slide } from "./HomeCarousel";
 import { t } from "@/lib/i18n";
 import NotificationBell from "@/components/notifications/NotificationBell";
-import { rememberOrderChoice, useOrderChoice, type OrderChoice } from "@/lib/orderChoice";
+import { useOrderChoice, type OrderChoice } from "@/lib/orderChoice";
 
 const HERO = {
   food: "/images/hero/Food.jpg",
@@ -102,9 +102,9 @@ export default function AppHome({ products, categories, popular }: Props) {
   const router = useRouter();
   // ทักด้วยชื่อแรกของผู้ใช้ (ไม่ได้ login = ทักเฉย ๆ)
   const firstName = displayNameOf(useStoredUser()).split(/\s+/)[0] ?? "";
-  // ทางลัดแบบการสั่ง: แสดงสองแบบที่ยังไม่ได้เลือกล่าสุด (ยังไม่เคยเลือก = สั่งกลับบ้าน + ทานที่ร้าน)
+  // ทางลัด: ยังไม่เคยเลือก = สั่งกลับบ้าน + ทานที่ร้าน · เลือกแบบไหนไปแล้ว = แบบที่เหลือ + จองโต๊ะ
   const lastChoice = useOrderChoice();
-  const modeTiles = MODE_TILES.filter((tile) => tile.choice !== (lastChoice ?? "reserve"));
+  const modeTiles = MODE_TILES.filter((tile) => tile.id !== (lastChoice ?? "reserve"));
   const reorder = useReorder(products);
   const [query, setQuery] = useState("");
 
@@ -218,7 +218,7 @@ export default function AppHome({ products, categories, popular }: Props) {
 
         <nav aria-label={t("แบบการสั่ง")} className="grid grid-cols-2 gap-3 md:gap-4">
           {modeTiles.map((tile) => (
-            <ModeTile key={tile.choice} {...tile} />
+            <ModeTile key={tile.id} {...tile} />
           ))}
         </nav>
 
@@ -286,27 +286,25 @@ export default function AppHome({ products, categories, popular }: Props) {
 }
 
 interface ModeTileProps {
-  choice: OrderChoice;
+  id: OrderChoice | "reserve";
   href: string;
   title: string;
   sub: string;
   icon: "bag" | "table" | "calendar";
 }
 
-/** ทางเข้าแบบการสั่งทั้งสามแบบ — หน้าแรกแสดงสองใบ (ตัดแบบที่เลือกล่าสุดออก) */
+/** ทางลัดทั้งสามใบ — หน้าแรกแสดงสองใบ */
 const MODE_TILES: ModeTileProps[] = [
-  { choice: "online", href: "/order-mode?step=online", title: "สั่งกลับบ้าน", sub: "จัดส่ง หรือมารับที่ร้าน", icon: "bag" },
-  { choice: "dine", href: "/order-mode?step=dine", title: "ทานที่ร้าน", sub: "เลือกโต๊ะ แล้วสั่งเป็นรอบ", icon: "table" },
-  { choice: "reserve", href: "/reservation", title: "จองโต๊ะ", sub: "เลือกวัน เวลา จำนวนคน", icon: "calendar" },
+  { id: "online", href: "/order-mode?step=online", title: "สั่งกลับบ้าน", sub: "จัดส่ง หรือมารับที่ร้าน", icon: "bag" },
+  { id: "dine", href: "/order-mode?step=dine", title: "ทานที่ร้าน", sub: "เลือกโต๊ะ แล้วสั่งเป็นรอบ", icon: "table" },
+  { id: "reserve", href: "/reservation", title: "จองโต๊ะ", sub: "เลือกวัน เวลา จำนวนคน", icon: "calendar" },
 ];
 
-/** ทางเข้าแบบการสั่ง — หน้าตาเหมือนกันทุกใบ (การ์ดขาว ไอคอนพื้นส้มอ่อน)
- *  สั่งกลับบ้าน/ทานที่ร้านจำแบบที่เลือกตอนเริ่มสั่งจริงในหน้า order-mode · จองโต๊ะจำตอนกด */
-function ModeTile({ choice, href, title, sub, icon }: ModeTileProps) {
+/** ทางลัดหน้าแรก — หน้าตาเหมือนกันทุกใบ (การ์ดขาว ไอคอนพื้นส้มอ่อน) */
+function ModeTile({ href, title, sub, icon }: ModeTileProps) {
   return (
     <Link
       href={href}
-      onClick={choice === "reserve" ? () => rememberOrderChoice("reserve") : undefined}
       className="flex min-h-[68px] items-center gap-3 rounded-[22px] border border-line bg-white p-3.5 text-ink transition-transform hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick motion-safe:hover:-translate-y-0.5 md:min-h-[84px] md:p-4"
     >
       <span className="flex size-10 flex-none items-center justify-center rounded-[14px] bg-warn-soft text-warn-ink">
