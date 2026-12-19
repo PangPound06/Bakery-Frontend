@@ -973,6 +973,6 @@ export const EN: Record<string, string> = {
   "ดูเมนูก่อน": "Browse the menu first",
   "เข้าสู่ระบบแล้วจะพากลับไปหน้าที่คุณค้างไว้": "After signing in, we'll take you back to where you were",
   "กลับไปเลือกแบบการสั่ง": "Back to order options",
-  "หมายเหตุถึงร้าน (ไม่บังคับ)": "Note to the shop (optional)",
   "เช่น ไม่หวาน, ใส่กล่องของขวัญ": "e.g. less sweet, gift box",
+  "ชั่วโมง": "Hour",
 };
