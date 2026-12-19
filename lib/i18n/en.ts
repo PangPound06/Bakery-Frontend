@@ -990,4 +990,9 @@ export const EN: Record<string, string> = {
   "เอา {name} ออก": "Remove {name}",
   "ล้างรายการในรอบนี้?": "Clear this round?",
   "ทุกรายการที่ยังไม่ได้ส่งเข้าครัวจะถูกเอาออก (รอบที่ส่งไปแล้วไม่ถูกแตะ)": "All items not yet sent to the kitchen will be removed (sent rounds are not affected)",
+  "ส่งรอบที่ {roundNo} เข้าครัว?": "Send round {roundNo} to the kitchen?",
+  "{count} รายการจะถูกส่งให้ครัวเริ่มทำทันที ส่งแล้วแก้ไขหรือเอาออกเองไม่ได้": "{count} items will go to the kitchen right away. You can't edit or remove them after sending.",
+  "ส่งเข้าครัว": "Send to kitchen",
+  "เอาออกจากรอบนี้?": "Remove from this round?",
+  "{name} จะถูกเอาออกจากรอบที่ยังไม่ได้ส่ง": "{name} will be removed from the unsent round",
 };

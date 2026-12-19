@@ -33,8 +33,9 @@ export default function DineInCartPage() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [toast, setToast] = useState("");
-  const [confirmClear, setConfirmClear] = useState(false);
-  const closeConfirm = useCallback(() => setConfirmClear(false), []);
+  // กล่องถามยืนยันก่อนทำสิ่งที่ย้อนไม่ได้ (เอารายการออก / ล้างรอบ / ส่งเข้าครัว)
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const closeConfirm = useCallback(() => setConfirm(null), []);
 
   useEffect(() => {
     if (!toast) return;
@@ -50,15 +51,13 @@ export default function DineInCartPage() {
     void round.setQuantity(item, quantity);
   };
 
-  const remove = (item: Parameters<typeof round.remove>[0]) => {
+  const confirmAction = () => {
+    if (!confirm) return;
+    setConfirm(null);
     setSendError("");
-    void round.remove(item);
-  };
-
-  const clearAll = () => {
-    setConfirmClear(false);
-    setSendError("");
-    void round.clearAll();
+    if (confirm.kind === "item") void round.remove(confirm.item);
+    else if (confirm.kind === "all") void round.clearAll();
+    else void send();
   };
 
   const send = async () => {
@@ -137,9 +136,9 @@ export default function DineInCartPage() {
                 sending={sending}
                 error={sendError || round.error}
                 onQuantity={onQuantity}
-                onRemove={remove}
-                onClearAll={() => setConfirmClear(true)}
-                onSend={send}
+                onRemove={(item) => setConfirm({ kind: "item", item })}
+                onClearAll={() => setConfirm({ kind: "all" })}
+                onSend={() => setConfirm({ kind: "send" })}
               />
             </div>
             <aside className="flex w-full min-w-0 flex-col gap-3.5 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_340px]" aria-label={t("รอบที่ส่งแล้ว")}>
@@ -153,22 +152,49 @@ export default function DineInCartPage() {
       </main>
 
       <Dialog
-        open={confirmClear}
+        open={confirm !== null}
         onClose={closeConfirm}
-        title={t("ล้างรายการในรอบนี้?")}
+        title={confirmText(confirm, roundNo).title}
         footer={
           <>
             <Button variant="secondary" onClick={closeConfirm}>
               {t("ยังก่อน")}
             </Button>
-            <Button variant="dangerSolid" onClick={clearAll}>
-              {t("ล้างทั้งหมด")}
+            <Button variant={confirm?.kind === "send" ? "primary" : "dangerSolid"} onClick={confirmAction}>
+              {confirmText(confirm, roundNo).action}
             </Button>
           </>
         }
       >
-        <p className="m-0 text-[15px] text-subtle">{t("ทุกรายการที่ยังไม่ได้ส่งเข้าครัวจะถูกเอาออก (รอบที่ส่งไปแล้วไม่ถูกแตะ)")}</p>
+        <p className="m-0 text-[15px] text-subtle">{confirmText(confirm, roundNo, round.items.reduce((n, i) => n + i.quantity, 0)).body}</p>
       </Dialog>
     </div>
   );
+}
+
+type RoundItem = ReturnType<typeof useRoundCart>["items"][number];
+
+type Confirm = { kind: "item"; item: RoundItem } | { kind: "all" } | { kind: "send" };
+
+/** ข้อความในกล่องถามยืนยันของแต่ละการกระทำ */
+function confirmText(confirm: Confirm | null, roundNo: number, count = 0) {
+  if (confirm?.kind === "send") {
+    return {
+      title: t("ส่งรอบที่ {roundNo} เข้าครัว?", { roundNo }),
+      body: t("{count} รายการจะถูกส่งให้ครัวเริ่มทำทันที ส่งแล้วแก้ไขหรือเอาออกเองไม่ได้", { count }),
+      action: t("ส่งเข้าครัว"),
+    };
+  }
+  if (confirm?.kind === "item") {
+    return {
+      title: t("เอาออกจากรอบนี้?"),
+      body: t("{name} จะถูกเอาออกจากรอบที่ยังไม่ได้ส่ง", { name: confirm.item.productName }),
+      action: t("เอาออก"),
+    };
+  }
+  return {
+    title: t("ล้างรายการในรอบนี้?"),
+    body: t("ทุกรายการที่ยังไม่ได้ส่งเข้าครัวจะถูกเอาออก (รอบที่ส่งไปแล้วไม่ถูกแตะ)"),
+    action: t("ล้างทั้งหมด"),
+  };
 }
