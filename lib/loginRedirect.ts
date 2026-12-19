@@ -34,16 +34,9 @@ export function takeNextFromGoogle(): string | null {
   return target;
 }
 
-/** จอเล็กกว่านี้ (Tailwind xl) = มือถือ/iPad ที่ใช้แถบนำทางแบบแอป */
-const DESKTOP_MIN_WIDTH = 1280;
-
 /**
- * ปลายทางหลังเข้าสู่ระบบของลูกค้า (เดิมคือ /order-mode)
- *  - มือถือ/iPad → หน้าแรกเลย (เลือกสั่งกลับบ้าน/ทานที่ร้านจากทางลัดบนหน้าแรก)
- *  - จอคอม → หน้าเลือกแบบการสั่ง ติด ?from=login ให้หน้านั้นซ่อนปุ่มย้อนกลับ และเลือกเสร็จแล้วพาไปหน้าแรก
+ * ปลายทางหลังเข้าสู่ระบบของลูกค้า (เดิมคือ /order-mode) — ทุกขนาดจอไปหน้าเลือกแบบการสั่ง
+ * ติด ?from=login ให้หน้านั้นซ่อนปุ่มย้อนกลับ และเลือกเสร็จแล้วพาไปหน้าแรก
  * ปลายทางอื่น (เช่น ?next= ของหน้าที่ค้างไว้, หน้าแอดมิน) ไม่เปลี่ยน
  */
-export const afterLoginHref = (href: string): string => {
-  if (href !== "/order-mode") return href;
-  return window.innerWidth < DESKTOP_MIN_WIDTH ? "/" : "/order-mode?from=login";
-};
+export const afterLoginHref = (href: string): string => (href === "/order-mode" ? "/order-mode?from=login" : href);
