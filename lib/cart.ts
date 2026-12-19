@@ -18,16 +18,10 @@ export const currentCartMode = (): CartMode => (getOrderMode() === "dinein" ? "d
 export const cartUrl = (path = "", mode: CartMode = currentCartMode()) =>
   `${process.env.NEXT_PUBLIC_API_URL}/api/cart${path}?mode=${mode}`;
 
-/** หน้าตะกร้าของแต่ละโหมด — ทานในร้าน: ตะกร้า = รอบที่กำลังสั่ง (เลือกเมนูที่ /dine-in) */
+/** หน้าตะกร้าของแต่ละโหมด — ทานในร้าน: ตะกร้า = รอบที่กำลังสั่ง (เลือกเมนูที่ /menu เหมือนออนไลน์) */
 export const CART_PAGE: Record<CartMode, string> = {
   online: "/cart",
   dinein: "/dine-in/round",
-};
-
-/** หน้าเมนูของแต่ละโหมด — ทานในร้านใช้เมนูของโต๊ะ (เช็กเวลาบุฟเฟต์/จำนวนก่อนเพิ่ม) */
-export const MENU_PAGE: Record<CartMode, string> = {
-  online: "/menu",
-  dinein: "/dine-in",
 };
 
 /** ตะกร้าเปลี่ยน (เพิ่ม/แก้/ลบ/ล้าง/จ่ายแล้ว) — ตัวเลขบนแถบนำทางฟัง event นี้ */

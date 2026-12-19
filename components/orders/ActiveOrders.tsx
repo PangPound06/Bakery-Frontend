@@ -180,7 +180,7 @@ function DineInSummary() {
               {t("โต๊ะ")} {table} · {rounds.length} {t("รอบ")}
             </p>
           </div>
-          <ButtonLink href={atThisTable ? "/dine-in" : "/order-mode"} variant="primaryOnDark" size="sm" className="flex-none">
+          <ButtonLink href={atThisTable ? "/menu" : "/order-mode"} variant="primaryOnDark" size="sm" className="flex-none">
             {t("ไปที่โต๊ะ")}
           </ButtonLink>
         </div>

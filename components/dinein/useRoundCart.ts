@@ -5,7 +5,6 @@ import { authHeaders } from "@/lib/auth";
 import { cartUrl, notifyCartUpdated } from "@/lib/cart";
 import { UnauthorizedError } from "@/lib/dineIn";
 import type { CartItem, CartResponse } from "@/types/cart";
-import type { MenuChoice, MenuProduct } from "./menu";
 import { t } from "@/lib/i18n";
 
 /**
@@ -74,26 +73,6 @@ export function useRoundCart(onUnauthorized: () => void) {
     [load, onUnauthorized],
   );
 
-  const add = useCallback(
-    (product: MenuProduct, choice: MenuChoice) =>
-      run(() =>
-        fetch(cartUrl("/add", "dinein"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json", ...authHeaders() },
-          body: JSON.stringify({
-            productId: product.id,
-            name: product.name,
-            price: choice.unitPrice,
-            category: product.category,
-            image: product.image,
-            quantity: choice.pieces,
-            selectedOption: choice.optionLabel,
-          }),
-        }),
-      ),
-    [run],
-  );
-
   /** ตั้งจำนวนใหม่ (สินค้าที่ไม่ใช่เค้กปอนด์ — 1 หน่วย = 1 ชิ้น) / 0 = เอาออก */
   const setQuantity = useCallback(
     (item: CartItem, quantity: number) =>
@@ -111,5 +90,5 @@ export function useRoundCart(onUnauthorized: () => void) {
 
   const remove = useCallback((item: CartItem) => setQuantity(item, 0), [setQuantity]);
 
-  return { items, subtotal, loaded, busy, error, clearError: () => setError(""), reload: load, add, setQuantity, remove };
+  return { items, subtotal, loaded, busy, error, clearError: () => setError(""), reload: load, setQuantity, remove };
 }

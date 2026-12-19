@@ -29,7 +29,7 @@ export default function DineInBar() {
       {timer && <BuffetTimerChip timer={timer} tone="light" />}
       <span className="flex gap-2">
         <Link
-          href="/dine-in"
+          href="/menu"
           className="flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-cream shadow-lg transition-colors hover:bg-ink-soft"
         >
           <span className="rounded-full bg-apricot px-2 py-0.5 text-ink">{t("โต๊ะ")} {tableNo}</span>

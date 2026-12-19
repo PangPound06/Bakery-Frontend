@@ -164,7 +164,7 @@ export default function DineInBillPage() {
           ) : rounds.length === 0 ? (
             <div className="flex flex-col items-start gap-4 rounded-[28px] border border-line bg-white p-7">
               <p className="m-0 text-lg">{t("ยังไม่ได้ส่งรายการเข้าครัว")}</p>
-              <ButtonLink href="/dine-in" variant="secondary">
+              <ButtonLink href="/menu" variant="secondary">
                 {t("ไปเลือกเมนู")}
               </ButtonLink>
             </div>
@@ -177,7 +177,7 @@ export default function DineInBillPage() {
                 </p>
               )}
               {canOrderMore && (
-                <ButtonLink href="/dine-in" variant="secondary" className="mt-4.5">
+                <ButtonLink href="/menu" variant="secondary" className="mt-4.5">
                   {t("+ สั่งเพิ่ม")}
                 </ButtonLink>
               )}

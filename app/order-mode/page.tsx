@@ -134,14 +134,14 @@ export default function OrderModePage() {
     setLeaving(true);
     rememberOrderChoice("dine");
     saveDineSelection({ tableNo: String(table), dineType, pax: dineType === "buffet" ? pax : 1 });
-    router.push(fromLogin ? "/" : "/dine-in");
+    router.push(fromLogin ? "/" : "/menu");
   };
 
   const resumeMeal = (meal: OpenMeal) => {
     setLeaving(true);
     rememberOrderChoice("dine");
     saveDineSelection({ ...meal, pax: parsePax(localStorage.getItem(DINE_KEYS.pax)) });
-    router.push(fromLogin ? "/" : "/dine-in");
+    router.push(fromLogin ? "/" : "/menu");
   };
 
   return (
