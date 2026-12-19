@@ -11,14 +11,14 @@ import { t } from "@/lib/i18n";
 /**
  * ป้ายโต๊ะระหว่างทานที่ร้าน (จอคอมลอยมุมขวาบน มือถือ/iPad อยู่บนสุดของหน้า) — บอกโต๊ะ เวลาบุฟเฟต์ และพากลับไปหน้าสั่ง/เช็กบิล
  *
- * ซ่อนในหน้า /dine-in* (มีแถบของตัวเองแล้ว) และหน้า admin
+ * ซ่อนในหน้าเช็กบิล (/dine-in/bill มีโต๊ะและเวลาบนหัวหน้าเอง) และหน้า admin
  */
 export default function DineInBar() {
   const pathname = usePathname() ?? "";
   const isDineIn = useOrderMode() === "dinein";
   const tableNo = useStoredValue(DINE_KEYS.table);
   const isBuffet = useStoredValue(DINE_KEYS.type) === "buffet";
-  const hidden = !isDineIn || !tableNo || pathname.startsWith("/admin") || pathname.startsWith("/dine-in");
+  const hidden = !isDineIn || !tableNo || pathname.startsWith("/admin") || pathname.startsWith("/dine-in/bill");
   const timer = useBuffetTimer(!hidden && isBuffet, tableNo);
 
   if (hidden) return null;

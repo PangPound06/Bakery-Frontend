@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ds";
-import { CART_PAGE } from "@/lib/cart";
+import { CART_PAGE, MENU_PAGE } from "@/lib/cart";
 import { useLoggedIn } from "@/lib/useStoredUser";
 import { loginHref } from "@/lib/loginRedirect";
 import { useOrderMode } from "@/lib/useOrderMode";
@@ -63,15 +63,16 @@ export default function AppNav() {
   const loggedIn = useLoggedIn();
   const cart = useCartCount(mode, pathname);
 
-  const onCart = startsWith(pathname, "/cart") || startsWith(pathname, "/checkout") || pathname === "/dine-in";
+  const onCart = startsWith(pathname, "/cart") || startsWith(pathname, "/checkout") || startsWith(pathname, "/dine-in/round");
   const onOrders = startsWith(pathname, "/user/orders") || startsWith(pathname, "/dine-in/bill");
   const onAccount =
     !onOrders && (startsWith(pathname, "/user") || startsWith(pathname, "/login") || startsWith(pathname, "/register"));
-  const onMenu = pathname === "/menu" || (pathname !== "/" && !NON_MENU_PREFIXES.some((p) => startsWith(pathname, p)));
+  const onMenu =
+    pathname === "/menu" || pathname === "/dine-in" || (pathname !== "/" && !NON_MENU_PREFIXES.some((p) => startsWith(pathname, p)));
 
   const tabs: Tab[] = [
     { key: "home", label: t("หน้าแรก"), href: "/", icon: "home", active: pathname === "/" },
-    { key: "menu", label: t("เมนู"), href: "/menu", icon: "menu", active: onMenu },
+    { key: "menu", label: t("เมนู"), href: MENU_PAGE[mode], icon: "menu", active: onMenu },
     { key: "cart", label: t("ตะกร้า"), href: cartHref, icon: "cart", active: onCart, badge: cart.items },
     { key: "orders", label: t("ออเดอร์"), href: loggedIn ? "/user/orders" : loginHref("/user/orders"), icon: "orders", active: onOrders },
     { key: "account", label: t("บัญชี"), href: loggedIn ? "/user" : "/login", icon: "account", active: onAccount },

@@ -6,11 +6,10 @@ import PaymentPanel from "@/components/checkout/PaymentPanel";
 import BillRounds, { billTotalOf } from "@/components/dinein/BillRounds";
 import BuffetTimerChip from "@/components/dinein/BuffetTimerChip";
 import CheckoutBox, { type BillMethod } from "@/components/dinein/CheckoutBox";
-import { dineTypeLabel } from "@/components/dinein/DineInTopBar";
 import { useDineSession } from "@/components/dinein/useDineSession";
 import { authHeaders } from "@/lib/auth";
 import { useBuffetTimer } from "@/lib/diningSession";
-import { BUFFET_MINUTES, endDineSession, formatBaht, isRoundDone } from "@/lib/dineIn";
+import { BUFFET_MINUTES, dineTypeLabel, endDineSession, formatBaht, isRoundDone } from "@/lib/dineIn";
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import { pollPaymentStatus } from "@/lib/paymentStatus";
 import { t } from "@/lib/i18n";
@@ -148,7 +147,7 @@ export default function DineInBillPage() {
       <main className="mx-auto flex max-w-[1180px] flex-wrap items-start gap-8 px-4 pt-8 pb-28 sm:px-6 lg:pt-12 lg:pb-24">
         <section className="min-w-0 flex-[999_1_520px]" aria-labelledby="bill-title">
           <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-            {shownTable && <span className="rounded-full bg-ink px-3.5 py-1.5 font-bold text-cream">{t("โต๊ะ")} {shownTable}</span>}
+            {shownTable && <span className="rounded-full bg-apricot px-3.5 py-1.5 font-bold text-ink">{t("โต๊ะ")} {shownTable}</span>}
             {!paid && <span className="text-sm text-muted">{dineTypeLabel(dineType, pax)} {t("· อัปเดตอัตโนมัติ")}</span>}
             {timer && <BuffetTimerChip timer={timer} tone="light" />}
           </div>
@@ -301,8 +300,8 @@ export default function DineInBillPage() {
 
 function Waiting({ text }: { text: string }) {
   return (
-    <div role="status" className="flex flex-col items-center gap-4 rounded-[32px] bg-ink px-6 py-14 text-center text-cream">
-      <Spinner className="size-8 text-apricot" />
+    <div role="status" className="flex flex-col items-center gap-4 rounded-[28px] border border-line bg-white px-6 py-14 text-center">
+      <Spinner className="size-8 text-brick" />
       <p className="m-0">{text}</p>
     </div>
   );

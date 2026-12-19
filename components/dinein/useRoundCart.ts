@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authHeaders } from "@/lib/auth";
-import { cartUrl } from "@/lib/cart";
+import { cartUrl, notifyCartUpdated } from "@/lib/cart";
 import { UnauthorizedError } from "@/lib/dineIn";
 import type { CartItem, CartResponse } from "@/types/cart";
 import type { MenuChoice, MenuProduct } from "./menu";
@@ -60,6 +60,7 @@ export function useRoundCart(onUnauthorized: () => void) {
           return false;
         }
         await load();
+        notifyCartUpdated(); // ตัวเลขตะกร้าบนแถบนำทางอัปเดตตาม
         return true;
       } catch (e) {
         if (e instanceof UnauthorizedError) onUnauthorized();

@@ -35,6 +35,10 @@ function range(from: number, to: number) {
 
 export type DineType = "alacarte" | "buffet";
 
+/** ป้ายประเภทการทาน เช่น "บุฟเฟต์ 4 คน" / "A la carte" */
+export const dineTypeLabel = (dineType: DineType, pax: number) =>
+  dineType === "buffet" ? t("บุฟเฟต์ {pax} คน", { pax: pax }) : "A la carte";
+
 export const DINE_KEYS = {
   mode: "orderMode",
   table: "tableNo",

@@ -979,4 +979,10 @@ export const EN: Record<string, string> = {
   "เลือกเวลา": "Choose a time",
   "เวลาที่จอง": "Booking time",
   "เวลาเต็มทั้งวัน — ลองเลือกวันหรือโต๊ะอื่น": "Fully booked — try another date or table",
+  "โต๊ะ {tableNo} · {type} · รอบที่ {roundNo}": "Table {tableNo} · {type} · Round {roundNo}",
+  "เลือกเมนูแล้วกด + เพื่อใส่ในรอบที่ {roundNo}": "Pick dishes and tap + to add them to round {roundNo}",
+  "+ เลือกเมนูเพิ่ม": "+ Add more dishes",
+  "รอบที่ส่งแล้ว": "Sent rounds",
+  "เพิ่ม {name} ลงตะกร้าแล้ว": "Added {name} to your cart",
+  "หมดเวลาสั่งบุฟเฟต์แล้ว สั่งเพิ่มไม่ได้ · เช็กบิลได้ตามปกติ": "Buffet time is up — no more orders, but you can still check the bill",
 };

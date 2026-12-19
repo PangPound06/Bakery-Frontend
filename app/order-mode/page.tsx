@@ -126,7 +126,7 @@ export default function OrderModePage() {
     setLeaving(true);
     rememberOrderChoice("online");
     switchToOnline();
-    router.push("/menu");
+    router.push(fromLogin ? "/" : "/menu"); // เพิ่งเข้าสู่ระบบ → เริ่มที่หน้าแรก
   };
 
   const startDineIn = () => {
@@ -134,14 +134,14 @@ export default function OrderModePage() {
     setLeaving(true);
     rememberOrderChoice("dine");
     saveDineSelection({ tableNo: String(table), dineType, pax: dineType === "buffet" ? pax : 1 });
-    router.push("/dine-in");
+    router.push(fromLogin ? "/" : "/dine-in");
   };
 
   const resumeMeal = (meal: OpenMeal) => {
     setLeaving(true);
     rememberOrderChoice("dine");
     saveDineSelection({ ...meal, pax: parsePax(localStorage.getItem(DINE_KEYS.pax)) });
-    router.push("/dine-in");
+    router.push(fromLogin ? "/" : "/dine-in");
   };
 
   return (

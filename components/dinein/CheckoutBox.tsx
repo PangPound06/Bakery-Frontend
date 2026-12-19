@@ -26,30 +26,25 @@ interface Props {
   onCheck: () => void;
 }
 
-/** กล่องพื้นมืด "เช็กบิล" — เลือกวิธีชำระแล้วกดเช็กบิล (ปุ่มหลักของหน้า) */
+/** การ์ด "เช็กบิล" — หน้าตาเดียวกับส่วนเลือกวิธีชำระของ checkout ออนไลน์ · เลือกวิธีชำระแล้วกดเช็กบิล (ปุ่มหลักของหน้า) */
 export default function CheckoutBox({ total, cooking, empty, method, onMethod, onCheck }: Props) {
   const locked = cooking > 0 || empty;
   const label = empty ? t("ยังไม่มีรายการ") : cooking > 0 ? t("รอครัวอีก {cooking} รอบ", { cooking: cooking }) : method ? t("เช็กบิล") : t("เลือกวิธีชำระก่อน");
 
   return (
-    <div className="flex flex-col gap-4 rounded-[32px] bg-ink p-6 text-cream motion-safe:animate-rise sm:p-7">
-      <h2 className="m-0 font-display text-[26px] font-bold">{t("เช็กบิล")}</h2>
-      <div className="flex items-baseline justify-between">
-        <span className="text-mist">{t("ยอดชำระ")}</span>
-        <span className="text-[30px] font-bold">{formatBaht(total)}</span>
-      </div>
+    <div className="flex flex-col gap-5 rounded-[28px] border border-line bg-white p-5 motion-safe:animate-rise sm:p-7">
+      <h2 className="m-0 text-xl font-bold">{t("เช็กบิล")}</h2>
       {cooking > 0 && (
-        <p className="m-0 rounded-2xl bg-ink-soft px-4 py-3.5 text-sm leading-relaxed text-apricot">
+        <p className="m-0 rounded-2xl bg-warn-bg px-4 py-3.5 text-sm leading-relaxed text-body">
           {t("ยังมีรอบที่ครัวกำลังทำ เช็กบิลได้เมื่อทุกรอบเสร็จแล้ว")}
         </p>
       )}
       <fieldset className="m-0 border-0 p-0">
-        <legend className="mb-2 p-0 text-sm text-mist">{t("ชำระด้วย")}</legend>
+        <legend className="mb-2 p-0 text-sm font-semibold text-muted">{t("วิธีชำระเงิน")}</legend>
         <div role="radiogroup" aria-label={t("วิธีชำระเงิน")} className="flex flex-col gap-2">
           {METHODS.map((m) => (
             <ChoiceCard
               key={m.value}
-              tone="dark"
               checked={method === m.value}
               onSelect={() => onMethod(m.value)}
               disabled={locked}
@@ -59,8 +54,12 @@ export default function CheckoutBox({ total, cooking, empty, method, onMethod, o
           ))}
         </div>
       </fieldset>
-      <p className="m-0 text-[13px] text-mist">{t("เมื่อเช็กบิลแล้วจะสั่งอาหารเพิ่มไม่ได้")}</p>
-      <Button variant="primaryOnDark" size="lg" block disabled={locked || !method} onClick={onCheck}>
+      <div className="flex items-baseline justify-between border-t border-line pt-4">
+        <span className="font-semibold">{t("ยอดชำระ")}</span>
+        <span className="text-[28px] font-bold">{formatBaht(total)}</span>
+      </div>
+      <p className="m-0 -mt-2 text-[13px] text-muted">{t("เมื่อเช็กบิลแล้วจะสั่งอาหารเพิ่มไม่ได้")}</p>
+      <Button size="lg" block disabled={locked || !method} onClick={onCheck}>
         {label}
       </Button>
     </div>
