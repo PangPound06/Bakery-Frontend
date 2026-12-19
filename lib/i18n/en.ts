@@ -975,4 +975,8 @@ export const EN: Record<string, string> = {
   "กลับไปเลือกแบบการสั่ง": "Back to order options",
   "เช่น ไม่หวาน, ใส่กล่องของขวัญ": "e.g. less sweet, gift box",
   "ชั่วโมง": "Hour",
+  "ยืนยัน": "Confirm",
+  "เลือกเวลา": "Choose a time",
+  "เวลาที่จอง": "Booking time",
+  "เวลาเต็มทั้งวัน — ลองเลือกวันหรือโต๊ะอื่น": "Fully booked — try another date or table",
 };

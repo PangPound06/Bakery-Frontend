@@ -10,7 +10,7 @@ import {
   CreateReservationRequest,
 } from "@/types/reservation";
 import { t } from "@/lib/i18n";
-import { SkeletonRegion } from "@/components/ds";
+import { SkeletonRegion, TimePicker } from "@/components/ds";
 import { ListRowsSkeleton } from "@/components/skeletons";
 import PageHeader from "@/components/layout/PageHeader";
 
@@ -323,28 +323,16 @@ export default function ReservationPage() {
                 {!loadingSlots && slots.length === 0 && (
                   <p className="text-sm text-danger-line">{t("ไม่มีช่วงเวลาในวันนี้")}</p>
                 )}
-                {!loadingSlots && slots.length > 0 && (
-                  <div className="grid grid-cols-4 gap-1.5 max-h-44 overflow-y-auto pr-1">
-                    {slots.map((slot) => (
-                      <button
-                        type="button"
-                        key={slot.time}
-                        disabled={!slot.available}
-                        onClick={() =>
-                          slot.available && setSelectedTime(slot.time)
-                        }
-                        className={`py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                          !slot.available
-                            ? "bg-sand text-faint border-line cursor-not-allowed line-through"
-                            : selectedTime === slot.time
-                              ? "bg-brick text-white border-brick"
-                              : "bg-white text-subtle border-line hover:border-brick"
-                        }`}
-                      >
-                        {slot.time}
-                      </button>
-                    ))}
-                  </div>
+                {!loadingSlots && slots.length > 0 && !slots.some((slot) => slot.available) && (
+                  <p className="text-sm text-danger-line">{t("เวลาเต็มทั้งวัน — ลองเลือกวันหรือโต๊ะอื่น")}</p>
+                )}
+                {!loadingSlots && slots.some((slot) => slot.available) && (
+                  <TimePicker
+                    title={t("เวลาที่จอง")}
+                    times={slots.filter((slot) => slot.available).map((slot) => slot.time)}
+                    value={selectedTime || null}
+                    onChange={setSelectedTime}
+                  />
                 )}
               </div>
             )}

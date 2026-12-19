@@ -14,3 +14,4 @@ export type { FieldTone } from "./TextField";
 export type { ChipTone } from "./StatusChip";
 export { cx } from "./cx";
 export { useModal } from "./useModal";
+export { default as TimePicker } from "./TimePicker";
