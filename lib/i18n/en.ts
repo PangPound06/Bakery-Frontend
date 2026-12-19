@@ -972,4 +972,5 @@ export const EN: Record<string, string> = {
   "ตะกร้าผูกกับบัญชีของคุณ เข้าสู่ระบบแล้วจะพากลับมาหน้านี้": "Your cart is saved to your account. After signing in you'll come back here",
   "ดูเมนูก่อน": "Browse the menu first",
   "เข้าสู่ระบบแล้วจะพากลับไปหน้าที่คุณค้างไว้": "After signing in, we'll take you back to where you were",
+  "กลับไปเลือกแบบการสั่ง": "Back to order options",
 };
