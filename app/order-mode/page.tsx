@@ -23,6 +23,7 @@ import {
 } from "@/lib/dineIn";
 import { t, dateLocale } from "@/lib/i18n";
 import { rememberOrderChoice } from "@/lib/orderChoice";
+import { MenuSkeleton } from "@/components/skeletons";
 
 /** มื้อที่ยังไม่จ่ายของลูกค้า (จาก GET /api/dinein/my-orders) — ต้องกลับโต๊ะเดิม ห้ามเปิดโต๊ะใหม่ */
 interface OpenMeal {
@@ -37,6 +38,13 @@ type Step = "mode" | "dine";
  * (ทั้งสองทางยังเช็กมื้อที่ยังไม่จ่ายก่อนเสมอ — มีมื้อค้าง = ต้องกลับโต๊ะเดิม)
  */
 const readStepParam = () => readQueryParam("step");
+/** สีปุ่มโต๊ะตามจำนวนที่นั่ง — ชุดเดียวกับหน้าจองโต๊ะ (2 = เหลืองอ่อน · 4 = ส้มอ่อน · 8 = ชมพูอ่อน) */
+const TABLE_TONE: Record<number, string> = {
+  2: "bg-new-soft",
+  4: "bg-warn-soft",
+  8: "bg-danger-soft",
+};
+
 /** มาจากหน้าเข้าสู่ระบบโดยตรง (/order-mode?from=login) — ไม่มีหน้าก่อนหน้าให้ย้อนกลับ */
 const readFromLogin = () => readQueryParam("from") === "login";
 
@@ -144,6 +152,10 @@ export default function OrderModePage() {
     router.push(fromLogin ? "/" : "/menu");
   };
 
+  // ทางลัด "สั่งกลับบ้าน" (?step=online): ระหว่างเช็กมื้อค้างให้แสดงโครงหน้าเมนูเลย ไม่โชว์หน้าเลือกแบบแวบหนึ่ง
+  // มีมื้อค้าง → ค่อยแสดงหน้านี้พร้อมปุ่มกลับโต๊ะ
+  if (stepParam === "online" && !openMeal) return <MenuSkeleton />;
+
   return (
     <div className="min-h-screen bg-cream px-4 py-10 font-body text-ink sm:py-16">
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6">
@@ -210,7 +222,7 @@ export default function OrderModePage() {
                           onClick={() => pickTable(n)}
                           className={cx(
                             "h-12 rounded-2xl border-2 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
-                            on ? "border-brick bg-brick text-white" : "border-line bg-cream text-ink hover:border-line-strong",
+                            on ? "border-brick bg-brick text-white" : cx("border-transparent text-ink hover:border-line-strong", TABLE_TONE[group.seats]),
                           )}
                         >
                           {n}

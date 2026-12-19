@@ -90,5 +90,11 @@ export function useRoundCart(onUnauthorized: () => void) {
 
   const remove = useCallback((item: CartItem) => setQuantity(item, 0), [setQuantity]);
 
-  return { items, subtotal, loaded, busy, error, clearError: () => setError(""), reload: load, setQuantity, remove };
+  /** เอาทุกรายการในรอบนี้ออก (ตะกร้าทานในร้านใบเดียว — ตะกร้าออนไลน์ไม่ถูกแตะ) */
+  const clearAll = useCallback(
+    () => run(() => fetch(cartUrl("/clear", "dinein"), { method: "DELETE", headers: authHeaders() })),
+    [run],
+  );
+
+  return { items, subtotal, loaded, busy, error, clearError: () => setError(""), reload: load, setQuantity, remove, clearAll };
 }

@@ -22,6 +22,10 @@ interface Props {
   sending: boolean;
   error: string;
   onQuantity: (item: CartItem, quantity: number) => void;
+  /** เอารายการนี้ออก (กดทีเดียว ไม่ต้องลดทีละชิ้น) */
+  onRemove: (item: CartItem) => void;
+  /** ขอเอาทุกรายการออก — หน้าจอถามยืนยันก่อน */
+  onClearAll: () => void;
   onSend: () => void;
 }
 
@@ -38,6 +42,8 @@ export default function RoundPanel({
   sending,
   error,
   onQuantity,
+  onRemove,
+  onClearAll,
   onSend,
 }: Props) {
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -46,9 +52,11 @@ export default function RoundPanel({
 
   return (
     <div className="flex flex-col gap-4 rounded-[28px] border border-line bg-white p-5 sm:p-7">
-      <div className="flex items-baseline justify-between">
-        <h2 className="m-0 text-xl font-bold">{t("รอบที่")} {roundNo}</h2>
-        <span className="text-sm text-muted">{t("ยังไม่ได้ส่ง")}</span>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="m-0 text-xl font-bold">
+          {t("รอบที่")} {roundNo} <span className="text-sm font-normal text-muted">· {t("ยังไม่ได้ส่ง")}</span>
+        </h2>
+        <TrashButton label={t("เอาทุกรายการออก")} disabled={busy} onClick={onClearAll} />
       </div>
 
       {closed && (
@@ -63,8 +71,8 @@ export default function RoundPanel({
           // บุฟเฟต์: ไม่ต้องบอกราคาหรือ "รวมในบุฟเฟต์" ทุกแถว — มีแค่ตัวเลือก (ถ้ามี) ไม่มีก็ไม่แสดงบรรทัดนี้
           const detail = [item.selectedOption, buffet ? null : formatBaht(item.subtotal)].filter(Boolean).join(" · ");
           return (
-            <li key={item.id} className="flex items-center gap-3 border-b border-line pb-3 last:border-b-0 last:pb-0">
-              <span className="size-14 flex-none overflow-hidden rounded-[14px] bg-sand">
+            <li key={item.id} className="flex items-center gap-2.5 border-b border-line pb-3 last:border-b-0 last:pb-0">
+              <span className="size-12 flex-none overflow-hidden rounded-[14px] bg-sand">
                 {item.image && (
                   // รูปสินค้ามาจากหลายโดเมน (ตั้งค่าใน admin) — ใช้ img ธรรมดา
                   <img src={item.image} alt="" className="size-full object-cover" />
@@ -77,14 +85,10 @@ export default function RoundPanel({
               </span>
               {pound ? (
                 // เค้กปอนด์เปลี่ยนจำนวนไม่ได้ (นับเป็นชิ้นใน stock) — เอาออกแล้วเลือกใหม่
-                <span className="flex items-center gap-2">
-                  <span className="text-sm text-muted">× {item.quantity}</span>
-                  <Button variant="secondary" size="sm" disabled={busy} onClick={() => onQuantity(item, 0)}>
-                    {t("เอาออก")}
-                  </Button>
-                </span>
+                <span className="flex-none text-sm text-muted">× {item.quantity}</span>
               ) : (
                 <QuantityStepper
+                  size="sm"
                   label={item.productName}
                   value={item.quantity}
                   onDecrease={() => onQuantity(item, item.quantity - 1)}
@@ -93,6 +97,7 @@ export default function RoundPanel({
                   increaseDisabled={busy || closed || !rowCanIncrease(item, items)}
                 />
               )}
+              <TrashButton label={t("เอา {name} ออก", { name: item.productName })} disabled={busy} onClick={() => onRemove(item)} />
             </li>
           );
         })}
@@ -123,5 +128,22 @@ export default function RoundPanel({
         {sendLabel}
       </Button>
     </div>
+  );
+}
+
+/** ปุ่มถังขยะวงกลม (แบบเดียวกับตะกร้าออนไลน์ ขนาดเล็กให้เข้าแถวกับปุ่มจำนวน) */
+function TrashButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="flex size-9 flex-none items-center justify-center rounded-full bg-sand text-muted transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick disabled:opacity-50"
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" />
+      </svg>
+    </button>
   );
 }

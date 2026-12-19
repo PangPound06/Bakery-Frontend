@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ButtonLink, Skeleton, SkeletonRegion } from "@/components/ds";
+import { useCallback, useEffect, useState } from "react";
+import { Button, ButtonLink, Dialog, Skeleton, SkeletonRegion } from "@/components/ds";
 import RoundPanel from "@/components/dinein/RoundPanel";
 import SentRounds from "@/components/dinein/SentRounds";
 import { useDineSession } from "@/components/dinein/useDineSession";
@@ -33,6 +33,8 @@ export default function DineInCartPage() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [toast, setToast] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
+  const closeConfirm = useCallback(() => setConfirmClear(false), []);
 
   useEffect(() => {
     if (!toast) return;
@@ -46,6 +48,17 @@ export default function DineInCartPage() {
   const onQuantity = (item: Parameters<typeof round.setQuantity>[0], quantity: number) => {
     setSendError("");
     void round.setQuantity(item, quantity);
+  };
+
+  const remove = (item: Parameters<typeof round.remove>[0]) => {
+    setSendError("");
+    void round.remove(item);
+  };
+
+  const clearAll = () => {
+    setConfirmClear(false);
+    setSendError("");
+    void round.clearAll();
   };
 
   const send = async () => {
@@ -124,6 +137,8 @@ export default function DineInCartPage() {
                 sending={sending}
                 error={sendError || round.error}
                 onQuantity={onQuantity}
+                onRemove={remove}
+                onClearAll={() => setConfirmClear(true)}
                 onSend={send}
               />
             </div>
@@ -136,6 +151,24 @@ export default function DineInCartPage() {
           </div>
         )}
       </main>
+
+      <Dialog
+        open={confirmClear}
+        onClose={closeConfirm}
+        title={t("ล้างรายการในรอบนี้?")}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeConfirm}>
+              {t("ยังก่อน")}
+            </Button>
+            <Button variant="dangerSolid" onClick={clearAll}>
+              {t("ล้างทั้งหมด")}
+            </Button>
+          </>
+        }
+      >
+        <p className="m-0 text-[15px] text-subtle">{t("ทุกรายการที่ยังไม่ได้ส่งเข้าครัวจะถูกเอาออก (รอบที่ส่งไปแล้วไม่ถูกแตะ)")}</p>
+      </Dialog>
     </div>
   );
 }

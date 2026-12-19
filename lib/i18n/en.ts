@@ -986,4 +986,8 @@ export const EN: Record<string, string> = {
   "เพิ่ม {name} ลงตะกร้าแล้ว": "Added {name} to your cart",
   "หมดเวลาสั่งบุฟเฟต์แล้ว สั่งเพิ่มไม่ได้ · เช็กบิลได้ตามปกติ": "Buffet time is up — no more orders, but you can still check the bill",
   "เพิ่มลงตะกร้า": "Add to cart",
+  "เอาทุกรายการออก": "Remove all items",
+  "เอา {name} ออก": "Remove {name}",
+  "ล้างรายการในรอบนี้?": "Clear this round?",
+  "ทุกรายการที่ยังไม่ได้ส่งเข้าครัวจะถูกเอาออก (รอบที่ส่งไปแล้วไม่ถูกแตะ)": "All items not yet sent to the kitchen will be removed (sent rounds are not affected)",
 };
