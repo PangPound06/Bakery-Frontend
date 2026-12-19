@@ -39,6 +39,10 @@ type Step = "mode" | "dine";
 const readStepParam = () => readQueryParam("step");
 /** มาจากหน้าเข้าสู่ระบบโดยตรง (/order-mode?from=login) — ไม่มีหน้าก่อนหน้าให้ย้อนกลับ */
 const readFromLogin = () => readQueryParam("from") === "login";
+
+/** key ใน history.state ของรายการ "ขั้นเลือกโต๊ะ" ที่ pushState เพิ่มไว้ */
+const DINE_STEP_STATE = "orderModeDineStep";
+const isDineHistoryEntry = () => window.history.state?.[DINE_STEP_STATE] === true;
 const subscribeNothing = () => () => {};
 
 /**
@@ -54,6 +58,25 @@ export default function OrderModePage() {
   const [chosenStep, setStep] = useState<Step | null>(null);
   const step: Step = chosenStep ?? (stepParam === "dine" ? "dine" : "mode");
   const fromLogin = useSyncExternalStore(subscribeNothing, readFromLogin, () => false);
+
+  // ขั้นเลือกโต๊ะที่เปิดจากการ์ด "ทานที่ร้าน" ในหน้านี้ เพิ่มเป็นรายการในประวัติเบราว์เซอร์ด้วย
+  // ปุ่มย้อนกลับของมือถือ / ปัดขอบจอ จึงกลับมาขั้นเลือกแบบการสั่ง เหมือนปุ่ม < บนหน้าเว็บ
+  useEffect(() => {
+    const onPop = () => setStep(isDineHistoryEntry() ? "dine" : "mode");
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const openDineStep = () => {
+    window.history.pushState({ [DINE_STEP_STATE]: true }, "");
+    setStep("dine");
+  };
+
+  /** กลับไปขั้นเลือกแบบการสั่ง — ถ้าเข้ามาด้วย openDineStep ให้ย้อนประวัติ (popstate จะเปลี่ยนขั้นให้) */
+  const backToModeStep = () => {
+    if (isDineHistoryEntry()) window.history.back();
+    else setStep("mode");
+  };
   const [openMeal, setOpenMeal] = useState<OpenMeal | null>(null);
   const [table, setTable] = useState<number | null>(null);
   const [dineType, setDineType] = useState<DineType | null>(null);
@@ -130,7 +153,7 @@ export default function OrderModePage() {
           // เพิ่งเข้าสู่ระบบ: หน้านี้คือหน้าแรกของการใช้งาน ไม่มีที่ให้ย้อนกลับ
           backHref={fromLogin && step === "mode" ? undefined : "/"}
           // เข้าขั้นเลือกโต๊ะจากการ์ด "ทานที่ร้าน" ในหน้านี้ → ย้อนกลับไปขั้นเลือกแบบการสั่ง (ไม่ใช่ออกจากหน้า)
-          onBack={chosenStep === "dine" ? () => setStep("mode") : undefined}
+          onBack={chosenStep === "dine" ? backToModeStep : undefined}
           backLabel={chosenStep === "dine" ? t("กลับไปเลือกแบบการสั่ง") : t("กลับหน้าแรก")}
         />
 
@@ -155,7 +178,7 @@ export default function OrderModePage() {
             <ModeCard
               title={t("ทานที่ร้าน")}
               description={t("นั่งอยู่ที่ร้าน สั่งจากโต๊ะได้หลายรอบ จ่ายทีเดียวตอนเช็กบิล")}
-              onClick={() => setStep("dine")}
+              onClick={openDineStep}
               disabled={leaving}
             />
             <ModeCard
@@ -251,7 +274,7 @@ export default function OrderModePage() {
               <Button size="lg" block disabled={!ready} loading={leaving} onClick={startDineIn}>
                 {!table ? t("เลือกโต๊ะก่อน") : !dineType ? t("เลือกแบบการทานก่อน") : t("เริ่มสั่งอาหาร · โต๊ะ {table}", { table: table })}
               </Button>
-              <Button variant="ghost" onClick={() => setStep("mode")} disabled={leaving}>
+              <Button variant="ghost" onClick={backToModeStep} disabled={leaving}>
                 {t("← เปลี่ยนแบบการสั่ง")}
               </Button>
             </div>
