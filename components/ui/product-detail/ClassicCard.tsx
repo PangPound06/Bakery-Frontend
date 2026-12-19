@@ -22,6 +22,7 @@ export default function ClassicCard({
   cakeSize,
   onSelectCakeSize,
   pricePerOrder,
+  buffet,
   quantity,
   maxQuantity,
   setQuantity,
@@ -79,14 +80,18 @@ export default function ClassicCard({
             </h1>
 
             <div className="flex items-center gap-4 mb-6">
-              <span className="text-3xl font-bold text-ink">
-                {t("฿")}{formatPrice(pricePerOrder)}
-                {selectedOption?.extraPrice ? (
-                  <span className="text-lg text-ok ml-1">
-                    {t("(+฿")}{selectedOption.extraPrice})
-                  </span>
-                ) : null}
-              </span>
+              {buffet ? (
+                <span className="rounded-full bg-success-soft px-4 py-1.5 text-lg font-semibold text-success">{t("รวมในบุฟเฟต์")}</span>
+              ) : (
+                <span className="text-3xl font-bold text-ink">
+                  {t("฿")}{formatPrice(pricePerOrder)}
+                  {selectedOption?.extraPrice ? (
+                    <span className="text-lg text-ok ml-1">
+                      {t("(+฿")}{selectedOption.extraPrice})
+                    </span>
+                  ) : null}
+                </span>
+              )}
               <span
                 className={`px-3 py-1 rounded-full text-sm font-medium ${isOutOfStock ? "bg-danger-soft text-danger" : "bg-success-soft text-success"}`}
               >
@@ -130,11 +135,13 @@ export default function ClassicCard({
                       <span className="font-semibold text-body text-sm">
                         {o.name}
                       </span>
-                      <span
-                        className={`text-xs mt-0.5 ${o.extraPrice > 0 ? "text-ok font-medium" : "text-muted"}`}
-                      >
-                        {o.extraPrice > 0 ? t("+฿{extraPrice}", { extraPrice: o.extraPrice }) : t("ราคาเดิม")}
-                      </span>
+                      {!buffet && (
+                        <span
+                          className={`text-xs mt-0.5 ${o.extraPrice > 0 ? "text-ok font-medium" : "text-muted"}`}
+                        >
+                          {o.extraPrice > 0 ? t("+฿{extraPrice}", { extraPrice: o.extraPrice }) : t("ราคาเดิม")}
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -176,9 +183,11 @@ export default function ClassicCard({
                         <span className="font-semibold text-body text-sm text-center leading-tight">
                           {t(cfg.label)}
                         </span>
-                        <span className="text-xs text-ok font-medium mt-0.5">
-                          {t("฿")}{formatPrice(product.price * cfg.multiplier)}
-                        </span>
+                        {!buffet && (
+                          <span className="text-xs text-ok font-medium mt-0.5">
+                            {t("฿")}{formatPrice(product.price * cfg.multiplier)}
+                          </span>
+                        )}
                         {!fresh && (
                           <span className="text-[10px] text-muted mt-0.5">
                             {outOfStock
@@ -339,7 +348,7 @@ export default function ClassicCard({
                       />
                     </svg>
                     <span>
-                      {t("เพิ่มลงตะกร้า — ฿")}{formatPrice(pricePerOrder * quantity)}
+                      {buffet ? t("เพิ่มลงตะกร้า") : <>{t("เพิ่มลงตะกร้า — ฿")}{formatPrice(pricePerOrder * quantity)}</>}
                     </span>
                   </>
                 )}

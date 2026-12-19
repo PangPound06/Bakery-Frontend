@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { currentCartMode, type CartMode } from "@/lib/cart";
+import { DINE_KEYS } from "@/lib/dineIn";
 
 /** หน้าเลือกโหมด (order-mode) ยิง event นี้ทุกครั้งที่ลูกค้าสลับโหมด */
 const ORDER_MODE_CHANGED = "orderModeChanged";
@@ -34,3 +35,13 @@ export const useStoredValue = (key: string): string =>
     () => localStorage.getItem(key) ?? "",
     () => "",
   );
+
+/**
+ * ลูกค้ากำลังทานบุฟเฟต์ที่ร้าน — ราคาเมนูไม่มีผลกับยอด (คิด 1,599 ฿/คนตอนเช็กบิลที่ server)
+ * หน้าเมนู/หน้าสินค้าแสดง "รวมในบุฟเฟต์" แทนราคา
+ */
+export const useBuffetDining = (): boolean => {
+  const mode = useOrderMode();
+  const dineType = useStoredValue(DINE_KEYS.type);
+  return mode === "dinein" && dineType === "buffet";
+};

@@ -25,6 +25,7 @@ export default function CompactCard({
   cakeSize,
   onSelectCakeSize,
   pricePerOrder,
+  buffet,
   quantity,
   maxQuantity,
   setQuantity,
@@ -69,10 +70,14 @@ export default function CompactCard({
 
         {/* ราคา + สถานะ + หมวดหมู่/ประเภท/คงเหลือ อยู่แถวเดียวกัน กวาดตาครั้งเดียวเห็นครบ */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-lg font-bold text-ink">
-            {t("฿")}
-            {formatPrice(pricePerOrder)}
-          </span>
+          {buffet ? (
+            <span className="mr-1 rounded-full bg-success-soft px-2.5 py-0.5 text-sm font-semibold text-success">{t("รวมในบุฟเฟต์")}</span>
+          ) : (
+            <span className="mr-1 text-lg font-bold text-ink">
+              {t("฿")}
+              {formatPrice(pricePerOrder)}
+            </span>
+          )}
           <Tag tone={isOutOfStock ? "danger" : "success"}>{isOutOfStock ? t("สินค้าหมด") : t("พร้อมขาย")}</Tag>
           <Tag>
             {categoryIcon} {categoryLabel || product.category}
@@ -96,9 +101,11 @@ export default function CompactCard({
               {productOptions.map((o) => (
                 <ChoiceButton key={o.name} selected={selectedOption?.name === o.name} onClick={() => onSelectOption(o)}>
                   <span className="text-[13px] font-semibold text-body">{o.name}</span>
-                  <span className={cx("text-[11px]", o.extraPrice > 0 ? "font-medium text-ok" : "text-muted")}>
-                    {o.extraPrice > 0 ? t("+฿{extraPrice}", { extraPrice: o.extraPrice }) : t("ราคาเดิม")}
-                  </span>
+                  {!buffet && (
+                    <span className={cx("text-[11px]", o.extraPrice > 0 ? "font-medium text-ok" : "text-muted")}>
+                      {o.extraPrice > 0 ? t("+฿{extraPrice}", { extraPrice: o.extraPrice }) : t("ราคาเดิม")}
+                    </span>
+                  )}
                 </ChoiceButton>
               ))}
             </div>
@@ -115,10 +122,12 @@ export default function CompactCard({
                 return (
                   <ChoiceButton key={size} selected={cakeSize === size} disabled={sizeSoldOut} onClick={() => onSelectCakeSize(size)}>
                     <span className="text-center text-[13px] font-semibold text-body">{t(cfg.label)}</span>
-                    <span className="text-[11px] font-medium text-ok">
-                      {t("฿")}
-                      {formatPrice(product.price * cfg.multiplier)}
-                    </span>
+                    {!buffet && (
+                      <span className="text-[11px] font-medium text-ok">
+                        {t("฿")}
+                        {formatPrice(product.price * cfg.multiplier)}
+                      </span>
+                    )}
                     {sizeSoldOut && <span className="text-[11px] text-muted">{t("หมด")}</span>}
                   </ChoiceButton>
                 );

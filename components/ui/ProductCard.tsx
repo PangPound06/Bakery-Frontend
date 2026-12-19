@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { cx } from "@/components/ds";
 import NavIcon from "@/components/layout/NavIcon";
 import { formatBaht } from "@/lib/dineIn";
 import { FRESH_STOCK_VALUE } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import { useBuffetDining } from "@/lib/useOrderMode";
 
 interface ProductOption {
   name: string;
@@ -61,6 +64,7 @@ export default function ProductCard({
   const soldOut = !isAvailable || (!fresh && stockQuantity <= 0);
   const low = !fresh && !soldOut && stockQuantity <= LOW_STOCK;
   const hasChoices = category === "cake" || optionCount(options) > 0;
+  const buffet = useBuffetDining();
 
   // ใต้ชื่อบอกเฉพาะคำเตือน (หมด / เหลือน้อย) — ไม่บอก "ทำสด" หรือ "มีให้เลือก" ตามที่เจ้าของร้านขอ
   const warning = soldOut ? t("หมดชั่วคราว") : low ? t("เหลือ {stockQuantity} ชิ้น", { stockQuantity }) : "";
@@ -86,10 +90,16 @@ export default function ProductCard({
         {description && <span className="line-clamp-2 text-xs leading-normal text-muted sm:text-[13px]">{description}</span>}
         {warning && <span className="text-xs font-semibold text-danger">{warning}</span>}
         <span className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <span className="min-w-0 text-[15px] font-bold sm:text-base">
-            {hasChoices ? t("เริ่ม ") : ""}
-            {formatBaht(price)}
-          </span>
+          {buffet ? (
+            <span className="min-w-0 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success sm:text-[13px]">
+              {t("รวมในบุฟเฟต์")}
+            </span>
+          ) : (
+            <span className="min-w-0 text-[15px] font-bold sm:text-base">
+              {hasChoices ? t("เริ่ม ") : ""}
+              {formatBaht(price)}
+            </span>
+          )}
           <span
             aria-hidden="true"
             className={cx(

@@ -985,4 +985,5 @@ export const EN: Record<string, string> = {
   "รอบที่ส่งแล้ว": "Sent rounds",
   "เพิ่ม {name} ลงตะกร้าแล้ว": "Added {name} to your cart",
   "หมดเวลาสั่งบุฟเฟต์แล้ว สั่งเพิ่มไม่ได้ · เช็กบิลได้ตามปกติ": "Buffet time is up — no more orders, but you can still check the bill",
+  "เพิ่มลงตะกร้า": "Add to cart",
 };

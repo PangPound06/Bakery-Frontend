@@ -57,6 +57,8 @@ export interface ProductDetailView {
   cakeSize: CakeSize;
   onSelectCakeSize: (size: CakeSize) => void;
   pricePerOrder: number;
+  /** ทานบุฟเฟต์ที่ร้าน — แสดง "รวมในบุฟเฟต์" แทนราคาทุกจุด */
+  buffet: boolean;
   quantity: number;
   maxQuantity: number;
   setQuantity: (quantity: number) => void;

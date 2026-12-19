@@ -1,6 +1,7 @@
 "use client";
 
 import { useStoreStatus } from "@/lib/useStoreStatus";
+import { useBuffetDining } from "@/lib/useOrderMode";
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -151,6 +152,7 @@ export default function ProductDetail({
   }, [product]);
 
   const { blockOnline } = useStoreStatus();
+  const buffet = useBuffetDining();
 
   const handleAddToCart = async () => {
     if (!product || adding || added) return;
@@ -297,7 +299,9 @@ export default function ProductDetail({
           ? t("สินค้าหมด")
           : needsOption
             ? t("กรุณาเลือกตัวเลือกก่อน")
-            : `${t("เพิ่มลงตะกร้า — ฿")}${formatPrice(pricePerOrder * quantity)}`;
+            : buffet
+              ? t("เพิ่มลงตะกร้า")
+              : `${t("เพิ่มลงตะกร้า — ฿")}${formatPrice(pricePerOrder * quantity)}`;
 
   const view: ProductDetailView = {
     product,
@@ -317,6 +321,7 @@ export default function ProductDetail({
       setQuantity(1);
     },
     pricePerOrder,
+    buffet,
     quantity,
     maxQuantity,
     setQuantity,
