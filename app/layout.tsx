@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Thai } from "next/font/google";
+import { Google_Sans } from "next/font/google";
 import "./globals.css";
 
 import Chrome from "@/components/layout/Chrome";
 import LanguageProvider from "@/components/layout/LanguageProvider";
 
-// ฟอนต์ของร้าน — Noto Sans Thai (ไทยแบบมีหัว) ตัวเดียวทั้งเว็บ (หัวข้อและเนื้อความ) ดู app/globals.css
-// เป็น variable font — โหลดไฟล์เดียวได้ทุกน้ำหนัก ไม่ต้องระบุ weight
-const notoSansThai = Noto_Sans_Thai({
-  variable: "--font-noto-sans-thai",
+// ฟอนต์ของร้าน — Google Sans (ตัวละติน) + Google Sans Thai (ตัวไทย) ตัวเดียวทั้งเว็บ ดู app/globals.css
+// บน Google Fonts ตัวไทยรวมอยู่ในตระกูล Google Sans แล้ว (subset "thai") — โหลดชุดเดียวได้ทั้งสองภาษา
+// เป็น variable font น้ำหนัก 400–700 — โหลดไฟล์เดียวได้ทุกน้ำหนัก ไม่ต้องระบุ weight
+const googleSans = Google_Sans({
+  variable: "--font-google-sans",
   subsets: ["latin", "thai"],
   display: "swap",
 });
@@ -35,7 +36,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${notoSansThai.variable} ${notoSansThai.className} antialiased`}
+        className={`${googleSans.variable} ${googleSans.className} antialiased`}
       >
         <LanguageProvider>
           <Chrome>{children}</Chrome>

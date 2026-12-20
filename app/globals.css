@@ -101,7 +101,7 @@
 }
 
 /*
- * ตัวอักษร: Noto Sans Thai ตัวเดียวทั้งเว็บ — font-display (หัวข้อ) กับ font-body (เนื้อความ) ใช้ฟอนต์เดียวกัน
+ * ตัวอักษร: Google Sans + Google Sans Thai ตัวเดียวทั้งเว็บ (น้ำหนัก 400–700) — font-display (หัวข้อ) กับ font-body (เนื้อความ) ใช้ฟอนต์เดียวกัน
  *   แยกชื่อไว้เผื่อวันหลังอยากให้หัวข้อต่างจากเนื้อความ จะได้แก้ที่นี่ที่เดียว
  * ตัวแปร --font-* มาจาก next/font ที่ใส่ไว้บน <body> (app/layout.tsx)
  * ต้องเป็น inline — ให้ utility อ่านตัวแปรที่ element นั้น ไม่ใช่ที่ :root ซึ่งยังไม่มีตัวแปรของ next/font
@@ -124,8 +124,8 @@
 }
 
 @theme inline {
-  --font-display: var(--font-noto-sans-thai), system-ui, sans-serif;
-  --font-body: var(--font-noto-sans-thai), system-ui, sans-serif;
+  --font-display: var(--font-google-sans), system-ui, sans-serif;
+  --font-body: var(--font-google-sans), system-ui, sans-serif;
 }
 
 /* ค่าเริ่มต้นทั้งเว็บ — พื้นครีม ตัวอักษรเข้ม */
