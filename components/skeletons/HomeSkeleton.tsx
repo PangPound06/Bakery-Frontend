@@ -1,10 +1,10 @@
 import { cx, Skeleton, SkeletonScreen } from "@/components/ds";
-import { ProductCardSkeleton, ProductGridSkeleton } from "./ProductGridSkeleton";
+import { ProductCardSkeleton } from "./ProductGridSkeleton";
 
 /** ความกว้างชิปหมวดหมู่สลับกัน ให้ดูเป็นคำจริงไม่ใช่บล็อกเท่ากันหมด */
 const CHIP_WIDTHS = ["w-16", "w-20", "w-24", "w-20", "w-24"];
 
-/** หน้าแรก — มือถือ/iPad ตามโครง AppHome · จอคอม (xl) ตามหน้าแรกแบบเดิม */
+/** หน้าแรก — มือถือ/iPad ตามโครง AppHome · จอคอม (xl) ตามโครง DesktopHome */
 export default function HomeSkeleton() {
   return (
     <SkeletonScreen>
@@ -38,29 +38,36 @@ export default function HomeSkeleton() {
         </div>
       </div>
 
-      <div className="mx-auto hidden max-w-[1240px] flex-col gap-10 px-6 pt-18 pb-16 xl:flex">
-        <div className="flex items-end gap-10">
-          <div className="flex flex-[999_1_560px] flex-col gap-4">
-            <Skeleton className="h-24 w-[85%] rounded-2xl" />
-            <Skeleton className="h-24 w-[60%] rounded-2xl" />
-          </div>
-          <div className="flex flex-[1_1_320px] flex-col gap-3 pb-3">
-            <Skeleton className="h-4 w-full" />
+      <div className="mx-auto hidden max-w-[1240px] flex-col gap-14 px-6 pt-14 pb-16 xl:flex">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-center gap-10">
+          <div className="flex flex-col gap-4">
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-24 w-[70%] rounded-2xl" />
+            <Skeleton className="h-24 w-[90%] rounded-2xl" />
             <Skeleton className="h-4 w-4/5" />
             <div className="mt-3 flex gap-3">
-              <Skeleton className="h-12 w-36 rounded-full" />
-              <Skeleton className="h-12 w-36 rounded-full" />
+              <Skeleton className="h-14 w-44 rounded-full" />
+              <Skeleton className="h-14 w-40 rounded-full" />
+            </div>
+            <div className="mt-6 grid max-w-[460px] grid-cols-4 gap-2">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="mx-auto size-14 rounded-full" />
+              ))}
             </div>
           </div>
+          <div className="flex flex-col gap-4">
+            <Skeleton className="aspect-[5/4] w-full rounded-[28px]" />
+            <Skeleton className="h-14 w-80 rounded-full" />
+          </div>
         </div>
-        <div className="grid auto-rows-[260px] grid-cols-4 gap-4">
-          <Skeleton className="col-span-2 row-span-2 rounded-[32px]" />
-          <Skeleton className="rounded-[32px]" />
-          <Skeleton className="rounded-[32px]" />
-          <Skeleton className="rounded-[32px]" />
-          <Skeleton className="rounded-[32px]" />
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-10 w-56" />
+          <div className="grid grid-cols-5 gap-4">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="aspect-[4/4] rounded-[20px]" />
+            ))}
+          </div>
         </div>
-        <ProductGridSkeleton count={4} />
       </div>
     </SkeletonScreen>
   );
