@@ -21,3 +21,6 @@ export function useMediaQuery(query: string): boolean {
 
 /** จอคอม (Tailwind xl = 1280px ขึ้นไป) — ใช้แถบบนแบบเว็บ ส่วนจอเล็กกว่าใช้หน้าตาแบบแอป */
 export const DESKTOP_QUERY = "(min-width: 1280px)";
+
+/** ตอนนี้เป็นจอคอมไหม — ใช้ในตัวจัดการ event / effect (ไม่ใช่ตอน render) */
+export const isDesktopScreen = () => window.matchMedia(DESKTOP_QUERY).matches;

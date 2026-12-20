@@ -997,7 +997,6 @@ export const EN: Record<string, string> = {
   "{name} จะถูกเอาออกจากรอบที่ยังไม่ได้ส่ง": "{name} will be removed from the unsent round",
   "Pound Bakery · อบใหม่ทุกวัน": "Pound Bakery · Baked fresh daily",
   "เมนูของเรา": "Our menu",
-  "ดูทั้งหมด {total} รายการ": "See all {total} items",
   "ขนมปัง": "Bread",
   "เค้ก": "Cakes",
   "เครื่องดื่ม": "Drinks",
@@ -1008,8 +1007,6 @@ export const EN: Record<string, string> = {
   "เลือกโต๊ะ แล้วสั่งเป็นรอบส่งเข้าครัว จะสั่งทีละจานหรือบุฟเฟต์ก็ได้": "Pick a table and send orders to the kitchen in rounds — à la carte or buffet.",
   "สั่งตามเมนู จ่ายตามจริง": "Order from the menu, pay for what you have",
   "ต่อคน · {minutes} นาที · สูงสุด {pax} คน": "per person · {minutes} min · up to {pax} people",
-  "เริ่มทานที่ร้าน": "Start dining in",
-  "สาขาและเวลาเปิด": "Branches & opening hours",
   "อบใหม่ทุกวัน": "Baked fresh daily",
   "สดจากเตาทุกวัน": "Fresh from the oven every day",
   "ใช้เนยแท้": "Real butter",
@@ -1017,4 +1014,6 @@ export const EN: Record<string, string> = {
   "ส่งถึงบ้าน": "Home delivery",
   "หรือมารับที่ร้าน": "or pick up in store",
   "จุดเด่นของร้าน": "Why Pound Bakery",
+  "ขายดีแต่ละหมวด": "Best seller in each category",
+  "วันนี้จะสั่งแบบไหน": "How are you ordering today?",
 };

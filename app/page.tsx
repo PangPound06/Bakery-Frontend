@@ -9,8 +9,6 @@ import { HomeSkeleton } from "@/components/skeletons";
 
 /** เมนูยอดนิยมที่แสดงสูงสุด */
 const POPULAR_LIMIT = 10;
-/** เมนูที่สลับดูในแถบขายดีใต้รูปหลัก (จอคอม) */
-const FEATURED_LIMIT = 3;
 
 const toProduct = (item: ApiProduct): Product => ({
   id: item.id,
@@ -32,22 +30,25 @@ const inStock = (p: Product) => p.isAvailable && (p.stockQuantity > 0 || p.stock
  * ข้อมูลชุดเดียวกัน: สินค้า หมวดที่เปิด และเมนูขายดีจากยอดขายจริง (GET /api/orders/stats/top-products)
  */
 export default function HomePage() {
-  const { products, categories, popular, loading } = useHomeData();
+  const { products, categories, popular, bestByCategory, loading } = useHomeData();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   if (loading) return <HomeSkeleton />;
 
   if (!isDesktop) return <AppHome products={products} categories={categories} popular={popular} />;
 
-  const featuredList = (popular.length > 0 ? popular : products.filter(inStock)).slice(0, FEATURED_LIMIT);
-  return <DesktopHome products={products} categories={categories} popular={popular} featuredList={featuredList} />;
+  return <DesktopHome products={products} categories={categories} popular={popular} bestByCategory={bestByCategory} />;
 }
 
-/** สินค้าทั้งหมด หมวดที่เปิด และเมนูขายดี (จับคู่ชื่อจากสถิติกับสินค้าที่ยังขายอยู่) */
+/**
+ * สินค้าทั้งหมด หมวดที่เปิด เมนูขายดี (จับคู่ชื่อจากสถิติกับสินค้าที่ยังขายอยู่)
+ * และขายดีอันดับ 1 ของแต่ละหมวด (หมวดที่ยังไม่มียอดขายใช้สินค้าตัวแรกที่มีของ)
+ */
 function useHomeData() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [popular, setPopular] = useState<Product[]>([]);
+  const [bestByCategory, setBestByCategory] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -78,6 +79,7 @@ function useHomeData() {
         setProducts(all);
         setCategories(cats);
         setPopular(pop);
+        setBestByCategory(topPerCategory(cats, tops, all));
       } catch {
         /* โหลดไม่ได้ — แสดงส่วนที่ไม่ต้องใช้ข้อมูลไปก่อน */
       } finally {
@@ -90,5 +92,15 @@ function useHomeData() {
     };
   }, []);
 
-  return { products, categories, popular, loading };
+  return { products, categories, popular, bestByCategory, loading };
+}
+
+/** สินค้าขายดีอันดับ 1 ของแต่ละหมวด ตามลำดับหมวด — tops เรียงจากขายมากไปน้อยแล้ว */
+function topPerCategory(categories: Category[], tops: { productName: string }[], all: Product[]): Product[] {
+  const available = all.filter(inStock);
+  return categories.flatMap((cat) => {
+    const inCategory = available.filter((p) => p.category === cat.slug);
+    const best = tops.map((top) => inCategory.find((p) => p.name === top.productName)).find(Boolean) ?? inCategory[0];
+    return best ? [best] : [];
+  });
 }

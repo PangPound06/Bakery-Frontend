@@ -10,6 +10,7 @@ import {
   CreateReservationRequest,
 } from "@/types/reservation";
 import { t } from "@/lib/i18n";
+import { isDesktopScreen } from "@/lib/useMediaQuery";
 import { SkeletonRegion, TimePicker } from "@/components/ds";
 import { ListRowsSkeleton } from "@/components/skeletons";
 import PageHeader from "@/components/layout/PageHeader";
@@ -158,6 +159,11 @@ export default function ReservationPage() {
           confirmButtonText: t("ตกลง"),
           confirmButtonColor: "#a84a0e",
         });
+        // จอคอม: จองเสร็จกลับหน้าแรกเสมอ (ดูการจองได้ที่เมนู "การจอง") · จอเล็ก: อยู่หน้านี้ เห็นรายการการจองต่อ
+        if (isDesktopScreen()) {
+          router.push("/");
+          return;
+        }
         setTableNo("");
         setDate("");
         setSelectedTime("");

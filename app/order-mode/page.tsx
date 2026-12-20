@@ -23,7 +23,8 @@ import {
 } from "@/lib/dineIn";
 import { t, dateLocale } from "@/lib/i18n";
 import { rememberOrderChoice } from "@/lib/orderChoice";
-import { MenuSkeleton } from "@/components/skeletons";
+import { HomeSkeleton, MenuSkeleton } from "@/components/skeletons";
+import { DESKTOP_QUERY, isDesktopScreen, useMediaQuery } from "@/lib/useMediaQuery";
 
 /** มื้อที่ยังไม่จ่ายของลูกค้า (จาก GET /api/dinein/my-orders) — ต้องกลับโต๊ะเดิม ห้ามเปิดโต๊ะใหม่ */
 interface OpenMeal {
@@ -34,7 +35,7 @@ interface OpenMeal {
 type Step = "mode" | "dine";
 
 /**
- * ทางลัดจากหน้าแรก: /order-mode?step=dine เปิดหน้าเลือกโต๊ะเลย · ?step=online ไปหน้าเมนูแบบสั่งกลับบ้าน
+ * ทางลัดจากหน้าแรก: /order-mode?step=dine เปิดหน้าเลือกโต๊ะเลย · ?step=online ตั้งเป็นสั่งกลับบ้านแล้วไปต่อ (afterChoiceHref)
  * (ทั้งสองทางยังเช็กมื้อที่ยังไม่จ่ายก่อนเสมอ — มีมื้อค้าง = ต้องกลับโต๊ะเดิม)
  */
 const readStepParam = () => readQueryParam("step");
@@ -47,6 +48,12 @@ const TABLE_TONE: Record<number, string> = {
 
 /** มาจากหน้าเข้าสู่ระบบโดยตรง (/order-mode?from=login) — ไม่มีหน้าก่อนหน้าให้ย้อนกลับ */
 const readFromLogin = () => readQueryParam("from") === "login";
+
+/**
+ * เลือกแบบการสั่งเสร็จแล้วไปไหน: จอคอม หรือเพิ่งเข้าสู่ระบบ → หน้าแรกเสมอ · มือถือ/iPad → หน้าเมนู
+ * (จอคอมเลือกเมนูจากหมวดบนหน้าแรก — BUSINESS_RULES.md ข้อ 7)
+ */
+const afterChoiceHref = (fromLogin: boolean) => (fromLogin || isDesktopScreen() ? "/" : "/menu");
 
 /** key ใน history.state ของรายการ "ขั้นเลือกโต๊ะ" ที่ pushState เพิ่มไว้ */
 const DINE_STEP_STATE = "orderModeDineStep";
@@ -66,6 +73,7 @@ export default function OrderModePage() {
   const [chosenStep, setStep] = useState<Step | null>(null);
   const step: Step = chosenStep ?? (stepParam === "dine" ? "dine" : "mode");
   const fromLogin = useSyncExternalStore(subscribeNothing, readFromLogin, () => false);
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   // ขั้นเลือกโต๊ะที่เปิดจากการ์ด "ทานที่ร้าน" ในหน้านี้ เพิ่มเป็นรายการในประวัติเบราว์เซอร์ด้วย
   // ปุ่มย้อนกลับของมือถือ / ปัดขอบจอ จึงกลับมาขั้นเลือกแบบการสั่ง เหมือนปุ่ม < บนหน้าเว็บ
@@ -93,13 +101,13 @@ export default function OrderModePage() {
 
   useEffect(() => {
     const wantOnline = readStepParam() === "online";
-    const toMenu = () => {
+    const leaveAsOnline = () => {
       rememberOrderChoice("online");
       switchToOnline();
-      router.replace("/menu");
+      router.replace(afterChoiceHref(readFromLogin()));
     };
     if (!getToken()) {
-      if (wantOnline) toMenu();
+      if (wantOnline) leaveAsOnline();
       return;
     }
     let cancelled = false;
@@ -111,11 +119,11 @@ export default function OrderModePage() {
           (o) => o.orderStatus !== "cancelled" && o.tableNo,
         );
         if (open?.tableNo) setOpenMeal({ tableNo: open.tableNo, dineType: parseDineType(open.dineType) });
-        else if (wantOnline) toMenu();
+        else if (wantOnline) leaveAsOnline();
       })
       .catch(() => {
         /* เช็กไม่ได้ก็เลือกโหมดตามปกติ — backend กันเปิดบิลซ้อนอยู่แล้ว */
-        if (!cancelled && wantOnline) toMenu();
+        if (!cancelled && wantOnline) leaveAsOnline();
       });
     return () => {
       cancelled = true;
@@ -134,7 +142,7 @@ export default function OrderModePage() {
     setLeaving(true);
     rememberOrderChoice("online");
     switchToOnline();
-    router.push(fromLogin ? "/" : "/menu"); // เพิ่งเข้าสู่ระบบ → เริ่มที่หน้าแรก
+    router.push(afterChoiceHref(fromLogin));
   };
 
   const startDineIn = () => {
@@ -142,19 +150,19 @@ export default function OrderModePage() {
     setLeaving(true);
     rememberOrderChoice("dine");
     saveDineSelection({ tableNo: String(table), dineType, pax: dineType === "buffet" ? pax : 1 });
-    router.push(fromLogin ? "/" : "/menu");
+    router.push(afterChoiceHref(fromLogin));
   };
 
   const resumeMeal = (meal: OpenMeal) => {
     setLeaving(true);
     rememberOrderChoice("dine");
     saveDineSelection({ ...meal, pax: parsePax(localStorage.getItem(DINE_KEYS.pax)) });
-    router.push(fromLogin ? "/" : "/menu");
+    router.push(afterChoiceHref(fromLogin));
   };
 
-  // ทางลัด "สั่งกลับบ้าน" (?step=online): ระหว่างเช็กมื้อค้างให้แสดงโครงหน้าเมนูเลย ไม่โชว์หน้าเลือกแบบแวบหนึ่ง
-  // มีมื้อค้าง → ค่อยแสดงหน้านี้พร้อมปุ่มกลับโต๊ะ
-  if (stepParam === "online" && !openMeal) return <MenuSkeleton />;
+  // ทางลัด "สั่งกลับบ้าน" (?step=online): ระหว่างเช็กมื้อค้างให้แสดงโครงหน้าปลายทางเลย (จอคอม = หน้าแรก · จอเล็ก = เมนู)
+  // ไม่โชว์หน้าเลือกแบบแวบหนึ่ง · มีมื้อค้าง → ค่อยแสดงหน้านี้พร้อมปุ่มกลับโต๊ะ
+  if (stepParam === "online" && !openMeal) return isDesktop ? <HomeSkeleton /> : <MenuSkeleton />;
 
   return (
     <div className="min-h-screen bg-cream px-4 py-10 font-body text-ink sm:py-16">
