@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { cx, SkeletonRegion } from "@/components/ds";
 import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
@@ -13,7 +14,8 @@ import { readQueryParam } from "@/lib/queryParam";
 import { useOrderMode } from "@/lib/useOrderMode";
 import type { ApiProduct } from "@/types/product";
 import { t } from "@/lib/i18n";
-import { MenuSkeleton, ProductGridSkeleton } from "@/components/skeletons";
+import { HomeSkeleton, MenuSkeleton, ProductGridSkeleton } from "@/components/skeletons";
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 
 interface Category {
   id: number;
@@ -108,6 +110,11 @@ const toProduct = (item: ApiProduct): Product => ({
 });
 
 export default function MenuPage() {
+  const router = useRouter();
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  useEffect(() => {
+    if (isDesktop) router.replace("/");
+  }, [isDesktop, router]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [products, setProducts] = useState<Product[]>([]);
@@ -212,6 +219,8 @@ export default function MenuPage() {
       : products.filter((p) => p.type === selectedType);
   const listLoading = searching ? allProducts === null : loadingProducts;
 
+  // จอคอมไม่มีหน้าเมนู (BUSINESS_RULES.md ข้อ 7) — ลิงก์เก่า/พิมพ์ URL เองก็พากลับหน้าแรก
+  if (isDesktop) return <HomeSkeleton />;
   if (loading) return <MenuSkeleton />;
 
   return (

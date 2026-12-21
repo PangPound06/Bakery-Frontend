@@ -8,6 +8,7 @@ import { authHeaders, getToken } from "@/lib/auth";
 import { DINE_KEYS, formatBaht, formatClock, type Round } from "@/lib/dineIn";
 import { receiveSummary } from "@/lib/receive";
 import { useStoredValue } from "@/lib/useOrderMode";
+import { useMenuHref } from "@/lib/menuHref";
 import OrderStepper from "./OrderStepper";
 import { t } from "@/lib/i18n";
 
@@ -63,6 +64,7 @@ interface Props {
  * แสดงผลอย่างเดียว ไม่เปลี่ยนสถานะใด ๆ
  */
 export default function ActiveOrders({ orders, actions }: Props) {
+  const menuHref = useMenuHref();
   return (
     <div className="flex flex-col gap-4">
       <SectionLabel icon="cart">{t("สั่งออนไลน์")}</SectionLabel>
@@ -70,7 +72,7 @@ export default function ActiveOrders({ orders, actions }: Props) {
         <p className="m-0 rounded-[22px] border-[1.5px] border-dashed border-line-strong px-5 py-8 text-center text-muted">
           {t("ไม่มีออเดอร์ที่กำลังดำเนินการ")}
           <br />
-          <Link href="/menu" className="mt-2 inline-block font-semibold text-ink underline-offset-4 hover:underline">
+          <Link href={menuHref} className="mt-2 inline-block font-semibold text-ink underline-offset-4 hover:underline">
             {t("เลือกเมนู")}
           </Link>
         </p>
@@ -133,6 +135,7 @@ function DineInSummary() {
   const [rounds, setRounds] = useState<Round[]>([]);
   const currentTable = useStoredValue(DINE_KEYS.table);
   const currentMode = useStoredValue(DINE_KEYS.mode);
+  const menuHref = useMenuHref();
 
   useEffect(() => {
     if (!getToken()) return;
@@ -180,7 +183,7 @@ function DineInSummary() {
               {t("โต๊ะ")} {table} · {rounds.length} {t("รอบ")}
             </p>
           </div>
-          <ButtonLink href={atThisTable ? "/menu" : "/order-mode"} variant="primaryOnDark" size="sm" className="flex-none">
+          <ButtonLink href={atThisTable ? menuHref : "/order-mode"} variant="primaryOnDark" size="sm" className="flex-none">
             {t("ไปที่โต๊ะ")}
           </ButtonLink>
         </div>

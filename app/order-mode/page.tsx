@@ -24,7 +24,8 @@ import {
 import { t, dateLocale } from "@/lib/i18n";
 import { rememberOrderChoice } from "@/lib/orderChoice";
 import { HomeSkeleton, MenuSkeleton } from "@/components/skeletons";
-import { DESKTOP_QUERY, isDesktopScreen, useMediaQuery } from "@/lib/useMediaQuery";
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
+import { menuHrefNow } from "@/lib/menuHref";
 
 /** มื้อที่ยังไม่จ่ายของลูกค้า (จาก GET /api/dinein/my-orders) — ต้องกลับโต๊ะเดิม ห้ามเปิดโต๊ะใหม่ */
 interface OpenMeal {
@@ -53,7 +54,7 @@ const readFromLogin = () => readQueryParam("from") === "login";
  * เลือกแบบการสั่งเสร็จแล้วไปไหน: จอคอม หรือเพิ่งเข้าสู่ระบบ → หน้าแรกเสมอ · มือถือ/iPad → หน้าเมนู
  * (จอคอมเลือกเมนูจากหมวดบนหน้าแรก — BUSINESS_RULES.md ข้อ 7)
  */
-const afterChoiceHref = (fromLogin: boolean) => (fromLogin || isDesktopScreen() ? "/" : "/menu");
+const afterChoiceHref = (fromLogin: boolean) => (fromLogin ? "/" : menuHrefNow());
 
 /** key ใน history.state ของรายการ "ขั้นเลือกโต๊ะ" ที่ pushState เพิ่มไว้ */
 const DINE_STEP_STATE = "orderModeDineStep";

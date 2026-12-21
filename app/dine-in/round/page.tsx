@@ -11,6 +11,7 @@ import { DINING_SESSION_CHANGED, useBuffetTimer } from "@/lib/diningSession";
 import { notifyCartUpdated } from "@/lib/cart";
 import { dineTypeLabel, sendRound, UnauthorizedError } from "@/lib/dineIn";
 import { t } from "@/lib/i18n";
+import { useMenuHref } from "@/lib/menuHref";
 
 /** ข้อความยืนยันหลังส่งรอบ แสดงค้างไว้กี่มิลลิวินาที */
 const TOAST_MS = 2600;
@@ -28,6 +29,7 @@ export default function DineInCartPage() {
   const timer = useBuffetTimer(buffet, tableNo);
   const closed = timer?.expired ?? false;
   const round = useRoundCart(toLogin);
+  const menuHref = useMenuHref();
 
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
@@ -115,7 +117,7 @@ export default function DineInCartPage() {
             <div className="rounded-[28px] border-[1.5px] border-dashed border-line-strong px-6 py-16 text-center">
               <p className="m-0 mb-2 font-display text-[28px] font-bold">{t("ตะกร้ายังว่างอยู่")}</p>
               <p className="m-0 mb-5 text-[15px] text-muted">{t("เลือกเมนูแล้วกด + เพื่อใส่ในรอบที่ {roundNo}", { roundNo: roundNo })}</p>
-              <ButtonLink href="/menu" size="lg">
+              <ButtonLink href={menuHref} size="lg">
                 {t("เลือกเมนู")}
               </ButtonLink>
             </div>
@@ -142,7 +144,7 @@ export default function DineInCartPage() {
               />
             </div>
             <aside className="flex w-full min-w-0 flex-col gap-3.5 lg:sticky lg:top-24 lg:w-auto lg:flex-[1_1_340px]" aria-label={t("รอบที่ส่งแล้ว")}>
-              <ButtonLink href="/menu" variant="secondary" block>
+              <ButtonLink href={menuHref} variant="secondary" block>
                 {t("+ เลือกเมนูเพิ่ม")}
               </ButtonLink>
               <SentRounds rounds={rounds} />

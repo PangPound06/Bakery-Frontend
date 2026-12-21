@@ -13,7 +13,7 @@ import { BUFFET_MINUTES, dineTypeLabel, endDineSession, formatBaht, isRoundDone 
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import { pollPaymentStatus } from "@/lib/paymentStatus";
 import { t } from "@/lib/i18n";
-import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
+import { useMenuHref } from "@/lib/menuHref";
 import { ListRowsSkeleton } from "@/components/skeletons";
 
 const POLL_MS = 2000;
@@ -54,8 +54,7 @@ export default function DineInBillPage() {
   const buffet = dineType === "buffet";
   const timer = useBuffetTimer(buffet && !paid, tableNo);
   const closed = timer?.expired ?? false;
-  // สั่งเพิ่ม: จอคอมเลือกเมนูจากหน้าแรก · มือถือ/iPad ไปหน้าเมนู (BUSINESS_RULES.md ข้อ 7)
-  const orderMoreHref = useMediaQuery(DESKTOP_QUERY) ? "/" : "/menu";
+  const menuHref = useMenuHref();
   /** React strict mode เรียกซ้ำได้ — กันออกบิลซ้อน */
   const requesting = useRef(false);
 
@@ -167,7 +166,7 @@ export default function DineInBillPage() {
           ) : rounds.length === 0 ? (
             <div className="flex flex-col items-start gap-4 rounded-[28px] border border-line bg-white p-7">
               <p className="m-0 text-lg">{t("ยังไม่ได้ส่งรายการเข้าครัว")}</p>
-              <ButtonLink href="/menu" variant="secondary">
+              <ButtonLink href={menuHref} variant="secondary">
                 {t("ไปเลือกเมนู")}
               </ButtonLink>
             </div>
@@ -180,7 +179,7 @@ export default function DineInBillPage() {
                 </p>
               )}
               {canOrderMore && (
-                <ButtonLink href={orderMoreHref} variant="secondary" className="mt-4.5">
+                <ButtonLink href={menuHref} variant="secondary" className="mt-4.5">
                   {t("+ สั่งเพิ่ม")}
                 </ButtonLink>
               )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useMenuHref } from "@/lib/menuHref";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { t } from "@/lib/i18n";
@@ -15,6 +16,7 @@ interface Category {
 export default function Footer() {
   const pathname = usePathname();
   const [categories, setCategories] = useState<Category[]>([]);
+  const menuHref = useMenuHref();
 
   useEffect(() => {
     if (pathname?.startsWith("/admin")) return;
@@ -48,7 +50,7 @@ export default function Footer() {
           </div>
           <nav aria-label={t("ลิงก์ท้ายเว็บ")} className="flex flex-wrap gap-14 text-[15px]">
             <FooterColumn title={t("ร้าน")}>
-              <FooterLink href="/menu">{t("เมนู")}</FooterLink>
+              <FooterLink href={menuHref}>{t("เมนู")}</FooterLink>
               {categories.map((cat) => (
                 <FooterLink key={cat.id} href={`/${cat.slug}`}>
                   {cat.name}

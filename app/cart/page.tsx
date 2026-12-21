@@ -10,6 +10,7 @@ import { useCart } from "@/components/cart/useCart";
 import { CART_PAGE, currentCartMode } from "@/lib/cart";
 import { formatBaht } from "@/lib/dineIn";
 import { useOrderMode } from "@/lib/useOrderMode";
+import { useMenuHref } from "@/lib/menuHref";
 import { loginHref } from "@/lib/loginRedirect";
 import type { CartItem } from "@/types/cart";
 import { t } from "@/lib/i18n";
@@ -27,6 +28,7 @@ type PendingRemoval = { kind: "item"; item: CartItem } | { kind: "all" };
 export default function OnlineCartPage() {
   const router = useRouter();
   const mode = useOrderMode();
+  const menuHref = useMenuHref();
   const { cart, loading, signedOut, busyId, error, updateQuantity, removeItem, clearAll } = useCart("online");
   const [pending, setPending] = useState<PendingRemoval | null>(null);
 
@@ -60,7 +62,7 @@ export default function OnlineCartPage() {
               <ButtonLink href={loginHref("/cart")} size="lg" block>
                 {t("เข้าสู่ระบบ")}
               </ButtonLink>
-              <ButtonLink href="/menu" variant="secondary" block>
+              <ButtonLink href={menuHref} variant="secondary" block>
                 {t("ดูเมนูก่อน")}
               </ButtonLink>
             </div>
@@ -99,7 +101,7 @@ export default function OnlineCartPage() {
         {items.length === 0 ? (
           <div className="rounded-[28px] border-[1.5px] border-dashed border-line-strong px-6 py-16 text-center">
             <p className="m-0 mb-4 font-display text-[28px] font-bold">{t("ตะกร้ายังว่างอยู่")}</p>
-            <ButtonLink href="/menu" size="lg">
+            <ButtonLink href={menuHref} size="lg">
               {t("เลือกซื้อสินค้า")}
             </ButtonLink>
           </div>
@@ -141,7 +143,7 @@ export default function OnlineCartPage() {
               <ButtonLink href="/checkout" size="lg" block>
                 {t("ไปชำระเงิน")}
               </ButtonLink>
-              <ButtonLink href="/menu" variant="secondary" block>
+              <ButtonLink href={menuHref} variant="secondary" block>
                 {t("เลือกซื้อต่อ")}
               </ButtonLink>
             </aside>
