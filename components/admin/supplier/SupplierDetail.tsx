@@ -1,6 +1,6 @@
 import { avatarClass, statusBadge } from "./SupplierListTab";
 import { formatBaht, formatDate, isOutstanding, PO_STATUS, sumTotal } from "./format";
-import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, Badge } from "@/components/admin/shared/ui";
+import { Badge, BTN_DANGER, BTN_NEUTRAL, BTN_PRIMARY, BTN_SUCCESS, BTN_WARN } from "@/components/admin/shared/ui";
 import type { PurchaseOrder, Supplier } from "./types";
 
 /** รายละเอียด Supplier — แผงขวาบนจอกว้าง / ในโมดัลบนจอเล็ก */
@@ -67,8 +67,8 @@ export default function SupplierDetail({ supplier, pos, onNewPo, onEdit, onToggl
 
       <div className="border-t border-gray-100 mt-3 pt-3 flex flex-col gap-2">
         <button onClick={onNewPo} disabled={!active} className={BTN_PRIMARY}>+ สร้าง PO ใหม่</button>
-        <button onClick={onEdit} className={BTN_SECONDARY}>แก้ไขข้อมูล</button>
-        <button onClick={onToggle} className={BTN_SECONDARY}>{active ? "ระงับ Supplier" : "เปิดใช้งานอีกครั้ง"}</button>
+        <button onClick={onEdit} className={BTN_NEUTRAL}>แก้ไขข้อมูล</button>
+        <button onClick={onToggle} className={active ? BTN_WARN : BTN_SUCCESS}>{active ? "ระงับ Supplier" : "เปิดใช้งานอีกครั้ง"}</button>
         <button onClick={onDelete} className={BTN_DANGER}>ลบ Supplier ถาวร</button>
       </div>
     </div>

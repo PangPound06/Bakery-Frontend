@@ -116,4 +116,5 @@ export const EMPTY_SUPPLIER_FORM: SupplierForm = {
   note: "",
 };
 
-export const EMPTY_ITEM_FORM: SupplyItemForm = { name: "", unit: UNITS[0], category: CATEGORIES[0] };
+/** หน่วยเริ่มว่าง — ให้แอดมินกดเลือกเอง ไม่ติดค่า กก. ไว้ก่อน */
+export const EMPTY_ITEM_FORM: SupplyItemForm = { name: "", unit: "", category: CATEGORIES[0] };

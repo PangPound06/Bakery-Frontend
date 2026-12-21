@@ -11,6 +11,15 @@ export const BTN_PRIMARY =
   "px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50";
 export const BTN_SECONDARY =
   "px-4 py-2.5 border border-amber-300 text-amber-800 bg-white hover:bg-amber-50 rounded-xl text-sm font-medium transition-colors disabled:opacity-50";
+/** ปุ่มรองแบบกลาง (เทา) — การกระทำปกติที่ไม่ใช่ปุ่มหลัก เช่น แก้ไขข้อมูล */
+export const BTN_NEUTRAL =
+  "px-4 py-2.5 border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 rounded-xl text-sm font-medium transition-colors disabled:opacity-50";
+/** ปุ่มเตือน (ส้มอ่อน) — ย้อนกลับได้แต่มีผล เช่น ระงับ */
+export const BTN_WARN =
+  "px-4 py-2.5 border border-orange-300 text-orange-700 bg-orange-50 hover:bg-orange-100 rounded-xl text-sm font-medium transition-colors disabled:opacity-50";
+/** ปุ่มเปิดใช้งาน (เขียว) */
+export const BTN_SUCCESS =
+  "px-4 py-2.5 border border-green-300 text-green-700 bg-white hover:bg-green-50 rounded-xl text-sm font-medium transition-colors disabled:opacity-50";
 export const BTN_DANGER =
   "px-4 py-2.5 border border-red-300 text-red-600 bg-white hover:bg-red-50 rounded-xl text-sm font-medium transition-colors disabled:opacity-50";
 
