@@ -22,13 +22,28 @@ const STATUS_CARDS = [
   { key: "cancelled", label: "ยกเลิก", icon: "❌", color: "bg-red-100" },
 ];
 
-const CHANNELS: { key: ChannelKey; label: string; icon: string }[] = [
-  { key: "all", label: "ทั้งหมด", icon: "📋" },
-  { key: "online", label: "ออนไลน์", icon: "🌐" },
-  { key: "pos", label: "หน้าร้าน", icon: "🏪" },
-  { key: "dine-in", label: "ในร้าน", icon: "🪑" },
-  { key: "dine-in-alacarte", label: "A la carte", icon: "🍜" },
-  { key: "dine-in-buffet", label: "Buffet", icon: "🍱" },
+type Channel = { key: ChannelKey; label: string; icon: string };
+
+/**
+ * แท็บช่องทางแบ่งเป็นกลุ่ม ไม่ให้นับซ้ำกัน — ทานที่ร้านแยกเป็น A la carte / Buffet เท่านั้น
+ * (ไม่มีแท็บ "ในร้าน" รวม เพราะจะทับกับสองแท็บนี้)
+ */
+const CHANNEL_GROUPS: { label?: string; items: Channel[] }[] = [
+  { items: [{ key: "all", label: "ทั้งหมด", icon: "📋" }] },
+  {
+    label: "สั่งซื้อ",
+    items: [
+      { key: "online", label: "ออนไลน์", icon: "🌐" },
+      { key: "pos", label: "หน้าร้าน (POS)", icon: "🏪" },
+    ],
+  },
+  {
+    label: "ทานที่ร้าน",
+    items: [
+      { key: "dine-in-alacarte", label: "A la carte", icon: "🍜" },
+      { key: "dine-in-buffet", label: "Buffet", icon: "🍱" },
+    ],
+  },
 ];
 
 const DATE_INPUT =
@@ -133,31 +148,43 @@ function StatusCards({ status, onStatus, statusCount }: Props) {
 
 function ChannelTabs({ channel, onChannel, channelCount }: Props) {
   return (
-    <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
-      {CHANNELS.map((item) => {
-        const active = channel === item.key;
-        return (
-          <button
-            key={item.key}
-            onClick={() => onChannel(item.key)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              active
-                ? "bg-amber-500 text-white shadow-md"
-                : "bg-white text-amber-700 border border-amber-200 hover:bg-amber-50"
-            }`}
-          >
-            <span>{item.icon}</span>
-            <span>{item.label}</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-xs ${
-                active ? "bg-amber-600 text-amber-100" : "bg-amber-100 text-amber-700"
-              }`}
-            >
-              {channelCount(item.key)}
-            </span>
-          </button>
-        );
-      })}
+    <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
+      {CHANNEL_GROUPS.map((group, i) => (
+        <div
+          key={group.label ?? "all"}
+          role="group"
+          aria-label={group.label}
+          className={`flex flex-none items-center gap-2 ${i > 0 ? "border-l border-amber-200 pl-3 ml-1" : ""}`}
+        >
+          {group.label && <span className="text-xs font-semibold text-amber-800 whitespace-nowrap">{group.label}</span>}
+          {group.items.map((item) => (
+            <ChannelTab key={item.key} item={item} active={channel === item.key} count={channelCount(item.key)} onClick={() => onChannel(item.key)} />
+          ))}
+        </div>
+      ))}
     </div>
+  );
+}
+
+function ChannelTab({ item, active, count, onClick }: { item: Channel; active: boolean; count: number; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+        active
+          ? "bg-amber-500 text-white shadow-md"
+          : "bg-white text-amber-700 border border-amber-200 hover:bg-amber-50"
+      }`}
+    >
+      <span>{item.icon}</span>
+      <span>{item.label}</span>
+      <span
+        className={`px-2 py-0.5 rounded-full text-xs ${
+          active ? "bg-amber-600 text-amber-100" : "bg-amber-100 text-amber-700"
+        }`}
+      >
+        {count}
+      </span>
+    </button>
   );
 }

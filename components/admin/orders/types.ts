@@ -73,7 +73,6 @@ export type ChannelKey =
   | "all"
   | "online"
   | "pos"
-  | "dine-in"
   | "dine-in-alacarte"
   | "dine-in-buffet";
 

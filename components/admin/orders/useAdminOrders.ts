@@ -14,7 +14,6 @@ const CHANNEL_COUNT_KEY: Record<ChannelKey, string> = {
   all: "all",
   online: "online",
   pos: "pos",
-  "dine-in": "dineIn",
   "dine-in-alacarte": "alacarte",
   "dine-in-buffet": "buffet",
 };
