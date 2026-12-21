@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import AdminSidebar from "@/components/layout/AdminSidebar";
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 
 export default function AdminLayout({
   children,
@@ -9,6 +10,9 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  // iPad / จอเล็กกว่า xl: แถบเมนูเหลือไอคอนเสมอ (เมนูเต็มลอยทับ ไม่ดันเนื้อหา)
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const railOnly = !isDesktop || collapsed;
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -29,7 +33,7 @@ export default function AdminLayout({
         }
       />
       <main
-        className={`flex-1 min-w-0 transition-all duration-300 ${collapsed ? "pl-[72px]" : "pl-60"}`}
+        className={`flex-1 min-w-0 transition-all duration-300 ${railOnly ? "pl-[72px]" : "pl-60"}`}
       >
         {children}
       </main>

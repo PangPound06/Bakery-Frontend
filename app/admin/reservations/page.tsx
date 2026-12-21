@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Swal from "sweetalert2";
 import { Reservation } from "@/types/reservation";
 import { useReservationPolling } from "@/lib/useReservationPolling";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 /** สถานะที่จบแล้ว — ลบทิ้งได้ (ตรงกับ backend TableReservationController.FINISHED_STATUSES) */
 const FINISHED_STATUSES = ["completed", "cancelled"];
@@ -82,6 +83,7 @@ type EditForm = {
 };
 
 export default function AdminReservationsPage() {
+  const stackRef = useStackTable();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
@@ -450,7 +452,7 @@ export default function AdminReservationsPage() {
     <div className="min-h-screen bg-amber-50 py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-amber-800 flex items-center gap-3">
               <span className="text-4xl">📅</span>Manage Reservations
@@ -481,7 +483,7 @@ export default function AdminReservationsPage() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 mb-6">
           {SUMMARY_CARDS.map((item) => (
             <button
               key={item.key || "all"}
@@ -542,8 +544,8 @@ export default function AdminReservationsPage() {
               <p className="text-gray-500">ไม่พบรายการ</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
+            <div ref={stackRef} className="overflow-x-auto">
+              <table className="stack-table w-full">
                 <thead>
                   <tr className="bg-amber-500">
                     <th className="px-4 py-4 text-left text-sm font-semibold text-white">

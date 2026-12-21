@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatDate } from "./format";
 import { BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "@/components/admin/shared/ui";
 import { CATEGORIES, type PurchaseOrder, type Supplier } from "./types";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 const CATEGORY_BADGE: Record<string, string> = {
   "วัตถุดิบ": "bg-blue-50 text-blue-700",
@@ -26,6 +27,7 @@ export default function SupplierListTab({ suppliers, pos, selectedId, onSelect, 
   onNewPo: (s: Supplier) => void;
   onToggle: (s: Supplier) => void;
 }) {
+  const stackRef = useStackTable();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
@@ -66,8 +68,8 @@ export default function SupplierListTab({ suppliers, pos, selectedId, onSelect, 
       {rows.length === 0 ? (
         <EmptyState icon="🔍" text="ไม่พบ Supplier" />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px]">
+        <div ref={stackRef} className="overflow-x-auto">
+          <table className="stack-table w-full min-w-[640px]">
             <thead>
               <tr className="bg-gray-50 text-xs text-gray-500">
                 <th className={`${TH} rounded-l-lg`}>บริษัท</th>

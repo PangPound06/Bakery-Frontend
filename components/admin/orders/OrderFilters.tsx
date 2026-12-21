@@ -148,13 +148,13 @@ function StatusCards({ status, onStatus, statusCount }: Props) {
 
 function ChannelTabs({ channel, onChannel, channelCount }: Props) {
   return (
-    <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
+    <div className="flex flex-wrap items-center gap-y-3 gap-x-2 mb-4">
       {CHANNEL_GROUPS.map((group, i) => (
         <div
           key={group.label ?? "all"}
           role="group"
           aria-label={group.label}
-          className={`flex flex-none items-center gap-2 ${i > 0 ? "border-l border-amber-200 pl-3 ml-1" : ""}`}
+          className={`flex flex-wrap items-center gap-2 ${i > 0 ? "border-l border-amber-200 pl-3 ml-1" : ""}`}
         >
           {group.label && <span className="text-xs font-semibold text-amber-800 whitespace-nowrap">{group.label}</span>}
           {group.items.map((item) => (
@@ -170,7 +170,7 @@ function ChannelTab({ item, active, count, onClick }: { item: Channel; active: b
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
         active
           ? "bg-amber-500 text-white shadow-md"
           : "bg-white text-amber-700 border border-amber-200 hover:bg-amber-50"

@@ -5,6 +5,7 @@ import { formatBaht, formatDate, isFinal, lineSummary, PAYMENT, PO_STATUS } from
 import { pickPoStatus, togglePoPaid } from "./supplierActions";
 import { BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "@/components/admin/shared/ui";
 import type { PoStatus, PurchaseOrder } from "./types";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 type StatusFilter = "" | "open" | PoStatus;
 
@@ -23,6 +24,7 @@ export default function PurchaseOrderTab({ pos, onEdit, onChanged }: {
   onEdit: (po: PurchaseOrder) => void;
   onChanged: (po: PurchaseOrder) => void;
 }) {
+  const stackRef = useStackTable();
   const [filter, setFilter] = useState<StatusFilter>("");
   const [busyId, setBusyId] = useState<number | null>(null);
   const rows = pos.filter((p) => matches(p, filter));
@@ -46,8 +48,8 @@ export default function PurchaseOrderTab({ pos, onEdit, onChanged }: {
       {rows.length === 0 ? (
         <EmptyState icon="🧾" text="ยังไม่มีใบสั่งซื้อ" />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px]">
+        <div ref={stackRef} className="overflow-x-auto">
+          <table className="stack-table w-full min-w-[760px]">
             <thead>
               <tr className="bg-gray-50 text-xs text-gray-500">
                 <th className={`${TH} rounded-l-lg`}>รหัส PO</th>

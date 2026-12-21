@@ -7,6 +7,7 @@ import { unwrap } from "@/components/admin/shared/alerts";
 import { toggleSupplyItem } from "./supplierApi";
 import { BTN_PRIMARY, BTN_SM, Badge, EmptyState, INPUT, TD, TH } from "@/components/admin/shared/ui";
 import { CATEGORIES, type PurchaseOrder, type SupplyItem } from "./types";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 /** ราคาและวันที่ซื้อล่าสุดของแต่ละรายการ (pos เรียงใหม่สุดก่อน · ไม่นับ PO ที่ปฏิเสธ) */
 function lastPurchases(pos: PurchaseOrder[]) {
@@ -28,6 +29,7 @@ export default function SupplyItemsTab({ items, pos, onAdd, onEdit, onChanged }:
   onEdit: (item: SupplyItem) => void;
   onChanged: (item: SupplyItem) => void;
 }) {
+  const stackRef = useStackTable();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -60,8 +62,8 @@ export default function SupplyItemsTab({ items, pos, onAdd, onEdit, onChanged }:
       {rows.length === 0 ? (
         <EmptyState icon="🧺" text={items.length ? "ไม่พบรายการ" : "ยังไม่มีรายการ — เพิ่มรายการที่ร้านซื้อประจำก่อนสร้าง PO"} />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px]">
+        <div ref={stackRef} className="overflow-x-auto">
+          <table className="stack-table w-full min-w-[640px]">
             <thead>
               <tr className="bg-gray-50 text-xs text-gray-500">
                 <th className={`${TH} rounded-l-lg`}>รายการ</th>

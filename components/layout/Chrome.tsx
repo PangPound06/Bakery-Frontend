@@ -27,8 +27,10 @@ export default function Chrome({ children }: { children: React.ReactNode }) {
   }
 
   // lg ถึงก่อน xl (iPad แนวนอน) มีแถบนำทางด้านซ้ายกว้าง 96px (AppNav) — เลื่อนทั้งหน้าไปทางขวาเท่านั้น
+  // หลังร้านมีแถบเมนูของตัวเอง (AdminSidebar) ไม่ต้องเว้น
+  const isAdmin = matches(pathname, ["/admin"]);
   return (
-    <div className="lg:max-xl:pl-24">
+    <div className={isAdmin ? undefined : "lg:max-xl:pl-24"}>
       <Header />
       <StoreClosedBanner />
       <DineInBar />

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { authHeaders } from "@/lib/auth";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 interface OrderItem {
   id: number;
@@ -85,6 +86,7 @@ const formatPrice = (price: number) =>
   });
 
 export default function AdminRestaurantPage() {
+  const stackRef = useStackTable();
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -406,7 +408,7 @@ export default function AdminRestaurantPage() {
     <div className="min-h-screen bg-amber-50 py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-amber-800 flex items-center gap-3">
               <span className="text-4xl">🍽️</span> Restaurant Orders
@@ -538,8 +540,8 @@ export default function AdminRestaurantPage() {
 
         {/* Orders Table */}
         <div className="bg-white rounded-2xl overflow-hidden shadow-md">
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div ref={stackRef} className="overflow-x-auto">
+            <table className="stack-table w-full">
               <thead>
                 <tr className="bg-amber-500">
                   <th className="px-4 py-4 text-left text-sm font-semibold text-white">
@@ -609,10 +611,10 @@ export default function AdminRestaurantPage() {
                         {formatDateTime(order.createdAt)}
                       </td>
                       <td className="px-4 py-4">
-                        <div className="flex flex-col gap-1">
+                        <div className="flex flex-col items-start lg:items-stretch gap-1">
                           <button
                             onClick={() => fetchOrderDetail(order.id)}
-                            className="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 text-xs font-medium"
+                            className="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 text-xs font-medium whitespace-nowrap"
                           >
                             🔍 รายละเอียด
                           </button>

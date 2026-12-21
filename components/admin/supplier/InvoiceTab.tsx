@@ -5,6 +5,7 @@ import { daysUntil, formatBaht, formatDate, isOutstanding, isOverdue, PAYMENT, s
 import { togglePoPaid } from "./supplierActions";
 import { Badge, EmptyState, StatCard, TD, TH } from "@/components/admin/shared/ui";
 import type { PurchaseOrder } from "./types";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 /** "เลยกำหนด 3 วัน" / "ครบกำหนดวันนี้" / "อีก 12 วัน" */
 function dueLabel(po: PurchaseOrder) {
@@ -24,6 +25,7 @@ function byUrgency(a: PurchaseOrder, b: PurchaseOrder) {
 
 /** ใบแจ้งหนี้ = PO ที่รับของแล้ว · ครบกำหนด = วันที่รับ + เครดิตของ Supplier */
 export default function InvoiceTab({ pos, onChanged }: { pos: PurchaseOrder[]; onChanged: (po: PurchaseOrder) => void }) {
+  const stackRef = useStackTable();
   const [busyId, setBusyId] = useState<number | null>(null);
   const bills = pos.filter((p) => p.status === "delivered").sort(byUrgency);
   const outstanding = bills.filter(isOutstanding);
@@ -48,8 +50,8 @@ export default function InvoiceTab({ pos, onChanged }: { pos: PurchaseOrder[]; o
       {bills.length === 0 ? (
         <EmptyState icon="📄" text="ยังไม่มีใบแจ้งหนี้ (เกิดเมื่อ PO ได้รับของแล้ว)" />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px]">
+        <div ref={stackRef} className="overflow-x-auto">
+          <table className="stack-table w-full min-w-[680px]">
             <thead>
               <tr className="bg-gray-50 text-xs text-gray-500">
                 <th className={`${TH} rounded-l-lg`}>รหัส PO</th>

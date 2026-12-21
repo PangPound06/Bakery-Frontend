@@ -502,7 +502,7 @@ export default function POSPage() {
       style={{ height: "100vh", overflow: "hidden" }}
     >
       {/* Mobile Tab Bar */}
-      <div className="xl:hidden flex border-b border-amber-200 bg-white">
+      <div className="lg:hidden flex border-b border-amber-200 bg-white">
         <button
           onClick={() => setMobileTab("products")}
           className={`flex-1 py-3 text-sm font-medium transition-colors ${mobileTab === "products" ? "text-amber-600 border-b-2 border-amber-500 bg-amber-50" : "text-gray-500"}`}
@@ -528,9 +528,9 @@ export default function POSPage() {
       <div className="flex overflow-hidden flex-1">
         {/* ═══ LEFT: Products ═══ */}
         <div
-          className={`flex-1 flex flex-col overflow-hidden ${mobileTab === "order" ? "hidden xl:flex" : "flex"}`}
+          className={`flex-1 flex flex-col overflow-hidden ${mobileTab === "order" ? "hidden lg:flex" : "flex"}`}
         >
-          <div className="bg-white border-b border-amber-100 px-4 py-3 flex flex-col xl:flex-row gap-2">
+          <div className="bg-white border-b border-amber-100 px-4 py-3 flex flex-col lg:flex-row gap-2">
             <div className="flex-1 relative">
               <input
                 type="text"
@@ -573,7 +573,7 @@ export default function POSPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3">
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-7 gap-3">
               {filteredProducts.map((product) => {
                 const inOrder = orderItems.find(
                   (i) => i.product.id === product.id,
@@ -670,7 +670,7 @@ export default function POSPage() {
 
         {/* ═══ RIGHT: Order Panel ═══ */}
         <div
-          className={`w-full xl:w-96 bg-white border-l border-amber-100 flex flex-col shadow-xl ${mobileTab === "products" ? "hidden xl:flex" : "flex"}`}
+          className={`w-full lg:w-80 xl:w-96 bg-white border-l border-amber-100 flex flex-col shadow-xl ${mobileTab === "products" ? "hidden lg:flex" : "flex"}`}
         >
           <div className="bg-amber-800 text-white px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">

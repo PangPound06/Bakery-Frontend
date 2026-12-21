@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Pagination from "@/components/ui/Pagination";
 import type { CellHookData } from "jspdf-autotable";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 interface Order {
   id: number;
@@ -64,6 +65,7 @@ const toParam = (d: Date) => {
 };
 
 export default function ReportsPage() {
+  const stackRef = useStackTable();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"orders" | "sales">("orders");
@@ -901,8 +903,8 @@ export default function ReportsPage() {
         {/* Orders Tab */}
         {activeTab === "orders" && (
           <div className="bg-white rounded-2xl shadow-md overflow-hidden">
-            <div className="p-3 md:p-4 border-b border-slate-100 overflow-x-auto">
-              <div className="flex gap-2 items-center min-w-max">
+            <div className="p-3 md:p-4 border-b border-slate-100 overflow-x-auto md:overflow-visible">
+              <div className="flex gap-2 items-center min-w-max md:min-w-0 md:flex-wrap">
                 <span className="text-slate-600 font-medium text-sm shrink-0">
                   กรอง:
                 </span>
@@ -928,8 +930,8 @@ export default function ReportsPage() {
                 ))}
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
+            <div ref={stackRef} className="overflow-x-auto">
+              <table className="stack-table w-full">
                 <thead>
                   <tr className="bg-slate-50">
                     <th className="px-3 md:px-4 py-3 md:py-4 text-left text-xs md:text-sm font-semibold text-slate-600">

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 
 const adminNavLinks = [
   {
@@ -290,8 +291,18 @@ interface AdminSidebarProps {
   onToggle?: (collapsed: boolean) => void;
 }
 
+/**
+ * แถบเมนูหลังร้าน
+ * - จอคอม (xl): กว้าง 240 ย่อเหลือไอคอนได้ด้วยปุ่ม ‹ (เนื้อหาขยับตาม)
+ * - iPad / จอเล็กกว่า xl: เหลือไอคอนเสมอ (72px) กดปุ่มแล้วเมนูเต็มลอยทับเนื้อหา ปิดเมื่อเลือกหน้า / แตะพื้นหลัง / Esc
+ */
 export default function AdminSidebar({ onToggle }: AdminSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const overlay = !isDesktop && overlayOpen;
+  /** แสดงแค่ไอคอน */
+  const iconOnly = isDesktop ? collapsed : !overlayOpen;
   const [user, setUser] = useState<{
     email: string;
     fullname?: string;
@@ -324,6 +335,25 @@ export default function AdminSidebar({ onToggle }: AdminSidebarProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!overlay) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOverlayOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [overlay]);
+
+  const toggle = () => {
+    if (!isDesktop) {
+      setOverlayOpen((open) => !open);
+      return;
+    }
+    const next = !collapsed;
+    setCollapsed(next);
+    onToggle?.(next);
+  };
+
   const isActive = (href: string) => pathname?.startsWith(href);
 
   const getInitials = () => {
@@ -338,141 +368,151 @@ export default function AdminSidebar({ onToggle }: AdminSidebarProps) {
   };
 
   return (
-    <aside
-      className={`fixed left-0 top-0 h-full z-40 flex flex-col transition-all duration-300 ease-in-out ${collapsed ? "w-[72px]" : "w-60"}`}
-      style={{
-        background:
-          "linear-gradient(180deg, #78350f 0%, #92400e 50%, #78350f 100%)",
-      }}
-    >
-      {/* ── Logo ── */}
-      <div className="flex items-center px-4 py-5 border-b border-amber-700/40 min-h-[68px]">
-        <Link
-          href="/admin/dashboard"
-          className="flex items-center gap-3 min-w-0"
-        >
-          <span className="text-2xl flex-shrink-0">🏪</span>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="text-white font-bold text-base leading-tight truncate">
-                Pound Bakery
-              </p>
-              <p className="text-amber-300/70 text-[10px] tracking-widest uppercase">
-                Admin Panel
-              </p>
+    <>
+      {overlay && (
+        <button
+          type="button"
+          aria-label="ปิดเมนู"
+          onClick={() => setOverlayOpen(false)}
+          className="fixed inset-0 z-[1090] bg-black/40 backdrop-blur-[1px]"
+        />
+      )}
+      <aside
+        className={`fixed left-0 top-0 h-full flex flex-col transition-all duration-300 ease-in-out ${iconOnly ? "w-[72px]" : "w-60"} ${overlay ? "z-[1100] shadow-2xl" : "z-40"}`}
+        style={{
+          background:
+            "linear-gradient(180deg, #78350f 0%, #92400e 50%, #78350f 100%)",
+        }}
+      >
+        {/* ── Logo ── */}
+        <div className="flex items-center px-4 py-5 border-b border-amber-700/40 min-h-[68px]">
+          <Link
+            href="/admin/dashboard"
+            className="flex items-center gap-3 min-w-0"
+          >
+            <span className="text-2xl flex-shrink-0">🏪</span>
+            {!iconOnly && (
+              <div className="min-w-0">
+                <p className="text-white font-bold text-base leading-tight truncate">
+                  Pound Bakery
+                </p>
+                <p className="text-amber-300/70 text-[10px] tracking-widest uppercase">
+                  Admin Panel
+                </p>
+              </div>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={iconOnly ? "ขยายเมนู" : "ย่อเมนู"}
+            aria-expanded={!iconOnly}
+            className="ml-auto flex-shrink-0 w-9 h-9 rounded-lg bg-amber-700/40 hover:bg-amber-600/60 flex items-center justify-center transition-colors"
+          >
+            <svg
+              className={`w-3.5 h-3.5 text-amber-200 transition-transform duration-300 ${iconOnly ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </button>
+        </div>
+
+        {/* ── Nav ── */}
+        <nav className="flex-1 py-4 px-2 space-y-0.5 overflow-y-auto overflow-x-hidden">
+          {!iconOnly && (
+            <p className="text-amber-400/50 text-[10px] tracking-[0.3em] uppercase px-3 pb-2 pt-1">
+              เมนูหลัก
+            </p>
+          )}
+          {adminNavLinks.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                title={iconOnly ? link.label : undefined}
+                onClick={() => setOverlayOpen(false)}
+                className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 relative ${
+                  active
+                    ? "bg-white/15 text-white shadow-sm"
+                    : "text-amber-200/70 hover:bg-white/8 hover:text-white"
+                }`}
+              >
+                {/* Active indicator */}
+                {active && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-amber-300 rounded-r-full" />
+                )}
+                <span
+                  className={`flex-shrink-0 transition-colors ${active ? "text-white" : "text-amber-300/70 group-hover:text-amber-200"}`}
+                >
+                  {link.icon}
+                </span>
+                {!iconOnly && (
+                  <span className="text-sm font-medium truncate">
+                    {link.label}
+                  </span>
+                )}
+                {/* Tooltip when collapsed */}
+                {iconOnly && (
+                  <div className="absolute left-full ml-3 px-3 py-1.5 bg-amber-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-xl border border-amber-700/50 z-50">
+                    {link.label}
+                    <span className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-amber-900" />
+                  </div>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* ── User Profile ── */}
+        <div className="border-t border-amber-700/40 p-3">
+          {iconOnly ? (
+            <div className="flex justify-center">
+              <div className="w-9 h-9 rounded-full bg-amber-600 border-2 border-amber-400/50 flex items-center justify-center text-white text-sm font-bold overflow-hidden flex-shrink-0">
+                {user?.profileImage ? (
+                  <img
+                    src={user.profileImage}
+                    alt="avatar"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  getInitials()
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-amber-600 border-2 border-amber-400/50 flex items-center justify-center text-white text-sm font-bold overflow-hidden flex-shrink-0">
+                {user?.profileImage ? (
+                  <img
+                    src={user.profileImage}
+                    alt="avatar"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  getInitials()
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-white text-sm font-medium truncate">
+                  {user?.fullname || "Admin"}
+                </p>
+                <p className="text-amber-300/60 text-[11px] truncate">
+                  {user?.email}
+                </p>
+              </div>
             </div>
           )}
-        </Link>
-        <button
-          onClick={() => {
-            const next = !collapsed;
-            setCollapsed(next);
-            onToggle?.(next);
-          }}
-          className="ml-auto flex-shrink-0 w-7 h-7 rounded-lg bg-amber-700/40 hover:bg-amber-600/60 flex items-center justify-center transition-colors"
-        >
-          <svg
-            className={`w-3.5 h-3.5 text-amber-200 transition-transform duration-300 ${collapsed ? "rotate-180" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-        </button>
-      </div>
-
-      {/* ── Nav ── */}
-      <nav className="flex-1 py-4 px-2 space-y-0.5 overflow-y-auto overflow-x-hidden">
-        {!collapsed && (
-          <p className="text-amber-400/50 text-[10px] tracking-[0.3em] uppercase px-3 pb-2 pt-1">
-            เมนูหลัก
-          </p>
-        )}
-        {adminNavLinks.map((link) => {
-          const active = isActive(link.href);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              title={collapsed ? link.label : undefined}
-              className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 relative ${
-                active
-                  ? "bg-white/15 text-white shadow-sm"
-                  : "text-amber-200/70 hover:bg-white/8 hover:text-white"
-              }`}
-            >
-              {/* Active indicator */}
-              {active && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-amber-300 rounded-r-full" />
-              )}
-              <span
-                className={`flex-shrink-0 transition-colors ${active ? "text-white" : "text-amber-300/70 group-hover:text-amber-200"}`}
-              >
-                {link.icon}
-              </span>
-              {!collapsed && (
-                <span className="text-sm font-medium truncate">
-                  {link.label}
-                </span>
-              )}
-              {/* Tooltip when collapsed */}
-              {collapsed && (
-                <div className="absolute left-full ml-3 px-3 py-1.5 bg-amber-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity shadow-xl border border-amber-700/50 z-50">
-                  {link.label}
-                  <span className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-amber-900" />
-                </div>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* ── User Profile ── */}
-      <div className="border-t border-amber-700/40 p-3">
-        {collapsed ? (
-          <div className="flex justify-center">
-            <div className="w-9 h-9 rounded-full bg-amber-600 border-2 border-amber-400/50 flex items-center justify-center text-white text-sm font-bold overflow-hidden flex-shrink-0">
-              {user?.profileImage ? (
-                <img
-                  src={user.profileImage}
-                  alt="avatar"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                getInitials()
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-amber-600 border-2 border-amber-400/50 flex items-center justify-center text-white text-sm font-bold overflow-hidden flex-shrink-0">
-              {user?.profileImage ? (
-                <img
-                  src={user.profileImage}
-                  alt="avatar"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                getInitials()
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-medium truncate">
-                {user?.fullname || "Admin"}
-              </p>
-              <p className="text-amber-300/60 text-[11px] truncate">
-                {user?.email}
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-    </aside>
+        </div>
+      </aside>
+    </>
   );
 }

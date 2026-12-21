@@ -2,6 +2,7 @@ import { Badge, EmptyState } from "@/components/admin/shared/ui";
 import { canDelete, canEdit, canToggleStatus, deleteBlockedReason } from "./permissions";
 import { roleMeta } from "./roles";
 import type { BranchKey, Staff, Viewer } from "./types";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 const TH = "px-4 md:px-5 py-3 text-xs md:text-sm font-medium whitespace-nowrap";
 const TD = "px-4 md:px-5 py-3";
@@ -21,11 +22,12 @@ export default function StaffTable({ items, viewer, onBranch, onEdit, onToggle, 
   onToggle: (s: Staff) => void;
   onDelete: (s: Staff) => void;
 }) {
+  const stackRef = useStackTable();
   if (items.length === 0) return <EmptyState icon="👥" text="ไม่พบพนักงาน" />;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px]">
+    <div ref={stackRef} className="overflow-x-auto">
+      <table className="stack-table w-full min-w-[760px]">
         <thead className="bg-amber-600 text-white">
           <tr>
             <th className={`${TH} text-left`}>ชื่อ</th>

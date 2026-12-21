@@ -6,6 +6,7 @@ import { showError } from "@/components/admin/shared/alerts";
 import { downloadPurchaseCsv, fetchReport } from "./supplierApi";
 import { BarRow, BTN_PRIMARY, EmptyState, INPUT, StatCard, TD, TH } from "@/components/admin/shared/ui";
 import type { DateRange, PurchaseReport } from "./types";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 type Loaded = { key: string } & ({ ok: true; report: PurchaseReport } | { ok: false; message: string });
 
@@ -35,6 +36,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  * ตอบ: ซื้ออะไร เท่าไหร่ ราคาขึ้นไหม ซื้อกับใครมากสุด แต่ละเดือนใช้เงินเท่าไหร่
  */
 export default function ReportTab() {
+  const stackRef = useStackTable();
   const [range, setRange] = useState<DateRange>(() => RANGE_PRESETS[2].range());
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -126,8 +128,8 @@ export default function ReportTab() {
           ) : (
             <>
               <Section title="ซื้ออะไรบ้าง (เรียงตามยอดเงิน)">
-                <div className="overflow-x-auto -mx-4 px-4">
-                  <table className="w-full min-w-[720px] text-sm">
+                <div ref={stackRef} className="overflow-x-auto -mx-4 px-4">
+                  <table className="stack-table w-full min-w-[720px] text-sm">
                     <thead>
                       <tr className="text-xs text-gray-500">
                         <th className={`${TH} pl-0`}>รายการ</th>

@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function ActionButtons({ actions, disabled, onRun, variant }: Props) {
-  const size = variant === "compact" ? "px-3 py-1.5 text-xs" : "flex-1 px-4 py-2 text-sm";
+  const size = variant === "compact" ? "px-3 py-1.5 text-xs whitespace-nowrap" : "flex-1 px-4 py-2 text-sm";
   return (
     <>
       {actions.map((action) => {

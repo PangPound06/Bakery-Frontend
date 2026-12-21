@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import Pagination from "@/components/ui/Pagination";
 import { authHeaders } from "@/lib/auth";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 interface Product {
   id: number;
@@ -72,6 +73,7 @@ const formatPrice = (price: number) =>
   });
 
 export default function CrudProductPage() {
+  const stackRef = useStackTable();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -756,7 +758,7 @@ export default function CrudProductPage() {
     <div className="min-h-screen bg-amber-50 py-6 md:py-8 px-4 md:px-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 md:mb-8">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-amber-800 flex items-center gap-3">
               <span className="text-3xl md:text-4xl">📦</span> Manage Products
@@ -959,8 +961,8 @@ export default function CrudProductPage() {
 
         {/* Products Table */}
         <div className="bg-white rounded-2xl overflow-hidden shadow-md">
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div ref={stackRef} className="overflow-x-auto">
+            <table className="stack-table w-full">
               <thead>
                 <tr className="bg-amber-500">
                   {[

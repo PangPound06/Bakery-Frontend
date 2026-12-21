@@ -5,6 +5,7 @@ import StoreOrderingToggle from "@/components/admin/StoreOrderingToggle";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { authHeaders } from "@/lib/auth";
+import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 interface Order {
   id: number;
@@ -144,6 +145,7 @@ const summaryUrl = (r: { from: Date; to: Date } | null) => {
 };
 
 export default function AdminDashboard() {
+  const stackRef = useStackTable();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
@@ -637,9 +639,9 @@ export default function AdminDashboard() {
       </div>
 
       {/* Bottom Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div
-          className={`lg:col-span-2 bg-white rounded-2xl shadow-sm border border-amber-100 overflow-hidden ${fadeClass}`}
+          className={`xl:col-span-2 bg-white rounded-2xl shadow-sm border border-amber-100 overflow-hidden ${fadeClass}`}
           style={{ transitionDelay: "360ms" }}
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-50">
@@ -654,8 +656,8 @@ export default function AdminDashboard() {
               ดูทั้งหมด →
             </button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div ref={stackRef} className="overflow-x-auto">
+            <table className="stack-table w-full">
               <thead>
                 <tr className="bg-gray-50 text-xs text-gray-400 font-medium">
                   <th className="text-left px-6 py-3">รหัส</th>
@@ -719,7 +721,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1 xl:content-start">
           {/* Quick Actions */}
           <div
             className={`bg-white rounded-2xl shadow-sm border border-amber-100 p-5 ${fadeClass}`}
