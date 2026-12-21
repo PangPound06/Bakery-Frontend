@@ -417,14 +417,12 @@ export default function AdminReservationsPage() {
       html:
         '<div class="text-sm text-gray-600">จะลบการจองที่ <b>เสร็จสิ้น</b> และ <b>ยกเลิก</b> ทั้งหมดอย่างถาวร</div>' +
         '<div class="text-sm text-gray-500 mt-2">การจองที่รอยืนยัน/ยืนยันแล้วจะไม่ถูกลบ</div>',
-      input: "text",
-      inputPlaceholder: 'พิมพ์ "ลบทั้งหมด" เพื่อยืนยัน',
       showCancelButton: true,
       confirmButtonColor: "#ef4444",
       cancelButtonColor: "#6b7280",
       confirmButtonText: "ลบถาวร",
       cancelButtonText: "ยกเลิก",
-      inputValidator: (value) => (value !== "ลบทั้งหมด" ? 'กรุณาพิมพ์ "ลบทั้งหมด" ให้ถูกต้อง' : null),
+      focusCancel: true,
     });
     if (!result.isConfirmed) return;
 

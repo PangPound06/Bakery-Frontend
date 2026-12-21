@@ -9,7 +9,8 @@ import { useOrderMode, useStoredValue } from "@/lib/useOrderMode";
 import { t } from "@/lib/i18n";
 
 /**
- * ป้ายโต๊ะระหว่างทานที่ร้าน (จอคอมลอยมุมขวาบน มือถือ/iPad อยู่บนสุดของหน้า) — บอกโต๊ะ เวลาบุฟเฟต์ และพากลับไปหน้าสั่ง/เช็กบิล
+ * ป้ายโต๊ะระหว่างทานที่ร้าน (จอคอมลอยมุมขวาบน มือถือ/iPad อยู่บนสุดของหน้า) — บอกโต๊ะและเวลาบุฟเฟต์ (แสดงอย่างเดียว กดไม่ได้)
+ * และปุ่มไปหน้าเช็กบิล
  *
  * ซ่อนในหน้าเช็กบิล (/dine-in/bill มีโต๊ะและเวลาบนหัวหน้าเอง) และหน้า admin
  */
@@ -28,13 +29,10 @@ export default function DineInBar() {
     <div className="flex flex-col items-end gap-1.5 px-4 pt-3 font-body sm:px-6 xl:fixed xl:top-[72px] xl:right-10 xl:z-50 xl:px-0 xl:pt-0">
       {timer && <BuffetTimerChip timer={timer} tone="light" />}
       <span className="flex gap-2">
-        <Link
-          href="/menu"
-          className="flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-cream shadow-lg transition-colors hover:bg-ink-soft"
-        >
+        <span className="flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-cream shadow-lg">
           <span className="rounded-full bg-apricot px-2 py-0.5 text-ink">{t("โต๊ะ")} {tableNo}</span>
           {t("สั่งอาหาร")}
-        </Link>
+        </span>
         <Link
           href="/dine-in/bill"
           className="flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink shadow-lg transition-colors hover:border-brick hover:text-brick"

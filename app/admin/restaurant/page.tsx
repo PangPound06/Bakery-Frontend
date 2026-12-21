@@ -241,15 +241,12 @@ export default function AdminRestaurantPage() {
       html:
         '<div class="text-sm text-gray-600">จะลบออเดอร์สั่งในร้านทั้งหมดอย่างถาวร</div>' +
         '<div class="text-sm text-gray-500 mt-2">ยอดขายที่ปิดบิลแล้วในหน้า Manage orders และ Top Products จะไม่ได้รับผลกระทบ</div>',
-      input: "text",
-      inputPlaceholder: 'พิมพ์ "ลบทั้งหมด" เพื่อยืนยัน',
       showCancelButton: true,
       confirmButtonColor: "#ef4444",
       cancelButtonColor: "#6b7280",
       confirmButtonText: "ลบถาวร",
       cancelButtonText: "ยกเลิก",
-      inputValidator: (value) =>
-        value !== "ลบทั้งหมด" ? 'กรุณาพิมพ์ "ลบทั้งหมด" ให้ถูกต้อง' : null,
+      focusCancel: true,
     });
     if (!result.isConfirmed) return;
 
