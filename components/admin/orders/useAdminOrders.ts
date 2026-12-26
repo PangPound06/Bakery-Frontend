@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { BranchValue } from "@/components/admin/branch/useBranchScope";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { fetchOrdersPage, fetchOrdersSummary } from "./orderApi";
 import { dateRangeBounds } from "./orderUtils";
@@ -48,6 +49,7 @@ function announceNewOrder(total: number) {
 export function useAdminOrders() {
   const [status, setStatus] = useState("all");
   const [channel, setChannel] = useState<ChannelKey>("all");
+  const [branch, setBranch] = useState<BranchValue>("all");
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState<DateRangeKey>("30d");
   const [customFrom, setCustomFrom] = useState("");
@@ -76,8 +78,12 @@ export function useAdminOrders() {
       if (status !== "all") params.set("status", status);
       if (channel !== "all") params.set("channel", channel);
       if (debouncedSearch) params.set("search", debouncedSearch);
-      // ตัวเลขบนการ์ด/แท็บใช้ช่วงเวลาเดียวกับตาราง
+      // ตัวเลขบนการ์ด/แท็บใช้ช่วงเวลาและสาขาเดียวกับตาราง
       const range = new URLSearchParams();
+      if (branch !== "all") {
+        params.set("branch", branch);
+        range.set("branch", branch);
+      }
       if (from) {
         params.set("from", from);
         range.set("from", from);
@@ -115,7 +121,7 @@ export function useAdminOrders() {
         setLoading(false);
       }
     },
-    [page, pageSize, status, channel, debouncedSearch, dateRange, customFrom, customTo],
+    [page, pageSize, status, channel, branch, debouncedSearch, dateRange, customFrom, customTo],
   );
 
   useEffect(() => {
@@ -150,6 +156,8 @@ export function useAdminOrders() {
       setStatus: resetPage(setStatus),
       channel,
       setChannel: resetPage(setChannel),
+      branch,
+      setBranch: resetPage(setBranch),
       search,
       setSearch: resetPage(setSearch),
       dateRange,

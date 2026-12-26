@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
+import BranchFilter from "@/components/admin/branch/BranchFilter";
+import { branchNameOf, useBranchScope, type BranchValue } from "@/components/admin/branch/useBranchScope";
 import {
   completeDelivery,
   errorOf,
@@ -34,6 +36,8 @@ type Action = typeof startDelivery;
 export default function AdminDeliveryPage() {
   useRequireAdmin();
   const [jobs, setJobs] = useState<Delivery[] | null>(null);
+  const branchScope = useBranchScope();
+  const [branch, setBranch] = useState<BranchValue>("all");
   const [busyId, setBusyId] = useState<number | null>(null);
   /** เพิ่มค่าเพื่อโหลดรายการใหม่ทันที (ปุ่มรีเฟรช / หลังเริ่มส่ง / ส่งสำเร็จ) */
   const [reloadKey, setReloadKey] = useState(0);
@@ -41,7 +45,7 @@ export default function AdminDeliveryPage() {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      const { ok, data } = await fetchJobs().catch(() => ({ ok: false, data: {} as Record<string, unknown> }));
+      const { ok, data } = await fetchJobs(branch).catch(() => ({ ok: false, data: {} as Record<string, unknown> }));
       if (ok && !cancelled) setJobs((data.jobs as Delivery[]) ?? []);
     };
     void load();
@@ -50,7 +54,7 @@ export default function AdminDeliveryPage() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [reloadKey]);
+  }, [reloadKey, branch]);
 
   const reload = () => setReloadKey((k) => k + 1);
   const shipping = (jobs ?? []).filter((j) => j.orderStatus === SHIPPING);
@@ -98,6 +102,7 @@ export default function AdminDeliveryPage() {
           </button>
         </div>
 
+        <BranchFilter scope={branchScope} value={branch} onChange={setBranch} />
         <BroadcastBanner state={broadcast} active={shipping.length > 0} />
 
         {jobs === null ? (
@@ -144,6 +149,7 @@ function JobCard({ job, busy, onStart, onDone }: { job: Delivery; busy: boolean;
           <p className="m-0 text-sm font-semibold text-amber-700">#{job.ordCode}</p>
           <p className="m-0 text-lg font-bold text-gray-800 break-words">{job.receiverName ?? "–"}</p>
           <p className="m-0 text-sm text-gray-600 break-words">📍 {job.receiverAddress ?? "–"}</p>
+          <p className="m-0 text-sm text-gray-600">🏪 {branchNameOf(job)}</p>
         </div>
         <span
           className={`flex-none px-3 py-1 rounded-full text-xs font-medium ${

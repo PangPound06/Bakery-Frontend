@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Pagination from "@/components/ui/Pagination";
 import type { CellHookData } from "jspdf-autotable";
+import BranchFilter from "@/components/admin/branch/BranchFilter";
+import { branchNameOf, useBranchScope, type BranchValue } from "@/components/admin/branch/useBranchScope";
 import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 interface Order {
@@ -19,6 +21,7 @@ interface Order {
   receiverName: string;
   createdAt: string;
   ordCode: string;
+  branchName?: string | null;
 }
 
 interface OrderItem {
@@ -48,6 +51,13 @@ const formatPrice = (price: number) =>
     maximumFractionDigits: 2,
   });
 
+type BranchSales = {
+  branchId: number | null;
+  branchName: string | null;
+  revenue: number;
+  orders: number;
+};
+
 type Summary = {
   totalRevenue: number;
   totalOrderCount: number;
@@ -56,6 +66,7 @@ type Summary = {
   avgOrderValue: number;
   statusCounts: Record<string, number>;
   salesDaily: { date: string; revenue: number; orders: number }[];
+  branchSales: BranchSales[];
 };
 
 // แปลง Date → "YYYY-MM-DDTHH:mm:ss" แบบเวลาท้องถิ่น (ไม่ใช่ UTC) ส่งให้ backend
@@ -71,6 +82,8 @@ export default function ReportsPage() {
   const [activeTab, setActiveTab] = useState<"orders" | "sales">("orders");
   const [orders, setOrders] = useState<OrderWithItems[]>([]);
   const [filterStatus, setFilterStatus] = useState("all");
+  const branchScope = useBranchScope();
+  const [branch, setBranch] = useState<BranchValue>("all");
   const [salesView, setSalesView] = useState<SalesViewMode>("daily");
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState<"pdf" | "excel" | null>(null);
@@ -95,6 +108,7 @@ export default function ReportsPage() {
     avgOrderValue: 0,
     statusCounts: {},
     salesDaily: [],
+    branchSales: [],
   });
 
   useEffect(() => {
@@ -123,6 +137,10 @@ export default function ReportsPage() {
       pageParams.set("page", String(page));
       pageParams.set("size", String(pageSize));
       if (filterStatus !== "all") pageParams.set("status", filterStatus);
+      if (branch !== "all") {
+        sumParams.set("branch", branch);
+        pageParams.set("branch", branch);
+      }
       if (dateRange !== "all") {
         const { start, end } = getDateCutoff();
         const f = toParam(start);
@@ -154,7 +172,7 @@ export default function ReportsPage() {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, filterStatus, dateRange, customStart, customEnd]);
+  }, [page, pageSize, filterStatus, branch, dateRange, customStart, customEnd]);
 
   // โหลดใหม่เมื่อ page / filter / ช่วงวันที่ เปลี่ยน
   useEffect(() => {
@@ -176,6 +194,7 @@ export default function ReportsPage() {
       params.set("page", String(p));
       params.set("size", String(size));
       if (filterStatus !== "all") params.set("status", filterStatus);
+      if (branch !== "all") params.set("branch", branch);
       if (range) {
         params.set("from", toParam(range.start));
         params.set("to", toParam(range.end));
@@ -259,6 +278,10 @@ export default function ReportsPage() {
     setDateRange(key);
     setPage(0);
   };
+  const onChangeBranch = (value: BranchValue) => {
+    setBranch(value);
+    setPage(0);
+  };
   const onChangeStatus = (key: string) => {
     setFilterStatus(key);
     setPage(0);
@@ -304,6 +327,7 @@ export default function ReportsPage() {
   const totalSalesRevenue = salesData.reduce((sum, d) => sum + d.revenue, 0);
   const totalSalesOrders = salesData.reduce((sum, d) => sum + d.orders, 0);
   const totalPeriods = salesData.length || 1;
+  const branchSales = summary.branchSales ?? [];
 
   // ✅ Helpers
   const getStatusText = (s: string) =>
@@ -450,6 +474,7 @@ export default function ReportsPage() {
           Payment: getPaymentMethodTextEN(order.paymentMethod),
           Status: getStatusTextEN(order.orderStatus),
           Type: order.orderType === "pos" ? "POS" : "Online",
+          Branch: branchNameOf(order),
           Date: new Date(order.createdAt).toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
@@ -468,6 +493,7 @@ export default function ReportsPage() {
           { wch: 12 },
           { wch: 12 },
           { wch: 8 },
+          { wch: 24 },
           { wch: 22 },
         ];
         XLSX.utils.book_append_sheet(wb, ws, "Orders");
@@ -507,6 +533,16 @@ export default function ReportsPage() {
         const ws = XLSX.utils.json_to_sheet(data);
         ws["!cols"] = [{ wch: 30 }, { wch: 15 }, { wch: 10 }, { wch: 18 }];
         XLSX.utils.book_append_sheet(wb, ws, `Sales_${salesView}`);
+
+        const branchWs = XLSX.utils.json_to_sheet(
+          branchSales.map((b) => ({
+            Branch: branchNameOf(b),
+            "Revenue (THB)": b.revenue,
+            Orders: b.orders,
+          })),
+        );
+        branchWs["!cols"] = [{ wch: 30 }, { wch: 15 }, { wch: 10 }];
+        XLSX.utils.book_append_sheet(wb, branchWs, "Sales_by_branch");
       }
 
       const now = new Date();
@@ -803,6 +839,8 @@ export default function ReportsPage() {
           </div>
         </div>
 
+        <BranchFilter scope={branchScope} value={branch} onChange={onChangeBranch} />
+
         {/* ✅ Date Range Filter */}
         <div className="bg-white rounded-2xl shadow-md p-4 mb-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -975,6 +1013,9 @@ export default function ReportsPage() {
                         <p className="text-xs text-slate-500 hidden lg:block">
                           {order.email}
                         </p>
+                        <p className="text-xs text-slate-500">
+                          🏪 {branchNameOf(order)}
+                        </p>
                       </td>
                       <td className="px-3 md:px-4 py-3 md:py-4 hidden lg:table-cell">
                         <div className="text-xs md:text-sm text-slate-600">
@@ -1030,6 +1071,10 @@ export default function ReportsPage() {
               }}
             />
           </div>
+        )}
+
+        {activeTab === "sales" && branchSales.length > 0 && (
+          <BranchSalesCard rows={branchSales} />
         )}
 
         {/* Sales Tab */}
@@ -1149,5 +1194,43 @@ export default function ReportsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+/** ยอดขายแยกตามสาขาในช่วงเวลาที่เลือก (เรียงยอดมากไปน้อยจาก backend) */
+function BranchSalesCard({ rows }: { rows: BranchSales[] }) {
+  const total = rows.reduce((sum, r) => sum + r.revenue, 0);
+  return (
+    <section className="bg-white rounded-2xl shadow-md p-4 md:p-6 mb-6">
+      <h3 className="text-base md:text-lg font-bold text-slate-800 mb-4">
+        🏪 ยอดขายแยกตามสาขา
+      </h3>
+      <ul className="m-0 list-none space-y-4 p-0">
+        {rows.map((row) => {
+          const share = total > 0 ? (row.revenue / total) * 100 : 0;
+          return (
+            <li key={row.branchId ?? "none"}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+                <span className="font-medium text-slate-700">
+                  {branchNameOf(row)}
+                </span>
+                <span className="text-slate-500">
+                  <span className="font-semibold text-slate-800">
+                    ฿{formatPrice(row.revenue)}
+                  </span>{" "}
+                  · {row.orders} ออเดอร์ · {share.toFixed(1)}%
+                </span>
+              </div>
+              <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-amber-500"
+                  style={{ width: `${share}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

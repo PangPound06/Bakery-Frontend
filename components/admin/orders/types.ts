@@ -32,6 +32,9 @@ export interface Order {
   fulfillment?: string | null;
   /** เวลาที่ลูกค้าเลือกรับ — null = เร็วที่สุด */
   receiveAt?: string | null;
+  /** สาขาที่รับผิดชอบ — null = ไม่ระบุสาขา (บิลทานที่ร้าน / order เก่า) */
+  branchId?: number | null;
+  branchName?: string | null;
   note: string;
   slipImage: string;
   createdAt: string;

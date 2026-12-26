@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { branchNameOf } from "@/components/admin/branch/useBranchScope";
 import { isPaid, isPaymentLocked, paymentMethodLabel, adminPaymentStatusBadge } from "@/lib/payment";
 import { receiveSummary } from "@/lib/receive";
 import ActionButtons from "./ActionButtons";
@@ -6,6 +7,7 @@ import OrderItemRow from "./OrderItemRow";
 import { CloseIcon, PrinterIcon } from "./icons";
 import {
   canEditItems,
+  canMoveBranch,
   canRefundItems,
   customerNameOf,
   formatPrice,
@@ -30,6 +32,7 @@ interface Props {
   onRemoveItem: (item: OrderItem) => void;
   onRefundItem: (item: OrderItem) => void;
   onAddProduct: () => void;
+  onMoveBranch: () => void;
 }
 
 export default function OrderDetailModal(props: Props) {
@@ -54,7 +57,7 @@ export default function OrderDetailModal(props: Props) {
             <ItemsSection {...props} />
             <TotalsSection order={order} />
             <PaymentSection order={order} onViewSlip={props.onViewSlip} />
-            <DeliverySection order={order} />
+            <DeliverySection {...props} />
             <Footer onClose={onClose} onPrint={props.onPrint} />
           </div>
         )}
@@ -199,13 +202,14 @@ function PaymentSection({ order, onViewSlip }: { order: Order; onViewSlip: (url:
   );
 }
 
-function DeliverySection({ order }: { order: Order }) {
+function DeliverySection({ order, updating, onMoveBranch }: Props) {
   const rows: [string, string][] = [
     ["ชื่อผู้รับ", customerNameOf(order)],
     ["เบอร์โทร", order.receiverPhone || "-"],
     ["ที่อยู่", order.receiverAddress || "-"],
   ];
   if (order.orderType !== "dine-in") rows.splice(2, 0, ["รับสินค้า", receiveSummary(order)]);
+  rows.push(["สาขา", branchNameOf(order)]);
   if (order.note) rows.push(["หมายเหตุ", order.note]);
   return (
     <div className="border-t pt-4">
@@ -217,6 +221,15 @@ function DeliverySection({ order }: { order: Order }) {
           </p>
         ))}
       </div>
+      {canMoveBranch(order) && (
+        <button
+          onClick={onMoveBranch}
+          disabled={updating}
+          className="mt-2 w-full rounded-lg bg-amber-100 px-4 py-2 text-sm font-medium text-amber-700 hover:bg-amber-200 disabled:opacity-50"
+        >
+          🔁 ย้ายสาขา
+        </button>
+      )}
     </div>
   );
 }

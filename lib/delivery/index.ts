@@ -14,6 +14,9 @@ export interface Delivery {
   orderStatus: string;
   receiverName: string | null;
   receiverAddress: string | null;
+  /** สาขาที่รับผิดชอบ (null = ไม่ระบุสาขา) */
+  branchId: number | null;
+  branchName: string | null;
   destination: LatLng | null;
   origin: LatLng | null;
   originName: string | null;
@@ -57,7 +60,8 @@ export const errorOf = (data: Record<string, unknown>, fallback: string) =>
   typeof data.message === "string" ? data.message : fallback;
 
 export const fetchTracking = (ordCode: string) => call(`/api/delivery/track/${encodeURIComponent(ordCode)}`);
-export const fetchJobs = () => call("/api/admin/delivery/jobs");
+/** branch: "all" | "none" | id สาขา */
+export const fetchJobs = (branch = "all") => call(`/api/admin/delivery/jobs?branch=${encodeURIComponent(branch)}`);
 export const startDelivery = (orderId: number) => call(`/api/admin/delivery/${orderId}/start`, { method: "POST" });
 export const completeDelivery = (orderId: number) => call(`/api/admin/delivery/${orderId}/complete`, { method: "POST" });
 export const sendRiderLocation = (orderId: number, at: LatLng) =>

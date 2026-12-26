@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import BranchFilter from "@/components/admin/branch/BranchFilter";
+import { useBranchScope } from "@/components/admin/branch/useBranchScope";
 import CancelRefundModal from "@/components/admin/CancelRefundModal";
 import AddProductModal from "@/components/admin/orders/AddProductModal";
 import OrderDetailModal from "@/components/admin/orders/OrderDetailModal";
@@ -27,6 +29,7 @@ export default function AdminOrdersPage() {
   useRequireAdmin();
 
   const list = useAdminOrders();
+  const branchScope = useBranchScope();
   const detail = useOrderDetail();
   const actions = useOrderActions(list.refresh, detail);
   const [slipUrl, setSlipUrl] = useState<string | null>(null);
@@ -47,6 +50,8 @@ export default function AdminOrdersPage() {
           </h1>
           <p className="text-amber-600 mt-1">คำสั่งซื้อทั้งหมด {summary.total} รายการ</p>
         </div>
+
+        <BranchFilter scope={branchScope} value={filters.branch} onChange={filters.setBranch} />
 
         <OrderFilters
           dateRange={filters.dateRange}
@@ -92,6 +97,7 @@ export default function AdminOrdersPage() {
           onRemoveItem={(item) => actions.items.remove(order, item)}
           onRefundItem={(item) => actions.refund.open(order, item.id)}
           onAddProduct={() => setAddingProduct(true)}
+          onMoveBranch={() => actions.moveBranch(order, branchScope?.branches ?? [])}
         />
       )}
 

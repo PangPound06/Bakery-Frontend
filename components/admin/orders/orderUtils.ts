@@ -154,6 +154,10 @@ const isAwaitingStripe = (order: Order) =>
 /** จัดส่งถึงบ้าน (ไม่ใช่มารับที่ร้าน) — order เก่าไม่มี fulfillment ถือเป็นจัดส่ง (ตรงกับ backend Fulfillment.isHomeDelivery) */
 const isHomeDelivery = (order: Order) => order.orderType === "online" && order.fulfillment !== "pickup";
 
+/** ย้ายสาขาได้เฉพาะออเดอร์จัดส่งที่จ่ายแล้วและยังไม่ออกส่ง (ตรงกับ backend OrderBranchService.move) */
+export const canMoveBranch = (order: Order) =>
+  isHomeDelivery(order) && isPaid(order.paymentStatus) && ["pending", "confirmed", "preparing"].includes(order.orderStatus);
+
 /**
  * ช่วงส่งของ: จัดส่งถึงบ้าน = งานของไรเดอร์ที่หน้า Delivery (Rider) เท่านั้น (backend ตอบ USE_DELIVERY ถ้าเปลี่ยนจากที่นี่)
  * มารับที่ร้าน = ร้านกดเองที่นี่ (พร้อมรับ → ลูกค้ารับแล้ว)

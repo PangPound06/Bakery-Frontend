@@ -72,6 +72,10 @@ export const updateOrderStatus = (orderId: number, orderStatus: string, paymentS
     body: JSON.stringify(paymentStatus ? { orderStatus, paymentStatus } : { orderStatus }),
   });
 
+/** ย้ายไปให้สาขาอื่นทำ */
+export const moveBranch = (orderId: number, branchId: number) =>
+  request(`/api/orders/${orderId}/branch`, { method: "PUT", body: JSON.stringify({ branchId }) });
+
 /** ยกเลิก order ที่ยังไม่ได้เงิน (backend คืน stock ให้) */
 export const cancelOrder = (orderId: number) =>
   request(`/api/orders/${orderId}/cancel`, { method: "PUT" });

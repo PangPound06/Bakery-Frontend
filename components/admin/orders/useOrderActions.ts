@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
 import { isPaid } from "@/lib/payment";
+import type { BranchOption } from "@/components/admin/branch/useBranchScope";
 import type { CancelRefundValues } from "@/components/admin/CancelRefundModal";
 import * as api from "./orderApi";
 import { formatPrice, orderCodeOf } from "./orderUtils";
@@ -214,6 +215,44 @@ export function useOrderActions(refreshList: () => void, detail: Detail) {
     }, "เชื่อมต่อ server ไม่ได้");
   };
 
+  // ─── สาขา ────────────────────────────────────────────────
+
+  /** ให้สาขาอื่นทำแทน (ของหมด/งานล้น) — ราคา เลขคำสั่งซื้อ และการจ่ายเงินไม่เปลี่ยน */
+  const moveBranch = async (order: Order, branches: BranchOption[]) => {
+    const targets = branches.filter((b) => b.active && b.id !== order.branchId);
+    if (targets.length === 0) {
+      showError("ย้ายสาขาไม่ได้", "ไม่มีสาขาอื่นที่เปิดใช้งานอยู่");
+      return;
+    }
+    const picked = await Swal.fire({
+      icon: "question",
+      title: "ย้ายไปสาขาไหน?",
+      text: `คำสั่งซื้อ ${orderCodeOf(order)} จะไปอยู่ในรายการของสาขาที่เลือกแทน`,
+      input: "select",
+      inputOptions: new Map(targets.map((b) => [String(b.id), b.name])),
+      inputPlaceholder: "เลือกสาขา",
+      inputValidator: (value) => (value ? undefined : "กรุณาเลือกสาขา"),
+      showCancelButton: true,
+      confirmButtonColor: ORANGE,
+      cancelButtonColor: GRAY,
+      confirmButtonText: "ย้ายสาขา",
+      cancelButtonText: "ปิด",
+    });
+    if (!picked.isConfirmed) return;
+
+    await withUpdating(async () => {
+      const result = await api.moveBranch(order.id, Number(picked.value));
+      if (!result.ok) {
+        showError("ย้ายสาขาไม่สำเร็จ", api.errorText(result, "ลองใหม่อีกครั้ง"));
+        return;
+      }
+      await Swal.fire({ icon: "success", title: "ย้ายสาขาแล้ว", timer: 1500, showConfirmButton: false });
+      // พนักงานประจำสาขาเปิดดู order ที่ย้ายออกไปแล้วไม่ได้ จึงปิดโมดัลแทนการโหลดใหม่
+      detail.close();
+      refreshList();
+    }, "เชื่อมต่อ server ไม่ได้");
+  };
+
   const runAction = (order: Order, action: OrderAction) => {
     switch (action.kind) {
       case "status":
@@ -349,6 +388,7 @@ export function useOrderActions(refreshList: () => void, detail: Detail) {
   return {
     updating,
     runAction,
+    moveBranch,
     refund: { target: refundTarget, preselectItemId: refundPreselect, open: openRefund, close: closeRefund, submit: submitRefund },
     items: { saveQuantity: saveItemQuantity, remove: removeItem, add: addProduct },
   };

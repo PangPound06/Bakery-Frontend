@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { branchNameOf } from "@/components/admin/branch/useBranchScope";
 import Pagination from "@/components/ui/Pagination";
 import { adminPaymentStatusBadge } from "@/lib/payment";
 import { receiveSummary } from "@/lib/receive";
@@ -100,6 +101,7 @@ function CustomerInfo({ order }: { order: Order }) {
         {channel.text}
       </span>
       {order.orderType !== "dine-in" && <p className="mt-1 text-xs text-gray-600">{receiveSummary(order)}</p>}
+      <p className="mt-0.5 text-xs text-gray-600">🏪 {branchNameOf(order)}</p>
     </>
   );
 }
