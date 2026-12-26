@@ -13,7 +13,7 @@ import UserMenu from "@/components/ui/UserMenu";
 import AppNav from "@/components/layout/AppNav";
 import type { ApiProduct } from "@/types/product";
 import { authHeaders } from "@/lib/auth";
-import { CART_PAGE } from "@/lib/cart";
+import { CART_PAGE, productsUrl } from "@/lib/cart";
 import { useOrderMode } from "@/lib/useOrderMode";
 import { t } from "@/lib/i18n";
 import NotificationBell from "@/components/notifications/NotificationBell";
@@ -237,7 +237,7 @@ export default function Header() {
     const fetchProducts = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+          productsUrl(),
         );
         if (res.ok) {
           const data = await res.json();

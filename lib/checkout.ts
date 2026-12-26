@@ -40,6 +40,8 @@ export interface PickupBranch {
   name: string;
   address?: string | null;
   hours?: string | null;
+  /** ของในตะกร้าที่สาขานี้มีไม่พอ (null = มีครบ) */
+  missing?: string | null;
 }
 
 export interface ReceiveOptions {
@@ -70,7 +72,7 @@ export async function fetchSummary(fulfillment: Fulfillment): Promise<SummaryRes
 }
 
 export async function fetchReceiveOptions(): Promise<ReceiveOptions> {
-  const res = await fetch(`${API}/api/checkout/receive-options`);
+  const res = await fetch(`${API}/api/checkout/receive-options`, { headers: authHeaders() });
   if (!res.ok) throw new Error(`receive-options ${res.status}`);
   const data = await res.json();
   return {

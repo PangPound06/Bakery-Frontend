@@ -8,11 +8,13 @@ import { Reservation } from "@/types/reservation";
  * Polling reservation list ทุก ๆ N วินาที สำหรับหน้า admin
  * 
  * - ส่ง list ล่าสุดทั้งหมดผ่าน callback
+ * - branch = สาขาที่เลือกดู ("all" / "none" / id)
  * - หยุด poll เมื่อ tab ถูกซ่อน (กัน request เปล่า)
  * - คืน function cleanup เมื่อ component unmount
  */
 export function useReservationPolling(
   onUpdate: (data: Reservation[]) => void,
+  branch: string,
   intervalMs = 3000,
   enabled = true,
 ) {
@@ -31,7 +33,7 @@ export function useReservationPolling(
     const poll = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/reservations/admin/all`,
+          `${process.env.NEXT_PUBLIC_API_URL}/api/reservations/admin/all?branch=${branch}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
         if (!res.ok || cancelled) return;
@@ -51,5 +53,5 @@ export function useReservationPolling(
       cancelled = true;
       clearInterval(id);
     };
-  }, [enabled, intervalMs]);
+  }, [enabled, intervalMs, branch]);
 }

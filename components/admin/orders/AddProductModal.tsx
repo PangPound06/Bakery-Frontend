@@ -11,23 +11,25 @@ const UNLIMITED_STOCK = 9999;
 const isSellable = (p: Product) => p.isAvailable && (p.stockQuantity > 0 || p.stockQuantity === UNLIMITED_STOCK);
 
 interface Props {
+  /** สาขาที่จะตัดของ */
+  branchId?: number | null;
   onClose: () => void;
   /** @returns true = เพิ่มสำเร็จ ปิดโมดัล */
   onAdd: (product: Product, option: ProductOption | null) => Promise<boolean>;
 }
 
 /** เลือกสินค้าที่จะเพิ่มเข้า order (ครั้งละ 1 ออเดอร์) — สินค้าที่มีตัวเลือกจะถามตัวเลือกก่อน */
-export default function AddProductModal({ onClose, onAdd }: Props) {
+export default function AddProductModal({ branchId, onClose, onAdd }: Props) {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [choosingOptionFor, setChoosingOptionFor] = useState<Product | null>(null);
 
   useEffect(() => {
-    fetchProducts()
+    fetchProducts(branchId)
       .then(setProducts)
       .catch(() => setProducts([]));
-  }, []);
+  }, [branchId]);
 
   const categories = useMemo(() => ["all", ...Array.from(new Set(products.map((p) => p.category)))], [products]);
 

@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import NavIcon from "@/components/layout/NavIcon";
-import { cartUrl } from "@/lib/cart";
+import { cartUrl, productsUrl } from "@/lib/cart";
 import { servingUnit } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import ClassicCard from "@/components/ui/product-detail/ClassicCard";
@@ -123,7 +123,7 @@ export default function ProductDetail({
       try {
         const productName = (params.name as string).replace(/-/g, " ");
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/products/category/${category}`,
+          productsUrl(`/category/${category}`),
         );
         if (response.ok) {
           const data = await response.json();

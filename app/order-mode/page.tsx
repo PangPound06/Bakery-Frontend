@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, ChoiceCard, cx, QuantityStepper } from "@/components/ds";
+import { Button, ChoiceCard, cx, QuantityStepper, Skeleton, SkeletonRegion } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import { readQueryParam } from "@/lib/queryParam";
 import { authHeaders, getToken } from "@/lib/auth";
@@ -20,7 +20,9 @@ import {
   TABLE_GROUPS,
   tableCapacity,
   type DineType,
+  type Round,
 } from "@/lib/dineIn";
+import { useActiveBranches, type StoreBranch } from "@/lib/branches";
 import { t, dateLocale } from "@/lib/i18n";
 import { rememberOrderChoice } from "@/lib/orderChoice";
 import { HomeSkeleton, MenuSkeleton } from "@/components/skeletons";
@@ -29,6 +31,8 @@ import { menuHrefNow } from "@/lib/menuHref";
 
 /** มื้อที่ยังไม่จ่ายของลูกค้า (จาก GET /api/dinein/my-orders) — ต้องกลับโต๊ะเดิม ห้ามเปิดโต๊ะใหม่ */
 interface OpenMeal {
+  branchId: number;
+  branchName: string;
   tableNo: string;
   dineType: DineType;
 }
@@ -62,7 +66,7 @@ const isDineHistoryEntry = () => window.history.state?.[DINE_STEP_STATE] === tru
 const subscribeNothing = () => () => {};
 
 /**
- * เลือกว่าจะสั่งกลับบ้าน หรือทานที่ร้าน (เลือกโต๊ะ → ประเภท → จำนวนคน)
+ * เลือกว่าจะสั่งกลับบ้าน หรือทานที่ร้าน (เลือกสาขา → โต๊ะ → ประเภท → จำนวนคน)
  *
  * ทุกช่องเป็นปุ่มให้เลือก ไม่มีช่องพิมพ์ — เลือกครบแล้วปุ่มเริ่มสั่งถึงจะกดได้
  * ถ้ามีมื้อที่ยังไม่จ่ายค้างอยู่ ให้กลับโต๊ะเดิมเท่านั้น (backend ผูกบิลกับโต๊ะนั้น)
@@ -95,6 +99,10 @@ export default function OrderModePage() {
     else setStep("mode");
   };
   const [openMeal, setOpenMeal] = useState<OpenMeal | null>(null);
+  const branches = useActiveBranches();
+  const [pickedBranch, setPickedBranch] = useState<StoreBranch | null>(null);
+  // มีสาขาเดียวไม่ต้องให้เลือก
+  const branch = pickedBranch ?? (branches?.length === 1 ? branches[0] : null);
   const [table, setTable] = useState<number | null>(null);
   const [dineType, setDineType] = useState<DineType | null>(null);
   const [pax, setPax] = useState(1);
@@ -116,10 +124,16 @@ export default function OrderModePage() {
       .then((r) => (r.ok ? r.json() : []))
       .then((data: unknown) => {
         if (cancelled) return;
-        const open = (Array.isArray(data) ? (data as { tableNo?: string; dineType?: string | null; orderStatus?: string }[]) : []).find(
-          (o) => o.orderStatus !== "cancelled" && o.tableNo,
+        const open = (Array.isArray(data) ? (data as Partial<Round>[]) : []).find(
+          (o) => o.orderStatus !== "cancelled" && o.tableNo && o.branchId,
         );
-        if (open?.tableNo) setOpenMeal({ tableNo: open.tableNo, dineType: parseDineType(open.dineType) });
+        if (open?.tableNo && open.branchId)
+          setOpenMeal({
+            branchId: open.branchId,
+            branchName: open.branchName ?? "",
+            tableNo: open.tableNo,
+            dineType: parseDineType(open.dineType),
+          });
         else if (wantOnline) leaveAsOnline();
       })
       .catch(() => {
@@ -132,7 +146,7 @@ export default function OrderModePage() {
   }, [router]);
 
   const capacity = table ? Math.min(tableCapacity(table), MAX_BUFFET_PAX) : 1;
-  const ready = table !== null && dineType !== null;
+  const ready = branch !== null && table !== null && dineType !== null;
 
   const pickTable = (n: number) => {
     setTable(n);
@@ -147,10 +161,16 @@ export default function OrderModePage() {
   };
 
   const startDineIn = () => {
-    if (table === null || dineType === null) return;
+    if (branch === null || table === null || dineType === null) return;
     setLeaving(true);
     rememberOrderChoice("dine");
-    saveDineSelection({ tableNo: String(table), dineType, pax: dineType === "buffet" ? pax : 1 });
+    saveDineSelection({
+      branchId: branch.id,
+      branchName: branch.name,
+      tableNo: String(table),
+      dineType,
+      pax: dineType === "buffet" ? pax : 1,
+    });
     router.push(afterChoiceHref(fromLogin));
   };
 
@@ -170,7 +190,7 @@ export default function OrderModePage() {
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6">
         <PageHeader
           title={step === "mode" ? t("วันนี้สั่งแบบไหนดี") : t("ทานที่ร้าน")}
-          sub={step === "mode" ? t("เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้") : t("เลือกโต๊ะ แบบการทาน และจำนวนคน แล้วเริ่มสั่งได้เลย")}
+          sub={step === "mode" ? t("เลือกได้ทุกเมื่อ เปลี่ยนภายหลังได้จากหน้านี้") : t("เลือกสาขา โต๊ะ แบบการทาน และจำนวนคน แล้วเริ่มสั่งได้เลย")}
           // เพิ่งเข้าสู่ระบบ: หน้านี้คือหน้าแรกของการใช้งาน ไม่มีที่ให้ย้อนกลับ
           backHref={fromLogin && step === "mode" ? undefined : "/"}
           // เข้าขั้นเลือกโต๊ะจากการ์ด "ทานที่ร้าน" ในหน้านี้ → ย้อนกลับไปขั้นเลือกแบบการสั่ง (ไม่ใช่ออกจากหน้า)
@@ -182,6 +202,7 @@ export default function OrderModePage() {
           <section className="flex flex-col gap-4 rounded-[28px] bg-ink p-6 text-cream sm:p-7" aria-label={t("มื้อที่ยังไม่ชำระ")}>
             <p className="m-0 font-display text-2xl font-bold">{t("โต๊ะ")} {openMeal.tableNo} {t("ยังไม่ได้เช็กบิล")}</p>
             <p className="m-0 text-mist">
+              {openMeal.branchName && `${openMeal.branchName} · `}
               {openMeal.dineType === "buffet" ? t("บุฟเฟต์") : "A la carte"} {t("· ชำระเงินมื้อนี้ก่อนจึงจะเปิดโต๊ะใหม่หรือสั่งกลับบ้านได้")}
             </p>
             <Button variant="primaryOnDark" size="lg" block loading={leaving} onClick={() => resumeMeal(openMeal)}>
@@ -210,9 +231,35 @@ export default function OrderModePage() {
           </div>
         ) : (
           <>
+            <section className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-5 sm:p-6" aria-labelledby="pick-branch">
+              <h2 id="pick-branch" className="m-0 text-lg font-bold">
+                {t("1. สาขาที่นั่งอยู่")}
+              </h2>
+              {branches === null ? (
+                <SkeletonRegion className="flex flex-col gap-2">
+                  <Skeleton className="h-16 rounded-2xl" />
+                  <Skeleton className="h-16 rounded-2xl" />
+                </SkeletonRegion>
+              ) : branches.length === 0 ? (
+                <p className="m-0 text-sm text-error">{t("ยังไม่มีสาขาที่เปิดให้ทานที่ร้าน กรุณาแจ้งพนักงาน")}</p>
+              ) : (
+                <div role="radiogroup" aria-labelledby="pick-branch" className="flex flex-col gap-2">
+                  {branches.map((b) => (
+                    <ChoiceCard
+                      key={b.id}
+                      checked={branch?.id === b.id}
+                      onSelect={() => setPickedBranch(b)}
+                      title={b.name}
+                      description={b.address || undefined}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
             <section className="flex flex-col gap-4 rounded-[28px] border border-line bg-white p-5 sm:p-6" aria-labelledby="pick-table">
               <h2 id="pick-table" className="m-0 text-lg font-bold">
-                {t("1. โต๊ะของคุณ")}
+                {t("2. โต๊ะของคุณ")}
               </h2>
               <p className="m-0 -mt-2 text-sm text-muted">{t("ดูเลขโต๊ะได้จากป้ายบนโต๊ะ")}</p>
               {TABLE_GROUPS.map((group) => (
@@ -245,7 +292,7 @@ export default function OrderModePage() {
 
             <section className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-5 sm:p-6" aria-labelledby="pick-type">
               <h2 id="pick-type" className="m-0 text-lg font-bold">
-                {t("2. แบบการทาน")}
+                {t("3. แบบการทาน")}
               </h2>
               <div role="radiogroup" aria-labelledby="pick-type" className="flex flex-col gap-2">
                 <ChoiceCard
@@ -293,7 +340,7 @@ export default function OrderModePage() {
 
             <div className="flex flex-col gap-2.5">
               <Button size="lg" block disabled={!ready} loading={leaving} onClick={startDineIn}>
-                {!table ? t("เลือกโต๊ะก่อน") : !dineType ? t("เลือกแบบการทานก่อน") : t("เริ่มสั่งอาหาร · โต๊ะ {table}", { table: table })}
+                {!branch ? t("เลือกสาขาก่อน") : !table ? t("เลือกโต๊ะก่อน") : !dineType ? t("เลือกแบบการทานก่อน") : t("เริ่มสั่งอาหาร · โต๊ะ {table}", { table: table })}
               </Button>
               <Button variant="ghost" onClick={backToModeStep} disabled={leaving}>
                 {t("← เปลี่ยนแบบการสั่ง")}

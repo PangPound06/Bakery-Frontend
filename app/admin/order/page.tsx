@@ -103,6 +103,7 @@ export default function AdminOrdersPage() {
 
       {order && addingProduct && (
         <AddProductModal
+          branchId={order.branchId}
           onClose={() => setAddingProduct(false)}
           onAdd={(product, option) => actions.items.add(order, product, option)}
         />

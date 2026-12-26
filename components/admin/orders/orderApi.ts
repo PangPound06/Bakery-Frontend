@@ -59,8 +59,9 @@ export const fetchOrdersSummary = (params: URLSearchParams) =>
 export const fetchOrderDetail = (orderId: number) =>
   request<{ order: Order; items: OrderItem[] }>(`/api/orders/${orderId}`);
 
-export const fetchProducts = async (): Promise<Product[]> => {
-  const result = await request<Product[]>(`/api/products`);
+/** สินค้าพร้อมจำนวนที่เหลือของสาขาที่รับผิดชอบ order (ไม่ระบุสาขา = ยอดรวม) */
+export const fetchProducts = async (branchId?: number | null): Promise<Product[]> => {
+  const result = await request<Product[]>(`/api/products?branch=${branchId ?? "all"}`);
   return Array.isArray(result.data) ? result.data : [];
 };
 

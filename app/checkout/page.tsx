@@ -200,9 +200,9 @@ function CheckoutInner() {
   // ─── ค่าที่ใช้จริง (ค่าที่เลือกไว้ต้องยังมีอยู่ในตัวเลือกล่าสุด) ───
   const branches = options?.branches ?? [];
   const branchId =
-    pickedBranch !== null && branches.some((b) => b.id === pickedBranch)
+    pickedBranch !== null && branches.some((b) => b.id === pickedBranch && !b.missing)
       ? pickedBranch
-      : branches.length === 1
+      : branches.length === 1 && !branches[0].missing
         ? branches[0].id
         : null;
   const timeValid = (v: string | null) =>
@@ -417,7 +417,12 @@ function CheckoutInner() {
                           checked={branchId === b.id}
                           onSelect={() => setPickedBranch(b.id)}
                           title={b.name}
-                          description={[b.address, b.hours].filter(Boolean).join(" · ") || undefined}
+                          disabled={Boolean(b.missing)}
+                          description={
+                            b.missing
+                              ? t("ของไม่พอ: {items}", { items: b.missing })
+                              : [b.address, b.hours].filter(Boolean).join(" · ") || undefined
+                          }
                         />
                       ))}
                     </div>

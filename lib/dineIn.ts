@@ -41,6 +41,8 @@ export const dineTypeLabel = (dineType: DineType, pax: number) =>
 
 export const DINE_KEYS = {
   mode: "orderMode",
+  branch: "dineBranchId",
+  branchName: "dineBranchName",
   table: "tableNo",
   type: "dineType",
   pax: "buffetPax",
@@ -53,6 +55,9 @@ const LEGACY_KEYS = ["buffetPrice"];
 export const ORDER_MODE_CHANGED = "orderModeChanged";
 
 export interface DineSelection {
+  /** สาขาที่นั่ง — โต๊ะ 5 ของแต่ละสาขาเป็นคนละโต๊ะ และใช้สต็อกของสาขานี้ */
+  branchId: number;
+  branchName: string;
   tableNo: string;
   dineType: DineType;
   /** จำนวนคน (บุฟเฟต์) — à la carte = 1 */
@@ -68,8 +73,10 @@ export const parsePax = (raw: string | null | undefined): number => {
 };
 
 /** เริ่มมื้อทานในร้าน (หรือกลับเข้าโต๊ะเดิม) */
-export function saveDineSelection({ tableNo, dineType, pax }: DineSelection) {
+export function saveDineSelection({ branchId, branchName, tableNo, dineType, pax }: DineSelection) {
   localStorage.setItem(DINE_KEYS.mode, "dinein");
+  localStorage.setItem(DINE_KEYS.branch, String(branchId));
+  localStorage.setItem(DINE_KEYS.branchName, branchName);
   localStorage.setItem(DINE_KEYS.table, tableNo);
   localStorage.setItem(DINE_KEYS.type, dineType);
   if (dineType === "buffet") localStorage.setItem(DINE_KEYS.pax, String(pax));
@@ -81,7 +88,7 @@ export function saveDineSelection({ tableNo, dineType, pax }: DineSelection) {
 /** เปลี่ยนเป็นสั่งออนไลน์ */
 export function switchToOnline() {
   localStorage.setItem(DINE_KEYS.mode, "online");
-  [DINE_KEYS.table, DINE_KEYS.type, DINE_KEYS.pax, ...LEGACY_KEYS].forEach((k) => localStorage.removeItem(k));
+  [DINE_KEYS.branch, DINE_KEYS.branchName, DINE_KEYS.table, DINE_KEYS.type, DINE_KEYS.pax, ...LEGACY_KEYS].forEach((k) => localStorage.removeItem(k));
   window.dispatchEvent(new Event(ORDER_MODE_CHANGED));
 }
 
@@ -115,6 +122,8 @@ export interface Round {
   ordCode?: string;
   orderStatus: RoundStatus | string;
   tableNo?: string;
+  branchId?: number | null;
+  branchName?: string | null;
   note?: string | null;
   dineType?: string | null;
   total: number;
@@ -147,11 +156,11 @@ export async function fetchRounds(tableNo: string): Promise<Round[]> {
 export type SendResult = { ok: true; ordCode: string } | { ok: false; message: string };
 
 /** ส่งตะกร้าทานในร้านเข้าครัวเป็น 1 รอบ — รายการและราคา backend อ่านจากตะกร้าเอง */
-export async function sendRound(tableNo: string, dineType: DineType, note: string): Promise<SendResult> {
+export async function sendRound(branchId: string, tableNo: string, dineType: DineType, note: string): Promise<SendResult> {
   const res = await fetch(`${API}/api/dinein/orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders() },
-    body: JSON.stringify({ tableNo, dineType, note: note.trim() || null }),
+    body: JSON.stringify({ branchId: Number(branchId), tableNo, dineType, note: note.trim() || null }),
   });
   if (res.status === 401) throw new UnauthorizedError();
   const data = await res.json().catch(() => ({}));

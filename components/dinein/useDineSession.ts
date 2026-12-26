@@ -12,7 +12,7 @@ const ROUNDS_POLL_MS = 5000;
 /**
  * มื้อทานในร้านที่กำลังเปิดอยู่ — ใช้ร่วมกันทั้งหน้าเมนูและหน้าเช็กบิล
  *
- *  - ยังไม่ login → /login · ไม่ได้อยู่โหมดทานในร้าน / ยังไม่เลือกโต๊ะ → /order-mode
+ *  - ยังไม่ login → /login · ไม่ได้อยู่โหมดทานในร้าน / ยังไม่เลือกสาขา/โต๊ะ → /order-mode (มีมื้อค้าง หน้านั้นพากลับโต๊ะเดิมพร้อมสาขา)
  *  - รอบที่ส่งแล้วโหลดใหม่เองทุก 5 วินาที เพื่อให้สถานะครัวอัปเดต
  *  - ประเภทการทานยึดตามรอบแรกที่ server บันทึกไว้ก่อน ค่าในเครื่องใช้เมื่อยังไม่เคยส่งรอบ
  *
@@ -20,6 +20,7 @@ const ROUNDS_POLL_MS = 5000;
  */
 export function useDineSession(active = true) {
   const router = useRouter();
+  const branchId = useStoredValue(DINE_KEYS.branch);
   const tableNo = useStoredValue(DINE_KEYS.table);
   const storedType = parseDineType(useStoredValue(DINE_KEYS.type));
   const pax = parsePax(useStoredValue(DINE_KEYS.pax));
@@ -36,7 +37,11 @@ export function useDineSession(active = true) {
   useEffect(() => {
     if (!active) return;
     if (!getToken()) router.replace("/login");
-    else if (localStorage.getItem(DINE_KEYS.mode) !== "dinein" || !localStorage.getItem(DINE_KEYS.table))
+    else if (
+      localStorage.getItem(DINE_KEYS.mode) !== "dinein" ||
+      !localStorage.getItem(DINE_KEYS.table) ||
+      !localStorage.getItem(DINE_KEYS.branch)
+    )
       router.replace("/order-mode");
   }, [active, router, tableNo]);
 
@@ -71,5 +76,5 @@ export function useDineSession(active = true) {
   const recordedType = rounds.find((r) => r.dineType)?.dineType;
   const dineType = recordedType ? parseDineType(recordedType) : storedType;
 
-  return { tableNo, dineType, pax, rounds, roundsLoaded, roundsError, reloadRounds, toLogin };
+  return { branchId, tableNo, dineType, pax, rounds, roundsLoaded, roundsError, reloadRounds, toLogin };
 }

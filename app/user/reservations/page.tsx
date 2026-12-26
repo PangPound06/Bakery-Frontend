@@ -345,6 +345,7 @@ export default function MyReservationsPage() {
                             <p className="text-2xl font-bold text-ink">
                               {r.tableNo}
                             </p>
+                            {r.branchName && <p className="m-0 text-sm text-muted">{r.branchName}</p>}
                           </div>
                         </div>
 

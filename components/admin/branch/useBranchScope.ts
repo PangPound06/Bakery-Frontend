@@ -38,5 +38,5 @@ export function useBranchScope(): BranchScope | null {
   return scope;
 }
 
-/** ชื่อสาขาของคำสั่งซื้อ — บิลทานที่ร้านและออเดอร์เก่าไม่มีสาขา */
+/** ชื่อสาขาของคำสั่งซื้อ/การจอง — ข้อมูลเก่าบางส่วนไม่มีสาขา */
 export const branchNameOf = (order: { branchName?: string | null }) => order.branchName ?? "ไม่ระบุสาขา";

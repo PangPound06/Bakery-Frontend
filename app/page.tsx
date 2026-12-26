@@ -6,6 +6,7 @@ import DesktopHome, { type HomeProduct as Product } from "@/components/home/Desk
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { ApiProduct, Category } from "@/types/product";
 import { HomeSkeleton } from "@/components/skeletons";
+import { productsUrl } from "@/lib/cart";
 
 /** เมนูยอดนิยมที่แสดงสูงสุด */
 const POPULAR_LIMIT = 10;
@@ -57,7 +58,7 @@ function useHomeData() {
     const load = async () => {
       try {
         const [prodRes, catRes, topRes] = await Promise.all([
-          fetch(`${api}/api/products`),
+          fetch(productsUrl()),
           fetch(`${api}/api/categories/active`),
           fetch(`${api}/api/orders/stats/top-products?days=all`),
         ]);

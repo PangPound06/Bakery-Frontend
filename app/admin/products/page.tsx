@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
+import { useBranchScope } from "@/components/admin/branch/useBranchScope";
 import { authHeaders } from "@/lib/auth";
 
 interface Product {
@@ -30,6 +31,9 @@ interface OrderItem {
   selectedOption?: string | null;
 }
 
+/** จำสาขาที่ขายล่าสุดของเครื่องนี้ (Owner / พนักงานที่ไม่ประจำสาขา) */
+const POS_BRANCH_KEY = "posBranchId";
+
 const FRESH_STOCK_VALUE = 9999;
 const FRESH_MAX_QTY = 10;
 const isFresh = (p: Product) => p.stockQuantity === FRESH_STOCK_VALUE;
@@ -54,6 +58,19 @@ export default function POSPage() {
   const router = useRouter();
   const receiptRef = useRef<HTMLDivElement>(null);
 
+  // สาขาที่กำลังขาย — ตัดสต็อกและบันทึกยอดขายของสาขานี้ (พนักงานประจำสาขาเปลี่ยนไม่ได้)
+  const branchScope = useBranchScope();
+  const activeBranches = (branchScope?.branches ?? []).filter((b) => b.active);
+  const [pickedBranch, setPickedBranch] = useState<number | null>(null);
+  const branchId =
+    branchScope?.restrictedBranchId ??
+    (activeBranches.some((b) => b.id === pickedBranch)
+      ? pickedBranch
+      : activeBranches.length === 1
+        ? activeBranches[0].id
+        : null);
+  const branchName = branchScope?.branches.find((b) => b.id === branchId)?.name ?? "";
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -72,6 +89,7 @@ export default function POSPage() {
     customerName: string;
     paymentMethod: string;
     change: number;
+    branchName: string;
   } | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
 
@@ -103,7 +121,7 @@ export default function POSPage() {
       router.replace("/login");
       return;
     }
-    fetchProducts();
+    setPickedBranch(Number(localStorage.getItem(POS_BRANCH_KEY)) || null);
   }, [router]);
 
   useEffect(() => {
@@ -120,10 +138,11 @@ export default function POSPage() {
     fetchCategories();
   }, []);
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
+    if (!branchScope) return;
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/products?branch=${branchId ?? "all"}`,
       );
       if (res.ok) setProducts(await res.json());
     } catch (e) {
@@ -131,6 +150,31 @@ export default function POSPage() {
     } finally {
       setLoading(false);
     }
+  }, [branchScope, branchId]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  /** เปลี่ยนสาขา — ของในออเดอร์อิงสต็อกสาขาเดิม จึงต้องล้างก่อน */
+  const changeBranch = async (id: number) => {
+    if (id === branchId) return;
+    if (orderItems.length > 0) {
+      const result = await Swal.fire({
+        title: "เปลี่ยนสาขา?",
+        text: "รายการในออเดอร์ปัจจุบันจะถูกล้าง เพราะแต่ละสาขามีสต็อกไม่เท่ากัน",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#f97316",
+        cancelButtonColor: "#6b7280",
+        confirmButtonText: "เปลี่ยนสาขา",
+        cancelButtonText: "ยกเลิก",
+      });
+      if (!result.isConfirmed) return;
+      setOrderItems([]);
+    }
+    localStorage.setItem(POS_BRANCH_KEY, String(id));
+    setPickedBranch(id);
   };
 
   const PROMPTPAY_ID = "0931253748";
@@ -285,6 +329,15 @@ export default function POSPage() {
     });
 
   const handleCheckout = async () => {
+    if (branchId === null) {
+      Swal.fire({
+        title: "เลือกสาขาที่ขายก่อน",
+        text: "เลือกได้ที่ด้านบนของรายการสินค้า",
+        icon: "warning",
+        confirmButtonColor: "#f97316",
+      });
+      return;
+    }
     if (orderItems.length === 0) {
       Swal.fire({
         title: "ไม่มีสินค้าในออเดอร์",
@@ -330,6 +383,7 @@ export default function POSPage() {
         },
         body: JSON.stringify({
           email: adminEmail,
+          branchId,
           items: buildOrderPayload(),
           subtotal,
           shipping: 0,
@@ -357,6 +411,7 @@ export default function POSPage() {
           customerName: customerName || "ลูกค้าหน้าร้าน",
           paymentMethod,
           change: paymentMethod === "cash" ? change : 0,
+          branchName,
         });
         setShowReceipt(true);
         setOrderItems([]);
@@ -366,7 +421,7 @@ export default function POSPage() {
       } else {
         Swal.fire({
           title: "เกิดข้อผิดพลาด",
-          text: data.message,
+          text: data.error || data.message,
           icon: "error",
           confirmButtonColor: "#f97316",
         });
@@ -396,6 +451,7 @@ export default function POSPage() {
         },
         body: JSON.stringify({
           email: adminEmail,
+          branchId,
           items: buildOrderPayload(),
           subtotal,
           shipping: 0,
@@ -423,6 +479,7 @@ export default function POSPage() {
           customerName: customerName || "ลูกค้าหน้าร้าน",
           paymentMethod: "qr",
           change: 0,
+          branchName,
         });
         setShowReceipt(true);
         setOrderItems([]);
@@ -433,7 +490,7 @@ export default function POSPage() {
       } else {
         Swal.fire({
           title: "เกิดข้อผิดพลาด",
-          text: data.message,
+          text: data.error || data.message,
           icon: "error",
           confirmButtonColor: "#f97316",
         });
@@ -530,6 +587,31 @@ export default function POSPage() {
         <div
           className={`flex-1 flex flex-col overflow-hidden ${mobileTab === "order" ? "hidden lg:flex" : "flex"}`}
         >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-amber-100 bg-white px-4 py-2.5">
+            {branchScope?.restrictedBranchId != null ? (
+              <p className="m-0 text-sm text-amber-800">
+                🏪 ขายที่ <span className="font-semibold">{branchName}</span>
+              </p>
+            ) : (
+              <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-amber-800">
+                <span className="flex-none">🏪 ขายที่สาขา</span>
+                <select
+                  value={branchId ?? ""}
+                  onChange={(e) => changeBranch(Number(e.target.value))}
+                  className={`min-h-11 min-w-0 flex-1 rounded-lg border bg-white px-3 text-sm font-normal text-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-400 sm:max-w-xs ${branchId === null ? "border-red-400" : "border-amber-200"}`}
+                >
+                  <option value="" disabled>
+                    เลือกสาขา
+                  </option>
+                  {activeBranches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
           <div className="bg-white border-b border-amber-100 px-4 py-3 flex flex-col lg:flex-row gap-2">
             <div className="flex-1 relative">
               <input
@@ -1048,6 +1130,8 @@ export default function POSPage() {
               </div>
               <div className="text-xs text-gray-500 mb-3">
                 ลูกค้า: {lastOrder.customerName}
+                <br />
+                สาขา: {lastOrder.branchName}
               </div>
               <div className="border-t border-dashed border-gray-300 my-2" />
               {lastOrder.items.map((item, idx) => {

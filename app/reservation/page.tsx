@@ -9,9 +9,10 @@ import {
   TimeSlot,
   CreateReservationRequest,
 } from "@/types/reservation";
+import { useActiveBranches } from "@/lib/branches";
 import { t } from "@/lib/i18n";
 import { isDesktopScreen } from "@/lib/useMediaQuery";
-import { SkeletonRegion, TimePicker } from "@/components/ds";
+import { ChoiceCard, SkeletonRegion, TimePicker } from "@/components/ds";
 import { ListRowsSkeleton } from "@/components/skeletons";
 import PageHeader from "@/components/layout/PageHeader";
 
@@ -38,6 +39,10 @@ export default function ReservationPage() {
   const router = useRouter();
 
   // ── Form state ──────────────────────────────────────────────────────────
+  const branches = useActiveBranches();
+  const [pickedBranch, setPickedBranch] = useState<number | null>(null);
+  // มีสาขาเดียวไม่ต้องให้เลือก
+  const branchId = pickedBranch ?? (branches?.length === 1 ? branches[0].id : null);
   const [tableNo, setTableNo] = useState("");
   const [date, setDate] = useState("");
   const [slots, setSlots] = useState<TimeSlot[]>([]);
@@ -92,7 +97,7 @@ export default function ReservationPage() {
 
   // ── Fetch time slots ────────────────────────────────────────────────────
   useEffect(() => {
-    if (!tableNo || !date) {
+    if (branchId === null || !tableNo || !date) {
       setSlots([]);
       setSelectedTime("");
       return;
@@ -100,7 +105,7 @@ export default function ReservationPage() {
     setLoadingSlots(true);
     setSelectedTime("");
     fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/reservations/availability?tableNo=${tableNo}&date=${date}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/api/reservations/availability?branchId=${branchId}&tableNo=${tableNo}&date=${date}`,
       {
         headers: { "x-api-key": Config.apiKey },
       },
@@ -109,13 +114,13 @@ export default function ReservationPage() {
       .then((d) => setSlots(d.slots || []))
       .catch(() => setSlots([]))
       .finally(() => setLoadingSlots(false));
-  }, [tableNo, date]);
+  }, [branchId, tableNo, date]);
 
 
   // ── Submit ──────────────────────────────────────────────────────────────
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedTime) {
+    if (branchId === null || !selectedTime) {
       Swal.fire({
         icon: "warning",
         title: t("กรุณาเลือกเวลา"),
@@ -129,6 +134,7 @@ export default function ReservationPage() {
     try {
       const token = localStorage.getItem("token");
       const body: CreateReservationRequest = {
+        branchId,
         tableNo,
         reservationDate: date,
         reservationTime: selectedTime,
@@ -239,7 +245,7 @@ export default function ReservationPage() {
     <div className="min-h-screen bg-cream pb-16">
       {/* หัวหน้าแบบเดียวกับหน้าอื่นของลูกค้า (เช่น การจองคิว) */}
       <div className="max-w-5xl mx-auto px-4 pt-8">
-        <PageHeader title={t("จองโต๊ะอาหาร")} sub={t("เลือกโต๊ะ วัน และเวลาที่ต้องการ")} backHref="/" backLabel={t("ย้อนกลับ")} />
+        <PageHeader title={t("จองโต๊ะอาหาร")} sub={t("เลือกสาขา โต๊ะ วัน และเวลาที่ต้องการ")} backHref="/" backLabel={t("ย้อนกลับ")} />
       </div>
 
       <div className="max-w-5xl mx-auto px-4 pt-5 pb-6 sm:pt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -251,6 +257,32 @@ export default function ReservationPage() {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* สาขา */}
+            <div>
+              <p id="reserve-branch" className="m-0 mb-2 text-sm font-medium text-body">
+                {t("เลือกสาขา")} <span className="text-error">*</span>
+              </p>
+              {branches === null ? (
+                <SkeletonRegion>
+                  <ListRowsSkeleton rows={2} thumb={false} rowClassName="rounded-2xl border border-line p-4" />
+                </SkeletonRegion>
+              ) : branches.length === 0 ? (
+                <p className="m-0 text-sm text-error">{t("ยังไม่มีสาขาเปิดรับจอง")}</p>
+              ) : (
+                <div role="radiogroup" aria-labelledby="reserve-branch" className="flex flex-col gap-2">
+                  {branches.map((b) => (
+                    <ChoiceCard
+                      key={b.id}
+                      checked={branchId === b.id}
+                      onSelect={() => setPickedBranch(b.id)}
+                      title={b.name}
+                      description={[b.address, b.hours].filter(Boolean).join(" · ") || undefined}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* โต๊ะ */}
             <div>
               <label className="block text-sm font-medium text-body mb-2">
@@ -316,7 +348,7 @@ export default function ReservationPage() {
             </div>
 
             {/* เวลา */}
-            {tableNo && date && (
+            {branchId !== null && tableNo && date && (
               <div>
                 <label className="block text-sm font-medium text-body mb-2">
                   {t("เวลา")} <span className="text-error">*</span>
@@ -423,6 +455,7 @@ export default function ReservationPage() {
               type="submit"
               disabled={
                 submitting ||
+                branchId === null ||
                 !tableNo ||
                 !date ||
                 !selectedTime ||
@@ -484,6 +517,7 @@ export default function ReservationPage() {
                         <span className="font-bold text-ink text-sm">
                           <i className="fa-solid fa-chair mr-1 text-brick" />
                           {t("โต๊ะ")} {r.tableNo}
+                          {r.branchName && <span className="font-normal text-muted"> · {r.branchName}</span>}
                         </span>
                       </div>
                       <div className="text-xs text-muted space-y-0.5">

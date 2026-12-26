@@ -9,14 +9,31 @@ export type CartMode = "online" | "dinein";
 
 export const currentCartMode = (): CartMode => (getOrderMode() === "dinein" ? "dinein" : "online");
 
+/** สาขาที่นั่งทาน — ค่าเดียวกับ DINE_KEYS.branch (lib/dineIn) */
+const DINE_BRANCH_KEY = "dineBranchId";
+
 /**
  * URL ของ /api/cart ของตะกร้าใบหนึ่ง
  *
  * @param path ต่อท้าย /api/cart เช่น "/add", "/clear" หรือ "" (ดูตะกร้า)
  * @param mode ตะกร้าใบไหน — ไม่ระบุ = ตามโหมดที่ลูกค้าเลือกอยู่
  */
-export const cartUrl = (path = "", mode: CartMode = currentCartMode()) =>
-  `${process.env.NEXT_PUBLIC_API_URL}/api/cart${path}?mode=${mode}`;
+export const cartUrl = (path = "", mode: CartMode = currentCartMode()) => {
+  const branch = mode === "dinein" ? localStorage.getItem(DINE_BRANCH_KEY) : null;
+  return `${process.env.NEXT_PUBLIC_API_URL}/api/cart${path}?mode=${mode}${branch ? `&branchId=${branch}` : ""}`;
+};
+
+/**
+ * URL ของ /api/products ฝั่งลูกค้า — จำนวนที่เหลือตามสาขาที่จะได้ของจริง
+ *
+ * ทานที่ร้าน = ของสาขาที่นั่ง · ออนไลน์ = สาขาที่มีมากที่สุด (order หนึ่งใบออกจากสาขาเดียว · backend ProductStock)
+ *
+ * @param path ต่อท้าย /api/products เช่น "/category/cake"
+ */
+export const productsUrl = (path = "") => {
+  const branch = currentCartMode() === "dinein" ? localStorage.getItem(DINE_BRANCH_KEY) : null;
+  return `${process.env.NEXT_PUBLIC_API_URL}/api/products${path}${branch ? `?branch=${branch}` : ""}`;
+};
 
 /** หน้าตะกร้าของแต่ละโหมด — ทานในร้าน: ตะกร้า = รอบที่กำลังสั่ง (เลือกเมนูที่ /menu เหมือนออนไลน์) */
 export const CART_PAGE: Record<CartMode, string> = {

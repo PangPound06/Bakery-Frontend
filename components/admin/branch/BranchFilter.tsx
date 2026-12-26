@@ -6,7 +6,7 @@ interface Props {
   onChange: (value: BranchValue) => void;
 }
 
-/** เลือกดูคำสั่งซื้อทีละสาขา — พนักงานประจำสาขาเลือกไม่ได้ จึงบอกแค่ว่ากำลังดูของสาขาไหน */
+/** เลือกดูข้อมูลทีละสาขา — พนักงานประจำสาขาเลือกไม่ได้ จึงบอกแค่ว่ากำลังดูของสาขาไหน */
 export default function BranchFilter({ scope, value, onChange }: Props) {
   if (!scope) return null;
 
@@ -15,7 +15,7 @@ export default function BranchFilter({ scope, value, onChange }: Props) {
     return (
       <p className="m-0 mb-6 rounded-2xl bg-white px-4 py-3 text-sm text-amber-800 shadow-md">
         🏪 สาขาของคุณ: <span className="font-semibold">{own?.name ?? "-"}</span>
-        <span className="text-gray-500"> · เห็นเฉพาะคำสั่งซื้อของสาขานี้และที่ไม่ระบุสาขา</span>
+        <span className="text-gray-500"> · เห็นเฉพาะข้อมูลของสาขานี้และที่ไม่ระบุสาขา</span>
       </p>
     );
   }

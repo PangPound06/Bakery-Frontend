@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { branchNameOf } from "@/components/admin/branch/useBranchScope";
 import { authHeaders } from "@/lib/auth";
 
 interface TopProduct {
@@ -11,6 +12,8 @@ interface TopProduct {
   totalQty: number;
   totalRevenue: number;
   orderCount: number;
+  /** ขายจากสาขาไหนเท่าไหร่ (มากไปน้อย) */
+  branches?: { branchId: number | null; branchName: string | null; qty: number }[];
 }
 
 const formatPrice = (price: number) =>
@@ -168,7 +171,7 @@ export default function TopProductsPage() {
                 <span className="text-4xl">🏆</span> Top Products
               </h1>
               <p className="text-amber-600 mt-1">
-                รายการสินค้าที่ลูกค้าสั่งซื้อมากที่สุด แยกตามประเภท
+                รายการสินค้าที่ลูกค้าสั่งซื้อมากที่สุด รวมทุกสาขา และบอกว่าขายจากสาขาไหน
               </p>
             </div>
             {/* ✅ ปุ่ม filter */}
@@ -409,6 +412,19 @@ export default function TopProductsPage() {
                             </span>
                           </p>
                         </div>
+                        {p.branches && p.branches.length > 0 && (
+                          <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="ขายจากสาขา">
+                            {p.branches.map((b) => (
+                              <li
+                                key={b.branchId ?? "none"}
+                                className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-600"
+                              >
+                                🏪 {branchNameOf(b)}{" "}
+                                <span className="font-semibold text-gray-800">{b.qty}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     </div>
                   );

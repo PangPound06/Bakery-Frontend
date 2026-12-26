@@ -7,6 +7,7 @@ import ProductCard from "@/components/ui/ProductCard";
 import type { ApiProduct } from "@/types/product";
 import { t } from "@/lib/i18n";
 import { CategorySkeleton } from "@/components/skeletons";
+import { productsUrl } from "@/lib/cart";
 
 interface Product {
   id: number;
@@ -171,7 +172,7 @@ export default function CategoryPage() {
     if (isReserved) return; // ← ไม่ fetch ถ้าเป็น reserved
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/category/${categorySlug}`,
+        productsUrl(`/category/${categorySlug}`),
       );
       if (response.ok) {
         const data = await response.json();

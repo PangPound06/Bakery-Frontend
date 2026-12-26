@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { authHeaders } from "@/lib/auth";
+import BranchFilter from "@/components/admin/branch/BranchFilter";
+import { branchNameOf, useBranchScope, type BranchValue } from "@/components/admin/branch/useBranchScope";
 import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 interface OrderItem {
@@ -26,6 +28,7 @@ interface Order {
   total: number;
   orderStatus: string;
   tableNo?: string;
+  branchName?: string | null;
   /** หมายเหตุถึงครัวที่ลูกค้าพิมพ์ตอนส่งรอบนี้ (ไม่บังคับ) */
   note?: string | null;
   dineType?: string | null;
@@ -90,6 +93,8 @@ export default function AdminRestaurantPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const branchScope = useBranchScope();
+  const [branch, setBranch] = useState<BranchValue>("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -98,12 +103,13 @@ export default function AdminRestaurantPage() {
   const [updating, setUpdating] = useState(false);
   // จำนวนออเดอร์รอบก่อน — ใช้ ref เพราะ interval ต้องเห็นค่าล่าสุดเสมอ
   const prevCountRef = useRef(0);
+  const loadedOnce = useRef(false);
 
   const fetchOrders = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/dinein/admin/orders`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/dinein/admin/orders?branch=${branch}`,
         { headers: authHeaders() },
       );
       if (res.ok) {
@@ -132,7 +138,7 @@ export default function AdminRestaurantPage() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, []);
+  }, [branch]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -156,7 +162,9 @@ export default function AdminRestaurantPage() {
       return;
     }
 
-    fetchOrders();
+    // โหลดเต็มจอเฉพาะครั้งแรก — เปลี่ยนสาขาแล้วหน้าไม่กระพริบ
+    fetchOrders(loadedOnce.current);
+    loadedOnce.current = true;
     const interval = setInterval(() => fetchOrders(true), 5000);
     return () => clearInterval(interval);
   }, [router, fetchOrders]);
@@ -239,9 +247,9 @@ export default function AdminRestaurantPage() {
   const deleteAllDineIn = async () => {
     const result = await Swal.fire({
       icon: "warning",
-      title: "ลบข้อมูล dine-in ทั้งหมด?",
+      title: branch === "all" ? "ลบข้อมูล dine-in ทั้งหมด?" : "ลบข้อมูล dine-in ของสาขาที่เลือก?",
       html:
-        '<div class="text-sm text-gray-600">จะลบออเดอร์สั่งในร้านทั้งหมดอย่างถาวร</div>' +
+        '<div class="text-sm text-gray-600">จะลบออเดอร์สั่งในร้านที่แสดงอยู่ในหน้านี้ทุกสถานะอย่างถาวร</div>' +
         '<div class="text-sm text-gray-500 mt-2">ยอดขายที่ปิดบิลแล้วในหน้า Manage orders และ Top Products จะไม่ได้รับผลกระทบ</div>',
       showCancelButton: true,
       confirmButtonColor: "#ef4444",
@@ -255,7 +263,7 @@ export default function AdminRestaurantPage() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/dinein/admin/orders/all`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/dinein/admin/orders/all?branch=${branch}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
@@ -459,6 +467,15 @@ export default function AdminRestaurantPage() {
           </div>
         </div>
 
+        <BranchFilter
+          scope={branchScope}
+          value={branch}
+          onChange={(value) => {
+            prevCountRef.current = 0; // เปลี่ยนสาขาแล้วจำนวนเพิ่ม ไม่ใช่ออเดอร์ใหม่ — ไม่ต้องส่งเสียง
+            setBranch(value);
+          }}
+        />
+
         {/* Status Cards */}
         <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
           {[
@@ -588,6 +605,7 @@ export default function AdminRestaurantPage() {
                         ) : (
                           <span className="text-xs text-gray-400">—</span>
                         )}
+                        <p className="m-0 mt-1 text-xs text-gray-600">🏪 {branchNameOf(order)}</p>
                         {order.note && (
                           <p className="mt-1 max-w-[220px] text-xs text-orange-700 break-words">
                             📝 {order.note}
@@ -690,6 +708,9 @@ export default function AdminRestaurantPage() {
                       🪑 โต๊ะ {getTableNo(selectedOrder.tableNo)}
                     </span>
                   )}
+                  <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+                    🏪 {branchNameOf(selectedOrder)}
+                  </span>
                   <span
                     className={`px-3 py-1 rounded-full text-sm font-medium ${getStatus(selectedOrder.orderStatus).bg}`}
                   >

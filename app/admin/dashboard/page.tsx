@@ -185,7 +185,7 @@ export default function AdminDashboard() {
       const base = process.env.NEXT_PUBLIC_API_URL;
 
       const [productsRes, usersRes, recentRes] = await Promise.all([
-        fetch(`${base}/api/products`),
+        fetch(`${base}/api/products?branch=all`),
         fetch(`${base}/api/auth/users`, { headers }),
         // ✅ 6 ออเดอร์ล่าสุดจาก endpoint แบ่งหน้า (ไม่ดึงทั้งหมด)
         fetch(`${base}/api/orders/admin/page?page=0&size=6`, { headers }),

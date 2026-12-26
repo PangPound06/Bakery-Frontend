@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Swal from "sweetalert2";
 import { Reservation } from "@/types/reservation";
 import { useReservationPolling } from "@/lib/useReservationPolling";
+import BranchFilter from "@/components/admin/branch/BranchFilter";
+import { branchNameOf, useBranchScope, type BranchValue } from "@/components/admin/branch/useBranchScope";
 import { useStackTable } from "@/components/admin/shared/useStackTable";
 
 /** สถานะที่จบแล้ว — ลบทิ้งได้ (ตรงกับ backend TableReservationController.FINISHED_STATUSES) */
@@ -86,6 +88,8 @@ export default function AdminReservationsPage() {
   const stackRef = useStackTable();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(false);
+  const branchScope = useBranchScope();
+  const [branch, setBranch] = useState<BranchValue>("all");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
@@ -111,12 +115,14 @@ export default function AdminReservationsPage() {
   const countFor = (key: string) =>
     key === "" ? reservations.length : counts[key] || 0;
 
+  // โหลดเต็มจอเฉพาะครั้งแรก — กดรีเฟรช/เปลี่ยนสาขาแล้วหน้าไม่กระพริบ
+  const loadedOnce = useRef(false);
   const fetchReservations = useCallback(async () => {
-    setLoading(true);
+    if (!loadedOnce.current) setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/reservations/admin/all`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/reservations/admin/all?branch=${branch}`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
       const data = await res.json();
@@ -129,9 +135,10 @@ export default function AdminReservationsPage() {
         showConfirmButton: false,
       });
     } finally {
+      loadedOnce.current = true;
       setLoading(false);
     }
-  }, []);
+  }, [branch]);
 
   useEffect(() => {
     fetchReservations();
@@ -171,7 +178,7 @@ export default function AdminReservationsPage() {
 
       return latest;
     });
-  }, 2000);
+  }, branch, 2000);
 
   async function updateStatus(id: number, status: string, label: string) {
     const result = await Swal.fire({
@@ -482,6 +489,15 @@ export default function AdminReservationsPage() {
           </div>
         </div>
 
+        <BranchFilter
+          scope={branchScope}
+          value={branch}
+          onChange={(value) => {
+            setReservations([]); // เปลี่ยนสาขาแล้วรายการเปลี่ยน ไม่ใช่การจองใหม่ — ไม่ต้องแจ้งเตือน
+            setBranch(value);
+          }}
+        />
+
         {/* Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 md:gap-3 mb-6">
           {SUMMARY_CARDS.map((item) => (
@@ -598,6 +614,7 @@ export default function AdminReservationsPage() {
                         <span className="inline-flex items-center justify-center min-w-[2.5rem] h-10 bg-amber-100 text-amber-700 font-bold rounded-lg">
                           {r.tableNo}
                         </span>
+                        <p className="m-0 mt-1 text-xs text-gray-600">🏪 {branchNameOf(r)}</p>
                       </td>
                       <td className="px-4 py-4">
                         <div className="font-medium text-gray-700 text-sm">
@@ -674,6 +691,7 @@ export default function AdminReservationsPage() {
                   <div className="bg-amber-50 rounded-xl py-2">
                     <div className="text-[10px] text-gray-400">โต๊ะ</div>
                     <div className="font-bold text-amber-700">{r.tableNo}</div>
+                    <div className="text-[10px] text-gray-500">{branchNameOf(r)}</div>
                   </div>
                   <div className="bg-amber-50 rounded-xl py-2">
                     <div className="text-[10px] text-gray-400">จำนวนคน</div>

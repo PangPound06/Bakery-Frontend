@@ -24,7 +24,7 @@ const TOAST_MS = 2600;
  */
 export default function DineInCartPage() {
   const session = useDineSession();
-  const { tableNo, dineType, pax, rounds, toLogin } = session;
+  const { branchId, tableNo, dineType, pax, rounds, toLogin } = session;
   const buffet = dineType === "buffet";
   const timer = useBuffetTimer(buffet, tableNo);
   const closed = timer?.expired ?? false;
@@ -67,7 +67,7 @@ export default function DineInCartPage() {
     setSending(true);
     setSendError("");
     try {
-      const result = await sendRound(tableNo, dineType, note);
+      const result = await sendRound(branchId, tableNo, dineType, note);
       if (result.ok) {
         setNote("");
         setToast(t("ส่งรอบที่ {roundNo} เข้าครัวแล้ว · สั่งเพิ่มได้เลย", { roundNo: roundNo }));

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import Pagination from "@/components/ui/Pagination";
+import { useBranchScope } from "@/components/admin/branch/useBranchScope";
 import { authHeaders } from "@/lib/auth";
 import { useStackTable } from "@/components/admin/shared/useStackTable";
 
@@ -21,6 +22,8 @@ interface Product {
   stockQuantity: number;
   isAvailable: boolean;
   options?: string | null;
+  /** จำนวนของแต่ละสาขา (ไม่มีแถว = 0) */
+  branchStocks?: { branchId: number; branchName: string; quantity: number }[];
 }
 
 interface Category {
@@ -66,6 +69,9 @@ const MULTIPLIER_OPTIONS: Record<string, { value: number; label: string }[]> = {
   food: [{ value: 1, label: "1 จาน/ชาม" }],
 };
 
+const stockOf = (p: Product): Record<number, number> =>
+  Object.fromEntries((p.branchStocks ?? []).map((s) => [s.branchId, s.quantity]));
+
 const formatPrice = (price: number) =>
   price.toLocaleString("th-TH", {
     minimumFractionDigits: 2,
@@ -97,6 +103,11 @@ export default function CrudProductPage() {
   const [newOptionPrice, setNewOptionPrice] = useState<number>(0);
   const [newOptionMultiplier, setNewOptionMultiplier] = useState<number>(1);
   const [showOptionsManager, setShowOptionsManager] = useState(false);
+  // สต็อกแยกสาขา: พนักงานประจำสาขาแก้ได้เฉพาะสาขาตัวเอง (backend ตรวจซ้ำ)
+  const branchScope = useBranchScope();
+  const ownBranch = branchScope?.restrictedBranchId ?? null;
+  const [branchQty, setBranchQty] = useState<Record<number, number>>({});
+  const totalQty = Object.values(branchQty).reduce((sum, n) => sum + n, 0);
   const [formData, setFormData] = useState({
     name: "",
     price: 0,
@@ -104,8 +115,6 @@ export default function CrudProductPage() {
     image: "",
     type: "",
     description: "",
-    stockQuantity: 10,
-    isAvailable: true,
     stockType: "stock" as StockType,
   });
 
@@ -142,7 +151,7 @@ export default function CrudProductPage() {
   const fetchProducts = async () => {
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/products?branch=all`,
       );
       if (res.ok) setProducts(await res.json());
     } catch (e) {
@@ -320,10 +329,9 @@ export default function CrudProductPage() {
         image: product.image,
         type: product.type,
         description: product.description,
-        stockQuantity: fresh ? 10 : product.stockQuantity,
-        isAvailable: product.isAvailable,
         stockType: fresh ? "fresh" : "stock",
       });
+      setBranchQty(stockOf(product));
       setImagePreview(product.image);
       setProductOptions(parseOptions(product.options));
     } else {
@@ -336,10 +344,9 @@ export default function CrudProductPage() {
         image: "",
         type: "",
         description: "",
-        stockQuantity: 10,
-        isAvailable: true,
         stockType: "stock",
       });
+      setBranchQty({});
       setImagePreview("");
       setProductOptions([]);
     }
@@ -378,18 +385,8 @@ export default function CrudProductPage() {
     );
   };
 
-  const handleStockChange = (value: number) => {
-    if (formData.stockType === "fresh") return;
-    const n = Math.max(0, value);
-    setFormData((prev) => ({ ...prev, stockQuantity: n, isAvailable: n > 0 }));
-  };
-
   const handleStockTypeChange = (type: StockType) =>
-    setFormData((prev) => ({
-      ...prev,
-      stockType: type,
-      isAvailable: type === "fresh" ? true : prev.isAvailable,
-    }));
+    setFormData((prev) => ({ ...prev, stockType: type }));
 
   const handleAddOption = () => {
     const name = newOptionName.trim();
@@ -560,19 +557,22 @@ export default function CrudProductPage() {
         setSaving(false);
         return;
       }
-      const finalStock =
+      // ส่งเฉพาะสาขาที่แก้จำนวน — สาขาอื่นอาจขายไประหว่างที่เปิดฟอร์มอยู่ ห้ามทับด้วยเลขเก่า
+      const before = selectedProduct ? stockOf(selectedProduct) : {};
+      const branchStocks =
         formData.stockType === "fresh"
-          ? FRESH_STOCK_VALUE
-          : formData.stockQuantity;
-      const finalAvail =
-        formData.stockType === "fresh" ? true : formData.stockQuantity > 0;
+          ? []
+          : Object.entries(branchQty)
+              .map(([id, quantity]) => ({ branchId: Number(id), quantity }))
+              .filter((s) => s.quantity !== (before[s.branchId] ?? 0));
       const optionsJson =
         productOptions.length > 0 ? JSON.stringify(productOptions) : null;
       const dataToSubmit = {
         ...formData,
         image: imageUrl,
-        stockQuantity: finalStock,
-        isAvailable: finalAvail,
+        // ชนิดสต็อก: 9999 = ทำสด · นับสต็อกใช้จำนวนใน branchStocks
+        stockQuantity: formData.stockType === "fresh" ? FRESH_STOCK_VALUE : 0,
+        branchStocks,
         options: optionsJson,
       };
       const token = localStorage.getItem("token");
@@ -1049,6 +1049,15 @@ export default function CrudProductPage() {
                         >
                           {stockDisplay.text}
                         </span>
+                        {!isFreshProduct(product) && (
+                          <ul className="m-0 mt-1.5 list-none space-y-0.5 p-0 text-xs text-gray-500">
+                            {(branchScope?.branches ?? []).map((b) => (
+                              <li key={b.id} className="whitespace-nowrap">
+                                {b.name}: <span className="font-medium text-gray-700">{stockOf(product)[b.id] ?? 0}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </td>
                       <td className="px-3 md:px-6 py-3 md:py-4 hidden lg:table-cell">
                         <span
@@ -1377,15 +1386,17 @@ export default function CrudProductPage() {
                     <div className="flex gap-1.5 h-[46px]">
                       <button
                         type="button"
+                        disabled={modalMode === "edit" && ownBranch !== null}
                         onClick={() => handleStockTypeChange("stock")}
-                        className={`flex-1 rounded-xl text-xs font-medium transition-all ${formData.stockType === "stock" ? "bg-blue-500 text-white" : "bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100"}`}
+                        className={`flex-1 rounded-xl text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${formData.stockType === "stock" ? "bg-blue-500 text-white" : "bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100"}`}
                       >
                         📦 สต็อก
                       </button>
                       <button
                         type="button"
+                        disabled={modalMode === "edit" && ownBranch !== null}
                         onClick={() => handleStockTypeChange("fresh")}
-                        className={`flex-1 rounded-xl text-xs font-medium transition-all ${formData.stockType === "fresh" ? "bg-teal-500 text-white" : "bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100"}`}
+                        className={`flex-1 rounded-xl text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${formData.stockType === "fresh" ? "bg-teal-500 text-white" : "bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100"}`}
                       >
                         🥤 ทำสด
                       </button>
@@ -1396,19 +1407,41 @@ export default function CrudProductPage() {
 
               {formData.stockType === "stock" && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    จำนวน Stock *
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.stockQuantity}
-                    onChange={(e) => handleStockChange(Number(e.target.value))}
-                    disabled={modalMode === "view"}
-                    required
-                    min="0"
-                    className="w-full px-3 md:px-4 py-2.5 md:py-3 bg-amber-50 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-60 text-sm md:text-base"
-                  />
-                  {formData.stockQuantity === 0 && (
+                  <p className="m-0 mb-2 flex items-baseline justify-between text-sm font-medium text-gray-700">
+                    จำนวนสต็อกแต่ละสาขา
+                    <span className="font-normal text-gray-500">รวม {totalQty} ชิ้น</span>
+                  </p>
+                  <div className="divide-y divide-amber-100 rounded-xl border border-amber-200 bg-amber-50">
+                    {(branchScope?.branches ?? []).map((b) => (
+                      <label key={b.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-gray-700">
+                        <span className="min-w-0 break-words">
+                          🏪 {b.name}
+                          {!b.active && <span className="text-gray-400"> (ปิดใช้งาน)</span>}
+                        </span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min="0"
+                          max="9998"
+                          required
+                          value={branchQty[b.id] ?? 0}
+                          disabled={modalMode === "view" || (ownBranch !== null && ownBranch !== b.id)}
+                          onFocus={(e) => e.target.select()}
+                          onChange={(e) =>
+                            setBranchQty((prev) => ({
+                              ...prev,
+                              [b.id]: Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                            }))
+                          }
+                          className="w-24 flex-none rounded-lg border border-amber-200 bg-white px-3 py-2 text-right focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-60"
+                        />
+                      </label>
+                    ))}
+                    {branchScope?.branches.length === 0 && (
+                      <p className="m-0 px-3 py-3 text-sm text-red-500">ยังไม่มีสาขา เพิ่มที่หน้า Manage Branches ก่อน</p>
+                    )}
+                  </div>
+                  {totalQty === 0 && (
                     <p className="text-xs text-red-500 mt-1">
                       ⚠️ สถานะจะเปลี่ยนเป็น &quot;สินค้าหมด&quot; อัตโนมัติ
                     </p>

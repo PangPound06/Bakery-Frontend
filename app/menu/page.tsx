@@ -8,7 +8,7 @@ import { ABOVE_APP_NAV } from "@/components/layout/AppNav";
 import NavIcon from "@/components/layout/NavIcon";
 import { useCartCount } from "@/components/layout/useCartCount";
 import ProductCard from "@/components/ui/ProductCard";
-import { CART_PAGE } from "@/lib/cart";
+import { CART_PAGE, productsUrl } from "@/lib/cart";
 import { formatBaht } from "@/lib/dineIn";
 import { readQueryParam } from "@/lib/queryParam";
 import { useOrderMode } from "@/lib/useOrderMode";
@@ -159,7 +159,7 @@ export default function MenuPage() {
     setLoadingProducts(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/category/${slug}`,
+        productsUrl(`/category/${slug}`),
       );
       if (res.ok) {
         const data: ApiProduct[] = await res.json();
@@ -185,7 +185,7 @@ export default function MenuPage() {
   useEffect(() => {
     if (!searching || allProducts) return;
     let cancelled = false;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`)
+    fetch(productsUrl())
       .then((r) => (r.ok ? r.json() : []))
       .then((data: ApiProduct[]) => {
         if (!cancelled) setAllProducts(data.map(toProduct));
