@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button, ChoiceCard, cx, Skeleton, SkeletonRegion, TextField } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import { shippingFeeFor } from "@/components/cart/cartUtils";
+import DeliveryBranchNote from "@/components/checkout/DeliveryBranchNote";
 import CheckoutSteps from "@/components/checkout/CheckoutSteps";
 import DeliveryPinPicker from "@/components/delivery/DeliveryPinPicker";
 import PaymentPanel from "@/components/checkout/PaymentPanel";
@@ -13,17 +14,20 @@ import { authHeaders, getToken, removeToken } from "@/lib/auth";
 import {
   ASAP,
   checkPhone,
+  fetchDeliveryQuote,
   fetchReceiveOptions,
   fetchSummary,
   formatPhone,
   UnauthorizedError,
   type CheckoutSummary,
+  type DeliveryQuote,
   type ReceiveOptions,
 } from "@/lib/checkout";
 import type { LatLng } from "@/lib/delivery";
 import { formatBaht } from "@/lib/dineIn";
 import { toActiveIntent, type ActiveIntent, type CheckoutMethod } from "@/lib/paymentIntent";
 import type { Fulfillment } from "@/lib/receive";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { useStoreStatus } from "@/lib/useStoreStatus";
 import { t } from "@/lib/i18n";
 import { CheckoutSkeleton } from "@/components/skeletons";
@@ -99,6 +103,8 @@ function CheckoutInner() {
   const [pickedBranch, setPickedBranch] = useState<number | null>(null);
   /** หมุดปลายทาง (จัดส่ง) — ใช้กับระบบติดตามการจัดส่ง */
   const [deliveryPin, setDeliveryPin] = useState<LatLng | null>(null);
+  /** ผลตรวจของหมุดไหน — หมุดเปลี่ยนแล้วผลเก่าไม่นับ */
+  const [quoted, setQuoted] = useState<{ pin: LatLng; quote: DeliveryQuote } | null>(null);
   const [pickedTime, setPickedTime] = useState<string | null>(null);
   const [method, setMethod] = useState<CheckoutMethod | null>(null);
 
@@ -166,6 +172,23 @@ function CheckoutInner() {
     };
   }, [loadOptions]);
 
+  // ─── หมุดนี้ส่งจากสาขาไหน (รอให้หยุดขยับหมุดก่อนค่อยถาม) ───
+  const settledPin = useDebouncedValue(deliveryPin, 400);
+  const loadQuote = useCallback(async (pin: LatLng) => {
+    try {
+      const quote = await fetchDeliveryQuote(pin);
+      setQuoted({ pin, quote });
+    } catch {
+      // ถามไม่ได้ก็ไม่กั้นลูกค้า — server ตรวจระยะและของซ้ำตอนเริ่มจ่าย
+      setQuoted({ pin, quote: { status: "NO_BRANCH", branchName: null, km: null, maxKm: 0, missing: null } });
+    }
+  }, []);
+  useEffect(() => {
+    // setState เกิดหลัง await ใน loadQuote ไม่ใช่ใน effect ตรงๆ
+    if (settledPin) void loadQuote(settledPin);
+  }, [settledPin, loadQuote]);
+  const quote = quoted && quoted.pin === deliveryPin ? quoted.quote : null;
+
   // ─── เติมชื่อ/เบอร์/ที่อยู่จากโปรไฟล์ (เฉพาะช่องที่ยังว่าง) ───
   useEffect(() => {
     let cancelled = false;
@@ -228,15 +251,21 @@ function CheckoutInner() {
             ? { text: t("กรอกที่อยู่จัดส่งก่อน"), field: "address" }
             : !pickup && !deliveryPin
               ? { text: t("ปักหมุดตำแหน่งจัดส่งบนแผนที่ก่อน"), field: "pin" }
-              : pickup && branchId === null
-                ? { text: t("เลือกสาขาที่จะไปรับก่อน"), field: "branch" }
-                : !options
-                  ? { text: t("กำลังโหลดเวลารับ…") }
-                  : receiveAt === null
-                    ? { text: t("เลือกเวลารับสินค้าก่อน"), field: "time" }
-                    : !method
-                      ? { text: t("เลือกวิธีชำระเงินก่อน"), field: "method" }
-                      : null;
+              : !pickup && !quote
+                ? { text: t("กำลังหาสาขาที่ใกล้ที่สุด…") }
+                : !pickup && quote?.status === "OUT_OF_RANGE"
+                  ? { text: t("อยู่นอกระยะจัดส่ง"), field: "pin" }
+                  : !pickup && quote?.status === "OUT_OF_STOCK"
+                    ? { text: t("ของไม่พอสำหรับจัดส่ง"), field: "pin" }
+                    : pickup && branchId === null
+                      ? { text: t("เลือกสาขาที่จะไปรับก่อน"), field: "branch" }
+                      : !options
+                        ? { text: t("กำลังโหลดเวลารับ…") }
+                        : receiveAt === null
+                          ? { text: t("เลือกเวลารับสินค้าก่อน"), field: "time" }
+                          : !method
+                            ? { text: t("เลือกวิธีชำระเงินก่อน"), field: "method" }
+                            : null;
 
   const startPayment = async () => {
     if (missing !== null || !method || startingRef.current) return;
@@ -276,6 +305,7 @@ function CheckoutInner() {
         // เวลา/สาขาอาจหมดไประหว่างกรอก ราคา/stock อาจเปลี่ยน
         void loadOptions();
         void loadSummary(fulfillment);
+        if (!pickup && deliveryPin) void loadQuote(deliveryPin);
         return;
       }
 
@@ -444,6 +474,11 @@ function CheckoutInner() {
                   </div>
                   <div {...fieldAnchor("pin")}>
                     <DeliveryPinPicker value={deliveryPin} onChange={setDeliveryPin} />
+                    {deliveryPin && (
+                      <div className="mt-3">
+                        <DeliveryBranchNote quote={quote} />
+                      </div>
+                    )}
                   </div>
                 </>
               )}

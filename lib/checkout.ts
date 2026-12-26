@@ -1,4 +1,5 @@
 import { authHeaders } from "@/lib/auth";
+import type { LatLng } from "@/lib/delivery";
 import type { Fulfillment } from "@/lib/receive";
 import { t } from "@/lib/i18n";
 
@@ -80,6 +81,27 @@ export async function fetchReceiveOptions(): Promise<ReceiveOptions> {
     slots: Array.isArray(data.slots) ? data.slots : [],
     branches: Array.isArray(data.branches) ? data.branches : [],
   };
+}
+
+/** หมุดนี้ส่งจากสาขาไหน (BranchPicker.quote) — /intent ตัดสินใหม่อีกครั้งตอนเริ่มจ่าย */
+export interface DeliveryQuote {
+  /** NO_BRANCH = ร้านยังไม่ตั้งพิกัดสาขา (สั่งได้ แต่บอกสาขาไม่ได้) */
+  status: "OK" | "OUT_OF_RANGE" | "OUT_OF_STOCK" | "NO_BRANCH";
+  branchName: string | null;
+  km: number | null;
+  maxKm: number;
+  missing: string | null;
+}
+
+/** พิกัดบ้านส่งใน body ไม่ใส่ใน URL (URL ถูกเก็บใน log) */
+export async function fetchDeliveryQuote(pin: LatLng): Promise<DeliveryQuote> {
+  const res = await fetch(`${API}/api/checkout/delivery-branch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(pin),
+  });
+  if (!res.ok) throw new Error(`delivery-branch ${res.status}`);
+  return res.json();
 }
 
 // ─── เบอร์โทร (ต้องตรงกับ ReceiveDetailsService: ตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0) ───
