@@ -171,33 +171,33 @@ export default function ProductDetail({
       return;
     }
 
-    // ✅ เช็ค fresh product
-    if (fresh) {
-      const cartRes = await fetch(cartUrl(), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!cartRes.ok) {
-        setError(t("ไม่สามารถเช็คตะกร้าได้"));
-        return;
-      }
-      const cartText = await cartRes.text();
-      const cartData: { items?: { productId: number; quantity: number }[] } =
-        cartText ? JSON.parse(cartText) : { items: [] };
-      const totalInCart =
-        cartData.items
-          ?.filter((i) => i.productId === product.id)
-          .reduce((sum, i) => sum + i.quantity, 0) ?? 0;
-      if (totalInCart + quantity > 10) {
-        setError(
-          t("สินค้าทำสดสั่งได้รวมสูงสุด 10 {unit} (ในตะกร้ามีแล้ว {totalInCart} {unit2})", { unit: unit, totalInCart: totalInCart, unit2: unit }),
-        );
-        return;
-      }
-    }
-
     setAdding(true);
     setError("");
     try {
+      // สินค้าทำสด: เช็คยอดรวมในตะกร้าก่อน — ล็อกปุ่มตั้งแต่ก่อนเช็ค กันกดรัวแล้วเพิ่มซ้ำ
+      if (fresh) {
+        const cartRes = await fetch(cartUrl(), {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!cartRes.ok) {
+          setError(t("ไม่สามารถเช็คตะกร้าได้"));
+          return;
+        }
+        const cartText = await cartRes.text();
+        const cartData: { items?: { productId: number; quantity: number }[] } =
+          cartText ? JSON.parse(cartText) : { items: [] };
+        const totalInCart =
+          cartData.items
+            ?.filter((i) => i.productId === product.id)
+            .reduce((sum, i) => sum + i.quantity, 0) ?? 0;
+        if (totalInCart + quantity > 10) {
+          setError(
+            t("สินค้าทำสดสั่งได้รวมสูงสุด 10 {unit} (ในตะกร้ามีแล้ว {totalInCart} {unit2})", { unit: unit, totalInCart: totalInCart, unit2: unit }),
+          );
+          return;
+        }
+      }
+
       const isCake = category === "cake";
       const sizeConfig = cakeSizeConfig[cakeSize];
       const basePrice = product.price + (selectedOption?.extraPrice ?? 0);
