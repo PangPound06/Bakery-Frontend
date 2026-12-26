@@ -6,7 +6,7 @@ import { fetchRoad, lengthOf, OFF_ROUTE_M, progressOn, type Path, type Road } fr
 
 /** ถามเส้นทางถี่สุดเท่านี้ (หาไม่ได้ก็รอเท่านี้ก่อนลองใหม่) */
 const RETRY_MS = 30_000;
-/** 25 กม./ชม. — ใช้เมื่อไม่มีเวลาจากผู้ให้บริการเส้นทาง (ตรงกับ RouteProgress ของ backend) */
+/** 25 กม./ชม. — ใช้เมื่อไม่มีเวลาจาก OSRM (ตรงกับ RouteProgress ของ backend) */
 const DEFAULT_SPEED_MPS = 25_000 / 3600;
 
 export interface RoadRoute {
@@ -46,7 +46,7 @@ function useRoad(from: LatLng | null, to: LatLng | null, version: unknown): Road
 /**
  * เส้นทางที่แสดงบนแผนที่ติดตาม (BUSINESS_RULES.md ข้อ 11)
  *
- * backend หาเส้นทางบนถนนได้ (A* / OpenRouteService) → ใช้ของ backend
+ * มีเส้นทาง A* แล้ว (server หรือเครื่องไรเดอร์คำนวณ) → ใช้เส้นนั้น
  * backend ได้แค่เส้นตรง → ใช้ OSRM ไปก่อน · ไรเดอร์ออกนอกเส้นทาง → ใช้ OSRM จากจุดที่ไรเดอร์อยู่ไปก่อน
  * (เครื่องไรเดอร์กำลังหาเส้น A* มาแทน — useAstar)
  */
@@ -80,11 +80,7 @@ export function useRoadRoute(d: Delivery): RoadRoute {
   const ahead = current?.ahead ?? full;
   const road = detour ? reroute : base;
   const remainingMeters = lengthOf(ahead) + (current?.offBy ?? 0);
-  const speed = road?.seconds
-    ? road.meters / road.seconds
-    : d.orsMeters && d.orsSeconds
-      ? d.orsMeters / d.orsSeconds
-      : DEFAULT_SPEED_MPS;
+  const speed = road?.seconds ? road.meters / road.seconds : DEFAULT_SPEED_MPS;
 
   return {
     full,

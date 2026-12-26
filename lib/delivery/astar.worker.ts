@@ -1,7 +1,7 @@
 import {
   areaAround,
   buildGraph,
-  contains,
+  covers,
   planRoute,
   roadsQuery,
   type Area,
@@ -26,7 +26,7 @@ const MAX_AREAS = 3;
 let loaded: { area: Area; graph: Graph }[] = [];
 
 const roadsFor = async ({ endpoint, from, to }: AstarRequest): Promise<Graph> => {
-  const known = loaded.find(({ area }) => contains(area, from) && contains(area, to));
+  const known = loaded.find(({ area }) => covers(area, from) && covers(area, to));
   if (known) return known.graph;
   const area = areaAround(from, to);
   const res = await fetch(endpoint, { method: "POST", body: new URLSearchParams({ data: roadsQuery(area) }) });

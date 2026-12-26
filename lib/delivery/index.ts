@@ -25,14 +25,12 @@ export interface Delivery {
   riderUpdatedAt: string | null;
   /** [[lat,lng], ...] */
   route: [number, number][] | null;
-  routeSource: "astar" | "ors" | "straight" | null;
+  routeSource: "astar" | "straight" | null;
   routeMeters: number | null;
   remainingMeters: number | null;
   etaSeconds: number | null;
   astarMeters: number | null;
   astarNodes: number | null;
-  orsMeters: number | null;
-  orsSeconds: number | null;
   startedAt: string | null;
   completedAt: string | null;
 }

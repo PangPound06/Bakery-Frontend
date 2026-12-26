@@ -7,7 +7,7 @@ import type { Path } from "./road";
  *
  * f(n) = g(n) + h(n)
  *   g(n) = ระยะทางจริงตามถนนจากจุดเริ่มถึง n
- *   h(n) = ระยะเส้นตรง (haversine) จาก n ถึงปลายทาง — ไม่มีวันมากกว่าระยะจริง จึงได้เส้นทางสั้นที่สุดเสมอ
+ *   h(n) = ระยะเส้นตรง (haversine) จาก n ถึงปลายทาง — ไม่มีวันมากกว่าระยะจริง จึงได้เส้นทางสั้นที่สุดของถนนที่โหลดมาเสมอ
  */
 
 export interface AstarResult {
@@ -37,14 +37,25 @@ export interface Graph {
   edges: Edge[][];
 }
 
-/** ถนนที่รถวิ่งได้ (ไม่เอาทางเดินเท้า/ทางจักรยาน) */
-const DRIVABLE =
-  "motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link";
-/** ไกลกว่านี้ (เส้นตรง) ข้อมูลถนนใหญ่เกินจะโหลด */
-export const MAX_ASTAR_METERS = 15_000;
-/** ขอบเผื่อรอบสองจุด อย่างน้อย 1 กม. หรือ 30% ของระยะตรง — เผื่อเส้นทางที่ต้องอ้อม */
+/** ถนนสายหลักที่เชื่อมระหว่างย่าน */
+const MAIN_ROADS =
+  "motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link";
+/** ถนนทุกเส้นที่รถวิ่งได้ (ไม่เอาทางเดินเท้า/ทางจักรยาน) */
+const ALL_ROADS = `${MAIN_ROADS}|unclassified|residential|living_street|service`;
+
+/** ระยะเส้นตรงไกลสุดที่คำนวณ — เท่ากับระยะที่ร้านรับส่ง (BUSINESS_RULES.md ข้อ 11) */
+export const MAX_ASTAR_METERS = 35_000;
+/**
+ * ไม่เกินนี้โหลดถนนทุกเส้น ได้เส้นทางสั้นที่สุดจริง (เท่ากับ RoutePlanner ของ backend)
+ * ไกลกว่านี้โหลดทุกเส้นเฉพาะรัศมี DETAIL_RADIUS_M รอบจุดเริ่มกับปลายทาง ช่วงกลางใช้แค่ถนนสายหลัก
+ * — ข้อมูลเล็กพอสำหรับมือถือ แลกกับที่อาจพลาดทางลัดเล็กๆ กลางทาง
+ */
+const ALL_ROADS_METERS = 15_000;
+const DETAIL_RADIUS_M = 3_000;
+/** ขอบเผื่อรอบสองจุด อย่างน้อย 1 กม. หรือตามสัดส่วนของระยะตรง — เผื่อเส้นทางที่ต้องอ้อม */
 const MIN_MARGIN_METERS = 1_000;
 const MARGIN_RATIO = 0.3;
+const LONG_MARGIN_RATIO = 0.15;
 const EARTH_RADIUS_M = 6_371_000;
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -57,18 +68,21 @@ export function haversine([lat1, lng1]: [number, number], [lat2, lng2]: [number,
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-/** กรอบพื้นที่ (องศา) */
+/** พื้นที่ถนนที่โหลดมา: กรอบ (องศา) + จุดที่มีถนนครบทุกเส้นรอบๆ */
 export interface Area {
   south: number;
   west: number;
   north: number;
   east: number;
+  /** null = ทั้งกรอบมีถนนครบทุกเส้น */
+  detailedAround: LatLng[] | null;
 }
 
 /** กรอบที่ครอบสองจุด + ขอบเผื่อทุกด้าน */
 export function areaAround(from: LatLng, to: LatLng): Area {
   const straight = haversine([from.lat, from.lng], [to.lat, to.lng]);
-  const margin = Math.max(MIN_MARGIN_METERS, straight * MARGIN_RATIO);
+  const far = straight > ALL_ROADS_METERS;
+  const margin = Math.max(MIN_MARGIN_METERS, straight * (far ? LONG_MARGIN_RATIO : MARGIN_RATIO));
   const dLat = margin / 111_320;
   const dLng = margin / (111_320 * Math.cos(radians((from.lat + to.lat) / 2)));
   return {
@@ -76,16 +90,30 @@ export function areaAround(from: LatLng, to: LatLng): Area {
     west: Math.min(from.lng, to.lng) - dLng,
     north: Math.max(from.lat, to.lat) + dLat,
     east: Math.max(from.lng, to.lng) + dLng,
+    detailedAround: far ? [from, to] : null,
   };
 }
 
-export const contains = ({ south, west, north, east }: Area, { lat, lng }: LatLng) =>
-  lat >= south && lat <= north && lng >= west && lng <= east;
+/** จุดนี้มีถนนครบทุกเส้นรอบๆ ไหม — เริ่มหรือจบเส้นทางที่จุดนี้ได้โดยไม่ต้องโหลดใหม่ */
+export const covers = ({ south, west, north, east, detailedAround }: Area, { lat, lng }: LatLng) =>
+  lat >= south &&
+  lat <= north &&
+  lng >= west &&
+  lng <= east &&
+  (detailedAround?.some((p) => haversine([p.lat, p.lng], [lat, lng]) <= DETAIL_RADIUS_M) ?? true);
 
-/** คำสั่ง Overpass: ถนนในกรอบ (node ส่งมาแค่พิกัด ไม่เอาแท็ก — ข้อมูลเล็กลง) */
-export function roadsQuery({ south, west, north, east }: Area): string {
-  const box = [south, west, north, east].map((n) => n.toFixed(6)).join(",");
-  return `[out:json][timeout:25];way["highway"~"^(${DRIVABLE})$"](${box});out body;>;out skel qt;`;
+/** คำสั่ง Overpass: ถนนในพื้นที่ (node ส่งมาแค่พิกัด ไม่เอาแท็ก — ข้อมูลเล็กลง) */
+export function roadsQuery({ south, west, north, east, detailedAround }: Area): string {
+  const degrees = (...values: number[]) => values.map((n) => n.toFixed(6)).join(",");
+  const ways = (types: string, where: string) => `way["highway"~"^(${types})$"](${where});`;
+  const box = degrees(south, west, north, east);
+  const roads = detailedAround
+    ? [
+        ways(MAIN_ROADS, box),
+        ...detailedAround.map(({ lat, lng }) => ways(ALL_ROADS, `around:${DETAIL_RADIUS_M},${degrees(lat, lng)}`)),
+      ]
+    : [ways(ALL_ROADS, box)];
+  return `[out:json][timeout:60];(${roads.join("")});out body;>;out skel qt;`;
 }
 
 export function buildGraph({ elements }: OverpassData): Graph {

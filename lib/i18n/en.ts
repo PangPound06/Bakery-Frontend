@@ -941,7 +941,8 @@ export const EN: Record<string, string> = {
 
   // ── ระบบติดตามการจัดส่ง (lib/delivery) ──
   "A* (คำนวณเองจากข้อมูลถนน OpenStreetMap)": "A* (our own, on OpenStreetMap road data)",
-  "OpenRouteService": "OpenRouteService",
+  "A* (เน้นระยะสั้น)": "A* (shortest)",
+  "OSRM (เน้นเวลา)": "OSRM (fastest)",
   "{distance} · ประมาณ {minutes} นาที": "{distance} · about {minutes} min",
   "{distance} · เปิดดู {nodes} จุด": "{distance} · {nodes} nodes explored",
   "{n} กม.": "{n} km",
@@ -975,7 +976,7 @@ export const EN: Record<string, string> = {
   "ใช้เส้นทางจาก": "Route from",
   "ไม่พบการจัดส่งของคำสั่งซื้อนี้": "No delivery found for this order",
   "ไม่มีข้อมูล": "No data",
-  "ไม่ได้คำนวณ (ไกลเกิน 15 กม. หรือดึงข้อมูลถนนไม่ได้)": "Not calculated (over 15 km or road data unavailable)",
+  "ไม่ได้คำนวณ (ไกลเกิน 35 กม. หรือดึงข้อมูลถนนไม่ได้)": "Not calculated (over 35 km or road data unavailable)",
   "ไรเดอร์": "Rider",
   "ไรเดอร์กำลังไปส่ง": "The rider is on the way",
   "📍 ใช้ตำแหน่งปัจจุบัน": "📍 Use my current location",

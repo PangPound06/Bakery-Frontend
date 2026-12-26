@@ -8,7 +8,7 @@ import { OFF_ROUTE_M, progressOn } from "./road";
 
 /** ข้อมูลถนน (Overpass API ฟรี ไม่ต้องมี key) — เปลี่ยน/ปิดได้ที่ env ใน Vercel ("off" = ปิด) */
 const ENDPOINT = process.env.NEXT_PUBLIC_OVERPASS_URL || "https://overpass-api.de/api/interpreter";
-const TIMEOUT_MS = 60_000;
+const TIMEOUT_MS = 90_000;
 /** เว้นระหว่างการคำนวณของออเดอร์เดียวกัน */
 const RETRY_MS = 30_000;
 /** ไม่สำเร็จติดกันเท่านี้ = หยุดลองเอง (กดลองใหม่ได้) — ไม่ยิงบริการฟรีซ้ำไม่รู้จบ */

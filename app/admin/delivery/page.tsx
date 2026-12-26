@@ -230,7 +230,7 @@ function JobCard({ job, busy, astar, onRetryAstar, onStart, onDone }: JobCardPro
   );
 }
 
-/** ผลเทียบเส้นทาง A* / OpenRouteService ของออเดอร์นี้ (คำนวณเองอัตโนมัติ — ใช้เส้นที่สั้นกว่า) */
+/** ผล A* ของออเดอร์นี้ (คำนวณเองอัตโนมัติ — useAstar) */
 function AstarStatus({ job, state, onRetry }: { job: Delivery; state: AstarState; onRetry: () => void }) {
   if (state === "working")
     return (
@@ -254,7 +254,6 @@ function AstarStatus({ job, state, onRetry }: { job: Delivery; state: AstarState
   return (
     <p className="m-0 text-xs text-gray-500">
       A* {formatDistance(job.astarMeters)} · เปิดดู {(job.astarNodes ?? 0).toLocaleString()} จุด
-      {job.orsMeters !== null && ` · OpenRouteService ${formatDistance(job.orsMeters)}`}
     </p>
   );
 }

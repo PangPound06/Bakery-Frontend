@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { ButtonLink, Skeleton, SkeletonRegion, StatusChip } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import StepBar from "@/components/notifications/StepBar";
 import { DELIVERED, etaMinutes, formatDistance, SHIPPING, type Delivery } from "@/lib/delivery";
+import { fetchRoad, type Road } from "@/lib/delivery/road";
 import { useRoadRoute, type RoadRoute } from "@/lib/delivery/useRoadRoute";
 import { useTracking } from "@/lib/delivery/useTracking";
 import { timeAgo } from "@/lib/notifications/time";
@@ -27,7 +29,6 @@ const STEP_OF: Record<string, number> = { confirmed: 2, preparing: 3, [SHIPPING]
 
 const SOURCE_LABEL: Record<string, string> = {
   astar: "A* (คำนวณเองจากข้อมูลถนน OpenStreetMap)",
-  ors: "OpenRouteService",
   osrm: "OSRM (เส้นทางตามถนนจาก OpenStreetMap)",
   straight: "เส้นตรง (ยังหาเส้นทางบนถนนไม่ได้)",
 };
@@ -141,29 +142,44 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
   );
 }
 
-/** ส่วนเปรียบเทียบอัลกอริทึม: เส้นทางที่ใช้ + ผล A* ของเราเทียบกับ OpenRouteService */
+/** เส้นทางที่ใช้ + ผล A* ของเราเทียบกับ OSRM (ถาม OSRM ตอนกดเปิดเท่านั้น — บริการฟรีจำกัดจำนวนครั้ง) */
 function RouteCompare({ delivery: d, route }: { delivery: Delivery; route: RoadRoute }) {
-  const orsMinutes = etaMinutes(d.orsSeconds);
+  const [osrm, setOsrm] = useState<Road | null>();
+
+  const compare = async () => {
+    if (osrm || !d.origin || !d.destination) return;
+    setOsrm(undefined);
+    setOsrm(await fetchRoad(d.origin, d.destination));
+  };
+
   return (
-    <details className="rounded-[24px] border border-line bg-white p-5 text-sm">
+    <details
+      onToggle={(e) => e.currentTarget.open && void compare()}
+      className="rounded-[24px] border border-line bg-white p-5 text-sm"
+    >
       <summary className="cursor-pointer font-semibold">{t("เส้นทางนี้คำนวณอย่างไร")}</summary>
       <div className="mt-3 flex flex-col gap-2">
         <Row label={t("ใช้เส้นทางจาก")} value={t(SOURCE_LABEL[route.source ?? "straight"])} />
         <Row label={t("ระยะทางทั้งหมด")} value={formatDistance(route.totalMeters)} />
         <Row
-          label="A*"
+          label={t("A* (เน้นระยะสั้น)")}
           value={
             d.astarMeters === null
-              ? t("ไม่ได้คำนวณ (ไกลเกิน 15 กม. หรือดึงข้อมูลถนนไม่ได้)")
+              ? t("ไม่ได้คำนวณ (ไกลเกิน 35 กม. หรือดึงข้อมูลถนนไม่ได้)")
               : t("{distance} · เปิดดู {nodes} จุด", { distance: formatDistance(d.astarMeters), nodes: d.astarNodes ?? 0 })
           }
         />
         <Row
-          label="OpenRouteService"
+          label={t("OSRM (เน้นเวลา)")}
           value={
-            d.orsMeters === null
-              ? t("ไม่มีข้อมูล")
-              : t("{distance} · ประมาณ {minutes} นาที", { distance: formatDistance(d.orsMeters), minutes: orsMinutes ?? 0 })
+            osrm
+              ? t("{distance} · ประมาณ {minutes} นาที", {
+                  distance: formatDistance(osrm.meters),
+                  minutes: etaMinutes(osrm.seconds) ?? 0,
+                })
+              : osrm === null || !d.origin || !d.destination
+                ? t("ไม่มีข้อมูล")
+                : t("กำลังโหลด...")
           }
         />
       </div>
