@@ -104,20 +104,6 @@ export async function fetchDeliveryQuote(pin: LatLng): Promise<DeliveryQuote> {
   return res.json();
 }
 
-/** ที่อยู่ภาษาไทยของหมุด — null = หาไม่ได้ ให้ลูกค้าพิมพ์เอง */
-export async function fetchPinAddress(pin: LatLng): Promise<string | null> {
-  try {
-    const res = await fetch(`${API}/api/checkout/pin-address`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeaders() },
-      body: JSON.stringify(pin),
-    });
-    return res.ok ? ((await res.json()).address ?? null) : null;
-  } catch {
-    return null;
-  }
-}
-
 // ─── เบอร์โทร (ต้องตรงกับ ReceiveDetailsService: ตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0) ───
 
 export interface PhoneCheck {

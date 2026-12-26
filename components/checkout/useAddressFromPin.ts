@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { fetchPinAddress } from "@/lib/checkout";
 import type { LatLng } from "@/lib/delivery";
+import { addressAt } from "@/lib/geocode";
 
 type Fill =
   | { state: "idle" }
@@ -30,7 +30,7 @@ export function useAddressFromPin(address: string, setAddress: (next: (current: 
     const previous = autoFilled ? fill.previous : address;
     const id = ++request.current;
     setFill({ state: "loading" });
-    const found = await fetchPinAddress(pin);
+    const found = await addressAt(pin);
     if (id !== request.current) return; // ขยับหมุดใหม่ หรือลูกค้าพิมพ์เองระหว่างรอ
     if (!found) return setFill({ state: "failed" });
     setAddress(() => found);
