@@ -1,4 +1,5 @@
 import type { LatLng } from "@/lib/delivery";
+import { createRequestQueue } from "@/lib/requestQueue";
 
 /**
  * พิกัด → ที่อยู่ภาษาไทย จาก Nominatim ของ OpenStreetMap (ฟรี ไม่ต้องมี key)
@@ -11,7 +12,6 @@ import type { LatLng } from "@/lib/delivery";
  * ส่งแค่พิกัดที่ปัดแล้ว (~11 เมตร) ไม่มีชื่อ เบอร์ หรืออีเมล
  */
 const ENDPOINT = process.env.NEXT_PUBLIC_GEOCODE_URL || "https://nominatim.openstreetmap.org/reverse";
-const INTERVAL_MS = 1_100;
 const TIMEOUT_MS = 8_000;
 
 interface NominatimResult {
@@ -23,13 +23,7 @@ interface NominatimResult {
 }
 
 const known = new Map<string, string>();
-let nextSlot = 0;
-
-const waitForTurn = () => {
-  const wait = Math.max(0, nextSlot - Date.now());
-  nextSlot = Date.now() + wait + INTERVAL_MS;
-  return new Promise((resolve) => setTimeout(resolve, wait));
-};
+const waitForTurn = createRequestQueue();
 
 /** "ถนนฉลองกรุง แขวงลำปลาทิว เขตลาดกระบัง กรุงเทพมหานคร 10520" */
 const toAddress = ({ name, display_name, address }: NominatimResult): string | null => {

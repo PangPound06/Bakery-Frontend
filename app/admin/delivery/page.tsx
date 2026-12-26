@@ -15,6 +15,7 @@ import {
   startDelivery,
   type Delivery,
 } from "@/lib/delivery";
+import { useRoadRoute } from "@/lib/delivery/useRoadRoute";
 import { useRiderBroadcast, type BroadcastState } from "@/lib/delivery/useRiderBroadcast";
 import { useRequireAdmin } from "@/lib/useRequireAdmin";
 
@@ -140,7 +141,8 @@ function JobCard({ job, busy, onStart, onDone }: { job: Delivery; busy: boolean;
   const navigateUrl = job.destination
     ? `https://www.google.com/maps/dir/?api=1&destination=${job.destination.lat},${job.destination.lng}`
     : null;
-  const minutes = etaMinutes(job.etaSeconds);
+  const route = useRoadRoute(job);
+  const minutes = etaMinutes(route.etaSeconds);
 
   return (
     <li className="flex flex-col gap-4 bg-white rounded-2xl shadow-md p-5">
@@ -163,11 +165,11 @@ function JobCard({ job, busy, onStart, onDone }: { job: Delivery; busy: boolean;
       {shipping && (
         <>
           <div className="h-[240px] overflow-hidden rounded-xl border border-amber-200">
-            <DeliveryMap origin={job.origin} destination={job.destination} rider={job.rider} route={job.route} />
+            <DeliveryMap origin={job.origin} destination={job.destination} rider={job.rider} route={route} />
           </div>
-          {job.remainingMeters !== null && (
+          {route.remainingMeters !== null && (
             <p className="m-0 text-sm text-gray-600">
-              เหลือ {formatDistance(job.remainingMeters)}
+              เหลือ {formatDistance(route.remainingMeters)}
               {minutes !== null && ` · ประมาณ ${minutes} นาที`}
             </p>
           )}

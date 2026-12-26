@@ -165,7 +165,7 @@ export default function PrivacyPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-brick mt-1">•</span>
-                  <span>{t("เพื่อแปลงหมุดจัดส่งเป็นที่อยู่ เราส่งเฉพาะพิกัดโดยประมาณให้ OpenStreetMap โดยไม่มีชื่อ เบอร์โทร หรืออีเมลของท่าน")}</span>
+                  <span>{t("เพื่อแปลงหมุดจัดส่งเป็นที่อยู่และแสดงเส้นทางจัดส่ง เราส่งเฉพาะพิกัดให้ผู้ให้บริการแผนที่ (OpenStreetMap / FOSSGIS) โดยไม่มีชื่อ เบอร์โทร หรืออีเมลของท่าน")}</span>
                 </li>
               </ul>
             </section>

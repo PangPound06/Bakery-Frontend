@@ -6,6 +6,7 @@ import { ButtonLink, Skeleton, SkeletonRegion, StatusChip } from "@/components/d
 import PageHeader from "@/components/layout/PageHeader";
 import StepBar from "@/components/notifications/StepBar";
 import { DELIVERED, etaMinutes, formatDistance, SHIPPING, type Delivery } from "@/lib/delivery";
+import { useRoadRoute, type RoadRoute } from "@/lib/delivery/useRoadRoute";
 import { useTracking } from "@/lib/delivery/useTracking";
 import { timeAgo } from "@/lib/notifications/time";
 import { MapLockToggle, useMapTouchLock } from "@/components/delivery/MapTouchLock";
@@ -27,6 +28,7 @@ const STEP_OF: Record<string, number> = { confirmed: 2, preparing: 3, [SHIPPING]
 const SOURCE_LABEL: Record<string, string> = {
   astar: "A* (คำนวณเองจากข้อมูลถนน OpenStreetMap)",
   ors: "OpenRouteService",
+  osrm: "OSRM (เส้นทางตามถนนจาก OpenStreetMap)",
   straight: "เส้นตรง (ยังหาเส้นทางบนถนนไม่ได้)",
 };
 
@@ -59,7 +61,8 @@ export default function TrackDeliveryPage() {
 function Tracking({ delivery: d }: { delivery: Delivery }) {
   const shipping = d.orderStatus === SHIPPING;
   const delivered = d.orderStatus === DELIVERED;
-  const minutes = etaMinutes(d.etaSeconds);
+  const route = useRoadRoute(d);
+  const minutes = etaMinutes(route.etaSeconds);
   const step = STEP_OF[d.orderStatus] ?? 1;
   const lock = useMapTouchLock();
   const riderStale = shipping && isStale(d.riderUpdatedAt);
@@ -72,7 +75,7 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
             origin={d.origin}
             destination={d.destination}
             rider={d.rider}
-            route={d.route}
+            route={route}
             dragLocked={lock.locked}
             wheelZoom={false}
           />
@@ -101,7 +104,7 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
           {shipping && d.destination && (
             <dl className="m-0 grid grid-cols-2 gap-3">
               <Stat label={t("ถึงในอีกประมาณ")} value={minutes === null ? "–" : t("{n} นาที", { n: minutes })} />
-              <Stat label={t("ระยะทางที่เหลือ")} value={formatDistance(d.remainingMeters)} />
+              <Stat label={t("ระยะทางที่เหลือ")} value={formatDistance(route.remainingMeters)} />
             </dl>
           )}
 
@@ -132,21 +135,21 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
           )}
         </section>
 
-        {d.routeSource && <RouteCompare delivery={d} />}
+        {d.routeSource && <RouteCompare delivery={d} route={route} />}
       </div>
     </div>
   );
 }
 
 /** ส่วนเปรียบเทียบอัลกอริทึม: เส้นทางที่ใช้ + ผล A* ของเราเทียบกับ OpenRouteService */
-function RouteCompare({ delivery: d }: { delivery: Delivery }) {
+function RouteCompare({ delivery: d, route }: { delivery: Delivery; route: RoadRoute }) {
   const orsMinutes = etaMinutes(d.orsSeconds);
   return (
     <details className="rounded-[24px] border border-line bg-white p-5 text-sm">
       <summary className="cursor-pointer font-semibold">{t("เส้นทางนี้คำนวณอย่างไร")}</summary>
       <div className="mt-3 flex flex-col gap-2">
-        <Row label={t("ใช้เส้นทางจาก")} value={t(SOURCE_LABEL[d.routeSource ?? "straight"])} />
-        <Row label={t("ระยะทางทั้งหมด")} value={formatDistance(d.routeMeters)} />
+        <Row label={t("ใช้เส้นทางจาก")} value={t(SOURCE_LABEL[route.source ?? "straight"])} />
+        <Row label={t("ระยะทางทั้งหมด")} value={formatDistance(route.totalMeters)} />
         <Row
           label="A*"
           value={
