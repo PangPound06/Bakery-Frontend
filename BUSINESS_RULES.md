@@ -189,8 +189,10 @@
   **server ดึงข้อมูลถนนไม่ได้ (บน Render มักเป็นแบบนี้) → A\* คำนวณในเครื่องไรเดอร์แทนโดยอัตโนมัติ** (`my-app/lib/delivery/astar.ts` + web worker) ทุกออเดอร์ที่กำลังส่งในหน้า Delivery (Rider) ไม่ต้องกดปุ่ม · ส่งผลมาเก็บที่ `POST /api/admin/delivery/{id}/route` — server ตรวจว่าเส้นเริ่มที่สาขา (หรือที่ไรเดอร์) จบที่หมุดลูกค้า และคิดระยะเอง ไม่รับระยะจากหน้าเว็บ
   **ไรเดอร์ออกนอกเส้นทางเกิน 200 ม. → เครื่องไรเดอร์คำนวณ A\* ใหม่จากจุดที่อยู่** แล้วเก็บแทนเส้นเดิม (ระยะและผล A\* ที่วางแผนครั้งแรกคงเดิม) ลูกค้าเห็นเส้นใหม่เอง — หน้าลูกค้าดึงข้อมูลทุก 5 วินาที ไรเดอร์ส่งตำแหน่งทุก 5 วินาที
   A\* ฝั่งเว็บกับ `AStarRouter.java` ต้องได้ผลเหมือนกันในระยะไม่เกิน 15 กม. แก้ที่ไหนต้องแก้ทั้งคู่ · เปลี่ยนแหล่งข้อมูลถนน/ปิดได้ที่ env `NEXT_PUBLIC_OVERPASS_URL` ใน Vercel (`off` = ปิด)
-  **สำรอง: ระหว่างที่ยังไม่มีผล A\* → หน้าเว็บหาเส้นทางตามถนนเอง** จาก OSRM ของ FOSSGIS (`my-app/lib/delivery/useRoadRoute.ts`) แล้วคิดระยะที่เหลือ/เวลาถึงจากเส้นนั้น · ไรเดอร์ห่างจากเส้นเกิน 200 ม. → หาเส้นใหม่จากจุดที่อยู่ · หาไม่ได้จริงๆ จึงแสดงเส้นตรงเป็น**เส้นประ**
+  **สำรอง: ระหว่างที่ยังไม่มีผล A\* → หน้าเว็บหาเส้นทางตามถนนเอง** จาก OSRM ของ FOSSGIS (`my-app/lib/delivery/useRoadRoute.ts`) แล้วคิดระยะที่เหลือจากเส้นนั้น · ไรเดอร์ห่างจากเส้นเกิน 200 ม. → หาเส้นใหม่จากจุดที่อยู่ · หาไม่ได้จริงๆ จึงแสดงเส้นตรงเป็น**เส้นประ**
   เงื่อนไขของ FOSSGIS: ไม่เกิน 1 ครั้ง/วินาที ห้ามใช้หนัก (จำผล ไม่ถามซ้ำทุกครั้งที่ GPS ขยับ) และห้ามเอาเครดิตบนแผนที่ออก — เปลี่ยน/ปิดได้ที่ env `NEXT_PUBLIC_ROUTING_URL` ใน Vercel (`off` = ปิด)
+  **เวลาถึง = ระยะที่เหลือ ÷ ความเร็วเฉลี่ยจากการส่งจริง** (`service/RiderSpeed`: ระยะรวม ÷ เวลารวมจากกด "เริ่มจัดส่ง" ถึง "ส่งสำเร็จ" ของเที่ยวที่มีเส้นทาง A\* ใน 7 วันล่าสุด · ไม่นับเที่ยวที่ช้ากว่า 5 หรือเร็วกว่า 60 กม./ชม. · คิดใหม่ทุก 10 นาที) — ยังไม่ถึง 5 เที่ยวใช้ค่าประมาณ 25 กม./ชม.
+  ใช้ความเร็วเดียวกันทั้งเส้น A\* และ OSRM (ห้ามใช้เวลาของ OSRM เป็นเวลาถึง — คิดแบบรถยนต์ เวลาจะกระโดดตอนเปลี่ยนเส้น)
   กล่อง "เส้นทางนี้คำนวณอย่างไร" ในหน้าติดตามเทียบ A\* (ระยะ, จำนวน node ที่เปิด) กับ OSRM (ระยะ, เวลา — หาเส้นที่เร็วที่สุด) · ถาม OSRM ตอนลูกค้ากดเปิดกล่องเท่านั้น ไม่เก็บลงฐานข้อมูล
   ไม่ใช้ OpenRouteService แล้ว — คอลัมน์ `ors_distance_m`, `ors_duration_s` ใน `tb_delivery_tracking` ไม่มีโค้ดใช้
 - ลูกค้าเห็นการจัดส่งได้เฉพาะ order ของตัวเอง (ของคนอื่นตอบ 404 เหมือนไม่มี) · endpoint ของไรเดอร์อยู่ใต้ `/api/admin/**`
@@ -198,7 +200,7 @@
 - การจองโต๊ะที่จบแล้ว (เสร็จสิ้น/ยกเลิก) แอดมินลบทั้งหมดได้ในครั้งเดียว (`DELETE /api/reservations/admin/finished`) — ที่รอยืนยัน/ยืนยันแล้วไม่ถูกแตะ
   และระบบลบให้อัตโนมัติเมื่อจบแล้วเกิน 24 ชั่วโมง (นับจากเวลาที่เปลี่ยนสถานะ `updatedAt` · `service/FinishedRecordsCleaner`) · การแจ้งเตือนที่ส่งไปแล้วไม่ถูกลบตาม (ลบตามรอบของข้อ 10)
 
-**test:** `AStarRouterTest`, `RoutePlannerTest`, `RouteProgressTest`, `RouteSourcesParseTest`, `DeliveryServiceTest`, `DeliveryControllerTest`, `DeliveryTrackingCleanerTest`, `ReceiveDetailsServiceTest` (หมุดปลายทาง), `TableReservationControllerTest` (ลบการจองที่จบแล้ว), `FinishedRecordsCleanerTest` (ลบอัตโนมัติ 24 ชม.), `OrderServiceTest` (แบ่งหน้าที่ Manage Orders / Delivery)
+**test:** `AStarRouterTest`, `RoutePlannerTest`, `RouteProgressTest`, `RiderSpeedTest`, `RouteSourcesParseTest`, `DeliveryServiceTest`, `DeliveryControllerTest`, `DeliveryTrackingCleanerTest`, `ReceiveDetailsServiceTest` (หมุดปลายทาง), `TableReservationControllerTest` (ลบการจองที่จบแล้ว), `FinishedRecordsCleanerTest` (ลบอัตโนมัติ 24 ชม.), `OrderServiceTest` (แบ่งหน้าที่ Manage Orders / Delivery)
 
 ---
 

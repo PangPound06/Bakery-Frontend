@@ -29,6 +29,10 @@ export interface Delivery {
   routeMeters: number | null;
   remainingMeters: number | null;
   etaSeconds: number | null;
+  /** ความเร็วที่ใช้คิดเวลาถึง (เมตร/วินาที) */
+  speedMps: number | null;
+  /** true = เฉลี่ยจากการส่งจริงของร้าน, false = ค่าประมาณ */
+  speedMeasured: boolean | null;
   astarMeters: number | null;
   astarNodes: number | null;
   startedAt: string | null;

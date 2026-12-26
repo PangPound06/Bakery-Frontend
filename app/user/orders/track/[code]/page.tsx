@@ -182,6 +182,17 @@ function RouteCompare({ delivery: d, route }: { delivery: Delivery; route: RoadR
                 : t("กำลังโหลด...")
           }
         />
+        {!!d.speedMps && (
+          <Row
+            label={t("เวลาถึงคิดจาก")}
+            value={t(
+              d.speedMeasured
+                ? "ความเร็วเฉลี่ยจากการส่งจริง 7 วันล่าสุด {speed} กม./ชม."
+                : "ความเร็วโดยประมาณ {speed} กม./ชม. (ข้อมูลการส่งจริงยังไม่พอ)",
+              { speed: Math.round(d.speedMps * 3.6) },
+            )}
+          />
+        )}
       </div>
     </details>
   );

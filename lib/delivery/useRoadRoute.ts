@@ -6,7 +6,7 @@ import { fetchRoad, lengthOf, OFF_ROUTE_M, progressOn, type Path, type Road } fr
 
 /** ถามเส้นทางถี่สุดเท่านี้ (หาไม่ได้ก็รอเท่านี้ก่อนลองใหม่) */
 const RETRY_MS = 30_000;
-/** 25 กม./ชม. — ใช้เมื่อไม่มีเวลาจาก OSRM (ตรงกับ RouteProgress ของ backend) */
+/** 25 กม./ชม. — ใช้เมื่อ backend ไม่ได้ส่งความเร็วมา (ตรงกับ RiderSpeed ของ backend) */
 const DEFAULT_SPEED_MPS = 25_000 / 3600;
 
 export interface RoadRoute {
@@ -78,9 +78,7 @@ export function useRoadRoute(d: Delivery): RoadRoute {
   const detour = strayed && rider && reroute ? progressOn(reroute.path, rider) : null;
   const current = detour ?? onFull;
   const ahead = current?.ahead ?? full;
-  const road = detour ? reroute : base;
   const remainingMeters = lengthOf(ahead) + (current?.offBy ?? 0);
-  const speed = road?.seconds ? road.meters / road.seconds : DEFAULT_SPEED_MPS;
 
   return {
     full,
@@ -89,6 +87,6 @@ export function useRoadRoute(d: Delivery): RoadRoute {
     source: base ? "osrm" : d.routeSource,
     totalMeters: base?.meters ?? d.routeMeters,
     remainingMeters,
-    etaSeconds: remainingMeters / speed,
+    etaSeconds: remainingMeters / (d.speedMps ?? DEFAULT_SPEED_MPS),
   };
 }
