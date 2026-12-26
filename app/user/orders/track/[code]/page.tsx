@@ -17,7 +17,7 @@ const DeliveryMap = dynamic(() => import("@/components/delivery/DeliveryMap"), {
   loading: () => <Skeleton className="size-full rounded-none" />,
 });
 
-/** ตำแหน่งไรเดอร์เก่ากว่านี้ระหว่างกำลังส่ง = อาจไม่ใช่ตำแหน่งจริงแล้ว (ไรเดอร์ส่ง GPS ทุก 10 วินาที) */
+/** ตำแหน่งไรเดอร์เก่ากว่านี้ระหว่างกำลังส่ง = อาจไม่ใช่ตำแหน่งจริงแล้ว (ไรเดอร์ส่ง GPS ทุก 5 วินาที) */
 const RIDER_STALE_MS = 10 * 60_000;
 const isStale = (iso: string | null) => iso !== null && Date.now() - new Date(iso).getTime() > RIDER_STALE_MS;
 
@@ -34,7 +34,7 @@ const SOURCE_LABEL: Record<string, string> = {
 
 /**
  * ติดตามการจัดส่ง — เข้าจากปุ่ม "ติดตามการจัดส่ง" ในหน้าออเดอร์ หรือการแจ้งเตือน "กำลังจัดส่ง"
- * แผนที่ซ้าย/บน · สถานะ เวลาถึงโดยประมาณ ระยะที่เหลือ ขวา/ล่าง · อัปเดตเองทุก 10 วินาที
+ * แผนที่ซ้าย/บน · สถานะ เวลาถึงโดยประมาณ ระยะที่เหลือ ขวา/ล่าง · อัปเดตเองทุก 5 วินาที
  */
 export default function TrackDeliveryPage() {
   const code = decodeURIComponent(String(useParams().code ?? ""));
@@ -183,7 +183,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <p className="m-0 flex gap-3">
-      <span className="w-28 flex-none text-muted">{label}</span>
+      <span className="w-36 flex-none text-muted">{label}</span>
       <span className="min-w-0 break-words">{value}</span>
     </p>
   );

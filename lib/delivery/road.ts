@@ -54,6 +54,9 @@ export async function fetchRoad(from: LatLng, to: LatLng): Promise<Road | null> 
   }
 }
 
+/** ไรเดอร์ห่างจากเส้นเกินนี้ (เมตร) = ใช้ทางอื่นแล้ว ต้องหาเส้นใหม่จากจุดที่อยู่ */
+export const OFF_ROUTE_M = 200;
+
 const METERS_PER_DEGREE = 111_320;
 
 /** ระยะบนระนาบ (เมตร) — ระยะระดับเมืองคลาดเคลื่อนน้อยมาก */

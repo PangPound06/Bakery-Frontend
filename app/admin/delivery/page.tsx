@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
 import BranchFilter from "@/components/admin/branch/BranchFilter";
 import { branchNameOf, useBranchScope, type BranchValue } from "@/components/admin/branch/useBranchScope";
@@ -15,7 +15,7 @@ import {
   startDelivery,
   type Delivery,
 } from "@/lib/delivery";
-import { needsAstar, useAstar, type AstarState } from "@/lib/delivery/useAstar";
+import { useAstar, type AstarState } from "@/lib/delivery/useAstar";
 import { useRoadRoute } from "@/lib/delivery/useRoadRoute";
 import { useRiderBroadcast, type BroadcastState } from "@/lib/delivery/useRiderBroadcast";
 import { useRequireAdmin } from "@/lib/useRequireAdmin";
@@ -25,8 +25,8 @@ const DeliveryMap = dynamic(() => import("@/components/delivery/DeliveryMap"), {
   loading: () => <div className="size-full animate-pulse bg-amber-100" />,
 });
 
-/** รายการงานโหลดใหม่ทุกเท่านี้ (มีออเดอร์ใหม่พร้อมส่ง) */
-const JOBS_POLL_MS = 30_000;
+/** รายการงานโหลดใหม่ทุกเท่านี้ (ออเดอร์ใหม่ + ตรวจว่าไรเดอร์ยังอยู่บนเส้นทาง) */
+const JOBS_POLL_MS = 10_000;
 
 type Action = typeof startDelivery;
 
@@ -58,11 +58,11 @@ export default function AdminDeliveryPage() {
     };
   }, [reloadKey, branch]);
 
-  const reload = () => setReloadKey((k) => k + 1);
-  const shipping = (jobs ?? []).filter((j) => j.orderStatus === SHIPPING);
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+  const shipping = useMemo(() => (jobs ?? []).filter((j) => j.orderStatus === SHIPPING), [jobs]);
   const broadcast = useRiderBroadcast(shipping.map((j) => j.orderId));
 
-  const astar = useAstar(reload);
+  const astar = useAstar(shipping, reload);
 
   const run = async (job: Delivery, action: Action) => {
     setBusyId(job.orderId);
@@ -70,13 +70,6 @@ export default function AdminDeliveryPage() {
     setBusyId(null);
     if (!ok) void Swal.fire({ icon: "error", title: "ทำรายการไม่สำเร็จ", text: errorOf(data, "กรุณาลองใหม่") });
     reload();
-    return ok ? (data.delivery as Delivery) : null;
-  };
-
-  /** เริ่มส่งแล้วหา A* ในเครื่องนี้ต่อ ถ้า server หาเองไม่ได้ */
-  const start = async (job: Delivery) => {
-    const started = await run(job, startDelivery);
-    if (started) void astar.compute(started);
   };
 
   const confirmDelivered = async (job: Delivery) => {
@@ -135,9 +128,9 @@ export default function AdminDeliveryPage() {
                 key={job.orderId}
                 job={job}
                 busy={busyId === job.orderId}
-                astar={astar.stateOf(job.orderId)}
-                onAstar={() => astar.compute(job)}
-                onStart={() => start(job)}
+                astar={astar.stateOf(job)}
+                onRetryAstar={() => astar.retry(job)}
+                onStart={() => run(job, startDelivery)}
                 onDone={() => confirmDelivered(job)}
               />
             ))}
@@ -152,12 +145,12 @@ interface JobCardProps {
   job: Delivery;
   busy: boolean;
   astar: AstarState;
-  onAstar: () => void;
+  onRetryAstar: () => void;
   onStart: () => void;
   onDone: () => void;
 }
 
-function JobCard({ job, busy, astar, onAstar, onStart, onDone }: JobCardProps) {
+function JobCard({ job, busy, astar, onRetryAstar, onStart, onDone }: JobCardProps) {
   const shipping = job.orderStatus === SHIPPING;
   const navigateUrl = job.destination
     ? `https://www.google.com/maps/dir/?api=1&destination=${job.destination.lat},${job.destination.lng}`
@@ -194,7 +187,7 @@ function JobCard({ job, busy, astar, onAstar, onStart, onDone }: JobCardProps) {
               {minutes !== null && ` · ประมาณ ${minutes} นาที`}
             </p>
           )}
-          <AstarStatus job={job} state={astar} onCompute={onAstar} />
+          <AstarStatus job={job} state={astar} onRetry={onRetryAstar} />
         </>
       )}
 
@@ -237,31 +230,32 @@ function JobCard({ job, busy, astar, onAstar, onStart, onDone }: JobCardProps) {
   );
 }
 
-/** ผล A* ของออเดอร์นี้ หรือปุ่มให้คำนวณในเครื่องนี้ */
-function AstarStatus({ job, state, onCompute }: { job: Delivery; state: AstarState; onCompute: () => void }) {
-  if (job.routeSource === "astar")
-    return (
-      <p className="m-0 text-xs text-gray-500">
-        เส้นทาง A* {formatDistance(job.astarMeters)} · เปิดดู {(job.astarNodes ?? 0).toLocaleString()} จุด
-      </p>
-    );
+/** ผลเทียบเส้นทาง A* / OpenRouteService ของออเดอร์นี้ (คำนวณเองอัตโนมัติ — ใช้เส้นที่สั้นกว่า) */
+function AstarStatus({ job, state, onRetry }: { job: Delivery; state: AstarState; onRetry: () => void }) {
   if (state === "working")
     return (
       <p role="status" className="m-0 text-xs text-gray-500 animate-pulse">
-        กำลังโหลดข้อมูลถนนและคำนวณ A*… ส่งของต่อได้เลย
+        กำลังคำนวณเส้นทางที่สั้นที่สุด (A*)… ส่งของต่อได้เลย
       </p>
     );
-  if (!needsAstar(job)) return null;
+  if (state === "failed")
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+        <span>คำนวณ A* ไม่สำเร็จ ใช้เส้นทางสำรองแทน</span>
+        <button
+          onClick={onRetry}
+          className="min-h-11 rounded-lg border border-amber-300 px-3 font-medium text-amber-700 transition-colors hover:bg-amber-50"
+        >
+          ลองใหม่
+        </button>
+      </div>
+    );
+  if (job.astarMeters === null) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-      {state === "failed" && <span>คำนวณ A* ไม่สำเร็จ ใช้เส้นทาง OSRM แทน</span>}
-      <button
-        onClick={onCompute}
-        className="min-h-11 rounded-lg border border-amber-300 px-3 font-medium text-amber-700 transition-colors hover:bg-amber-50"
-      >
-        {state === "failed" ? "ลองใหม่" : "คำนวณ A*"}
-      </button>
-    </div>
+    <p className="m-0 text-xs text-gray-500">
+      A* {formatDistance(job.astarMeters)} · เปิดดู {(job.astarNodes ?? 0).toLocaleString()} จุด
+      {job.orsMeters !== null && ` · OpenRouteService ${formatDistance(job.orsMeters)}`}
+    </p>
   );
 }
 

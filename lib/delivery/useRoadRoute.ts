@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SHIPPING, type Delivery, type LatLng } from "./index";
-import { fetchRoad, lengthOf, progressOn, type Path, type Road } from "./road";
+import { fetchRoad, lengthOf, OFF_ROUTE_M, progressOn, type Path, type Road } from "./road";
 
-/** ไรเดอร์ห่างจากเส้นเกินนี้ (เมตร) = ใช้ทางอื่นแล้ว หาเส้นทางใหม่จากจุดที่อยู่ */
-const OFF_ROUTE_M = 200;
 /** ถามเส้นทางถี่สุดเท่านี้ (หาไม่ได้ก็รอเท่านี้ก่อนลองใหม่) */
 const RETRY_MS = 30_000;
 /** 25 กม./ชม. — ใช้เมื่อไม่มีเวลาจากผู้ให้บริการเส้นทาง (ตรงกับ RouteProgress ของ backend) */
@@ -49,7 +47,8 @@ function useRoad(from: LatLng | null, to: LatLng | null, version: unknown): Road
  * เส้นทางที่แสดงบนแผนที่ติดตาม (BUSINESS_RULES.md ข้อ 11)
  *
  * backend หาเส้นทางบนถนนได้ (A* / OpenRouteService) → ใช้ของ backend
- * backend ได้แค่เส้นตรง → เบราว์เซอร์ถาม OSRM เอง · ไรเดอร์ออกนอกเส้นทาง → หาเส้นใหม่จากจุดที่ไรเดอร์อยู่
+ * backend ได้แค่เส้นตรง → ใช้ OSRM ไปก่อน · ไรเดอร์ออกนอกเส้นทาง → ใช้ OSRM จากจุดที่ไรเดอร์อยู่ไปก่อน
+ * (เครื่องไรเดอร์กำลังหาเส้น A* มาแทน — useAstar)
  */
 export function useRoadRoute(d: Delivery): RoadRoute {
   const onlyStraight = d.routeSource === "straight";

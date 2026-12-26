@@ -41,8 +41,8 @@ export const SHIPPING = "shipping";
 export const DELIVERED = "delivered";
 
 /** ลูกค้าดึงข้อมูลอีกครั้งทุกเท่านี้ / ไรเดอร์ส่งตำแหน่งถี่สุดเท่านี้ */
-export const TRACK_POLL_MS = 10_000;
-export const RIDER_SEND_MS = 10_000;
+export const TRACK_POLL_MS = 5_000;
+export const RIDER_SEND_MS = 5_000;
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 

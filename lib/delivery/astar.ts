@@ -11,7 +11,7 @@ import type { Path } from "./road";
  */
 
 export interface AstarResult {
-  /** ร้าน → จุดบนถนน → บ้านลูกค้า */
+  /** ร้าน (หรือไรเดอร์) → จุดบนถนน → บ้านลูกค้า */
   path: Path;
   /** ระยะตามถนน (ไม่รวมช่วงต่อจากถนนเข้าร้าน/บ้าน) */
   meters: number;
@@ -32,7 +32,7 @@ interface Edge {
   meters: number;
 }
 
-interface Graph {
+export interface Graph {
   points: [number, number][];
   edges: Edge[][];
 }
@@ -57,19 +57,35 @@ export function haversine([lat1, lng1]: [number, number], [lat2, lng2]: [number,
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-/** คำสั่ง Overpass: ถนนในกรอบที่ครอบสองจุด (node ส่งมาแค่พิกัด ไม่เอาแท็ก — ข้อมูลเล็กลง) */
-export function roadsQuery(from: LatLng, to: LatLng): string {
+/** กรอบพื้นที่ (องศา) */
+export interface Area {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
+/** กรอบที่ครอบสองจุด + ขอบเผื่อทุกด้าน */
+export function areaAround(from: LatLng, to: LatLng): Area {
   const straight = haversine([from.lat, from.lng], [to.lat, to.lng]);
   const margin = Math.max(MIN_MARGIN_METERS, straight * MARGIN_RATIO);
   const dLat = margin / 111_320;
   const dLng = margin / (111_320 * Math.cos(radians((from.lat + to.lat) / 2)));
-  const box = [
-    Math.min(from.lat, to.lat) - dLat,
-    Math.min(from.lng, to.lng) - dLng,
-    Math.max(from.lat, to.lat) + dLat,
-    Math.max(from.lng, to.lng) + dLng,
-  ].map((n) => n.toFixed(6));
-  return `[out:json][timeout:25];way["highway"~"^(${DRIVABLE})$"](${box.join(",")});out body;>;out skel qt;`;
+  return {
+    south: Math.min(from.lat, to.lat) - dLat,
+    west: Math.min(from.lng, to.lng) - dLng,
+    north: Math.max(from.lat, to.lat) + dLat,
+    east: Math.max(from.lng, to.lng) + dLng,
+  };
+}
+
+export const contains = ({ south, west, north, east }: Area, { lat, lng }: LatLng) =>
+  lat >= south && lat <= north && lng >= west && lng <= east;
+
+/** คำสั่ง Overpass: ถนนในกรอบ (node ส่งมาแค่พิกัด ไม่เอาแท็ก — ข้อมูลเล็กลง) */
+export function roadsQuery({ south, west, north, east }: Area): string {
+  const box = [south, west, north, east].map((n) => n.toFixed(6)).join(",");
+  return `[out:json][timeout:25];way["highway"~"^(${DRIVABLE})$"](${box});out body;>;out skel qt;`;
 }
 
 export function buildGraph({ elements }: OverpassData): Graph {
@@ -187,9 +203,8 @@ export function route({ points, edges }: Graph, start: number, goal: number): As
   return null;
 }
 
-/** เส้นทางครบตั้งแต่หน้าร้านถึงหน้าบ้าน (A* เริ่ม/จบที่ถนนใกล้สุด — ต่อปลายให้) */
-export function planRoute(data: OverpassData, from: LatLng, to: LatLng): AstarResult | null {
-  const graph = buildGraph(data);
+/** เส้นทางครบตั้งแต่จุดเริ่มถึงหน้าบ้าน (A* เริ่ม/จบที่ถนนใกล้สุด — ต่อปลายให้) */
+export function planRoute(graph: Graph, from: LatLng, to: LatLng): AstarResult | null {
   const found = route(graph, nearest(graph, from), nearest(graph, to));
   return found && { ...found, path: [[from.lat, from.lng], ...found.path, [to.lat, to.lng]] };
 }

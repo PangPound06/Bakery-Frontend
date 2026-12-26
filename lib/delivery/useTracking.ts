@@ -31,12 +31,15 @@ export function useTracking(ordCode: string): TrackingState {
       }
     };
     void load();
-    const timer = setInterval(() => {
+    const refresh = () => {
       if (!finished.current && document.visibilityState === "visible") void load();
-    }, TRACK_POLL_MS);
+    };
+    const timer = setInterval(refresh, TRACK_POLL_MS);
+    document.addEventListener("visibilitychange", refresh); // กลับมาที่แท็บนี้ = เห็นข้อมูลล่าสุดทันที
     return () => {
       cancelled = true;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [ordCode]);
 
