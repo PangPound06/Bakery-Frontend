@@ -37,11 +37,12 @@ export interface Graph {
   edges: Edge[][];
 }
 
-/** ถนนสายหลักที่เชื่อมระหว่างย่าน */
-const MAIN_ROADS =
-  "motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link";
-/** ถนนทุกเส้นที่รถวิ่งได้ (ไม่เอาทางเดินเท้า/ทางจักรยาน) */
+/** ถนนสายหลักที่เชื่อมระหว่างย่าน (ไม่มีทางด่วน — ไรเดอร์ใช้มอเตอร์ไซค์) */
+const MAIN_ROADS = "trunk|primary|secondary|tertiary|trunk_link|primary_link|secondary_link|tertiary_link";
+/** ถนนทุกเส้นที่มอเตอร์ไซค์วิ่งได้ (ไม่เอาทางเดินเท้า/ทางจักรยาน) */
 const ALL_ROADS = `${MAIN_ROADS}|unclassified|residential|living_street|service`;
+/** ตัดถนนที่ติดป้ายห้ามมอเตอร์ไซค์ (เช่น ช่องทางหลักวิภาวดีฯ, สะพานพระราม 8) */
+const MOTORCYCLE_ALLOWED = '["motorcycle"!="no"]["motorroad"!="yes"]';
 
 /** ระยะเส้นตรงไกลสุดที่คำนวณ — เท่ากับระยะที่ร้านรับส่ง (BUSINESS_RULES.md ข้อ 11) */
 export const MAX_ASTAR_METERS = 35_000;
@@ -105,7 +106,7 @@ export const covers = ({ south, west, north, east, detailedAround }: Area, { lat
 /** คำสั่ง Overpass: ถนนในพื้นที่ (node ส่งมาแค่พิกัด ไม่เอาแท็ก — ข้อมูลเล็กลง) */
 export function roadsQuery({ south, west, north, east, detailedAround }: Area): string {
   const degrees = (...values: number[]) => values.map((n) => n.toFixed(6)).join(",");
-  const ways = (types: string, where: string) => `way["highway"~"^(${types})$"](${where});`;
+  const ways = (types: string, where: string) => `way["highway"~"^(${types})$"]${MOTORCYCLE_ALLOWED}(${where});`;
   const box = degrees(south, west, north, east);
   const roads = detailedAround
     ? [
