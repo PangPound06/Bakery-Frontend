@@ -53,7 +53,8 @@ function useRoad(from: LatLng | null, to: LatLng | null, version: unknown): Road
  */
 export function useRoadRoute(d: Delivery): RoadRoute {
   const onlyStraight = d.routeSource === "straight";
-  const base = useRoad(onlyStraight ? d.origin : null, d.destination, d);
+  const osrm = useRoad(onlyStraight ? d.origin : null, d.destination, d);
+  const base = onlyStraight ? osrm : null; // ได้ผล A* มาทีหลังแล้ว เลิกใช้เส้นของ OSRM
   const searching = onlyStraight && base === undefined;
 
   const full = onlyStraight ? (base?.path ?? d.route) : d.route;

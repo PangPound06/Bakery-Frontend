@@ -15,6 +15,7 @@ import {
   startDelivery,
   type Delivery,
 } from "@/lib/delivery";
+import { needsAstar, useAstar, type AstarState } from "@/lib/delivery/useAstar";
 import { useRoadRoute } from "@/lib/delivery/useRoadRoute";
 import { useRiderBroadcast, type BroadcastState } from "@/lib/delivery/useRiderBroadcast";
 import { useRequireAdmin } from "@/lib/useRequireAdmin";
@@ -61,12 +62,21 @@ export default function AdminDeliveryPage() {
   const shipping = (jobs ?? []).filter((j) => j.orderStatus === SHIPPING);
   const broadcast = useRiderBroadcast(shipping.map((j) => j.orderId));
 
+  const astar = useAstar(reload);
+
   const run = async (job: Delivery, action: Action) => {
     setBusyId(job.orderId);
     const { ok, data } = await action(job.orderId).catch(() => ({ ok: false, data: {} as Record<string, unknown> }));
     setBusyId(null);
     if (!ok) void Swal.fire({ icon: "error", title: "ทำรายการไม่สำเร็จ", text: errorOf(data, "กรุณาลองใหม่") });
     reload();
+    return ok ? (data.delivery as Delivery) : null;
+  };
+
+  /** เริ่มส่งแล้วหา A* ในเครื่องนี้ต่อ ถ้า server หาเองไม่ได้ */
+  const start = async (job: Delivery) => {
+    const started = await run(job, startDelivery);
+    if (started) void astar.compute(started);
   };
 
   const confirmDelivered = async (job: Delivery) => {
@@ -125,7 +135,9 @@ export default function AdminDeliveryPage() {
                 key={job.orderId}
                 job={job}
                 busy={busyId === job.orderId}
-                onStart={() => run(job, startDelivery)}
+                astar={astar.stateOf(job.orderId)}
+                onAstar={() => astar.compute(job)}
+                onStart={() => start(job)}
                 onDone={() => confirmDelivered(job)}
               />
             ))}
@@ -136,7 +148,16 @@ export default function AdminDeliveryPage() {
   );
 }
 
-function JobCard({ job, busy, onStart, onDone }: { job: Delivery; busy: boolean; onStart: () => void; onDone: () => void }) {
+interface JobCardProps {
+  job: Delivery;
+  busy: boolean;
+  astar: AstarState;
+  onAstar: () => void;
+  onStart: () => void;
+  onDone: () => void;
+}
+
+function JobCard({ job, busy, astar, onAstar, onStart, onDone }: JobCardProps) {
   const shipping = job.orderStatus === SHIPPING;
   const navigateUrl = job.destination
     ? `https://www.google.com/maps/dir/?api=1&destination=${job.destination.lat},${job.destination.lng}`
@@ -173,6 +194,7 @@ function JobCard({ job, busy, onStart, onDone }: { job: Delivery; busy: boolean;
               {minutes !== null && ` · ประมาณ ${minutes} นาที`}
             </p>
           )}
+          <AstarStatus job={job} state={astar} onCompute={onAstar} />
         </>
       )}
 
@@ -212,6 +234,34 @@ function JobCard({ job, busy, onStart, onDone }: { job: Delivery; busy: boolean;
         )}
       </div>
     </li>
+  );
+}
+
+/** ผล A* ของออเดอร์นี้ หรือปุ่มให้คำนวณในเครื่องนี้ */
+function AstarStatus({ job, state, onCompute }: { job: Delivery; state: AstarState; onCompute: () => void }) {
+  if (job.routeSource === "astar")
+    return (
+      <p className="m-0 text-xs text-gray-500">
+        เส้นทาง A* {formatDistance(job.astarMeters)} · เปิดดู {(job.astarNodes ?? 0).toLocaleString()} จุด
+      </p>
+    );
+  if (state === "working")
+    return (
+      <p role="status" className="m-0 text-xs text-gray-500 animate-pulse">
+        กำลังโหลดข้อมูลถนนและคำนวณ A*… ส่งของต่อได้เลย
+      </p>
+    );
+  if (!needsAstar(job)) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+      {state === "failed" && <span>คำนวณ A* ไม่สำเร็จ ใช้เส้นทาง OSRM แทน</span>}
+      <button
+        onClick={onCompute}
+        className="min-h-11 rounded-lg border border-amber-300 px-3 font-medium text-amber-700 transition-colors hover:bg-amber-50"
+      >
+        {state === "failed" ? "ลองใหม่" : "คำนวณ A*"}
+      </button>
+    </div>
   );
 }
 

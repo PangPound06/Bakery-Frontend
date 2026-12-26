@@ -1,5 +1,6 @@
 import { authHeaders } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import type { AstarResult } from "./astar";
 
 /** พิกัด (องศา) */
 export interface LatLng {
@@ -63,6 +64,9 @@ export const fetchTracking = (ordCode: string) => call(`/api/delivery/track/${en
 /** branch: "all" | "none" | id สาขา */
 export const fetchJobs = (branch = "all") => call(`/api/admin/delivery/jobs?branch=${encodeURIComponent(branch)}`);
 export const startDelivery = (orderId: number) => call(`/api/admin/delivery/${orderId}/start`, { method: "POST" });
+/** ผล A* จากเครื่องไรเดอร์ (server คิดระยะทางเองจากเส้น) */
+export const saveAstarRoute = (orderId: number, { path, expanded }: AstarResult) =>
+  call(`/api/admin/delivery/${orderId}/route`, { method: "POST", body: JSON.stringify({ path, nodes: expanded }) });
 export const completeDelivery = (orderId: number) => call(`/api/admin/delivery/${orderId}/complete`, { method: "POST" });
 export const sendRiderLocation = (orderId: number, at: LatLng) =>
   call(`/api/admin/delivery/${orderId}/location`, { method: "POST", body: JSON.stringify(at) });
