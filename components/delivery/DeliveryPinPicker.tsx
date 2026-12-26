@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button, Skeleton } from "@/components/ds";
-import type { LatLng } from "@/lib/delivery";
+import { formatDistance, type LatLng } from "@/lib/delivery";
 import { MapLockToggle, useMapTouchLock } from "@/components/delivery/MapTouchLock";
 import { t } from "@/lib/i18n";
 
@@ -15,12 +15,23 @@ const PinMap = dynamic(() => import("@/components/ui/BranchLocationPicker"), {
 
 type GeoState = "idle" | "locating" | "denied";
 
+interface Props {
+  value: LatLng | null;
+  /** fromCurrentLocation = มาจากปุ่ม "ใช้ตำแหน่งปัจจุบัน" (ไม่ใช่แตะ/ลากหมุดเอง) */
+  onChange: (p: LatLng, fromCurrentLocation: boolean) => void;
+}
+
+/** GPS คลาดเคลื่อนเกินนี้ (เมตร) ต้องเตือนให้ตรวจหมุด — คอมพิวเตอร์มักไม่มี GPS จริง */
+const POOR_ACCURACY_M = 200;
+
 /**
  * ปักหมุดตำแหน่งจัดส่ง (หน้าชำระเงิน แบบจัดส่ง) — ใช้กับระบบติดตามการจัดส่ง
  * กด "ใช้ตำแหน่งปัจจุบัน" ได้ หรือแตะ/ลากหมุดบนแผนที่เอง
  */
-export default function DeliveryPinPicker({ value, onChange }: { value: LatLng | null; onChange: (p: LatLng) => void }) {
+export default function DeliveryPinPicker({ value, onChange }: Props) {
   const [geo, setGeo] = useState<GeoState>("idle");
+  /** ความคลาดเคลื่อน (เมตร) เฉพาะตอนที่มากจนต้องเตือน */
+  const [offBy, setOffBy] = useState<number | null>(null);
   const lock = useMapTouchLock();
 
   const useCurrent = () => {
@@ -28,7 +39,8 @@ export default function DeliveryPinPicker({ value, onChange }: { value: LatLng |
     setGeo("locating");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        onChange({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        onChange({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true);
+        setOffBy(pos.coords.accuracy > POOR_ACCURACY_M ? pos.coords.accuracy : null);
         setGeo("idle");
       },
       () => setGeo("denied"),
@@ -45,7 +57,10 @@ export default function DeliveryPinPicker({ value, onChange }: { value: LatLng |
         <PinMap
           lat={value?.lat ?? null}
           lng={value?.lng ?? null}
-          onChange={(lat, lng) => onChange({ lat, lng })}
+          onChange={(lat, lng) => {
+            setOffBy(null);
+            onChange({ lat, lng }, false);
+          }}
           dragLocked={lock.locked}
           wheelZoom={false}
         />
@@ -58,9 +73,11 @@ export default function DeliveryPinPicker({ value, onChange }: { value: LatLng |
         <p className="m-0 text-[13px] text-muted">
           {geo === "denied"
             ? t("เปิดตำแหน่งไม่ได้ — แตะบนแผนที่เพื่อปักหมุดเองได้")
-            : value
-              ? t("ลากหมุดเพื่อปรับให้ตรงหน้าบ้านได้")
-              : t("แตะบนแผนที่เพื่อปักหมุด")}
+            : offBy !== null
+              ? t("ตำแหน่งอาจคลาดเคลื่อนประมาณ {distance} — ตรวจหมุดและลากให้ตรงก่อน", { distance: formatDistance(offBy) })
+              : value
+                ? t("ลากหมุดเพื่อปรับให้ตรงหน้าบ้านได้")
+                : t("แตะบนแผนที่เพื่อปักหมุด")}
           {lock.locked && t(" · กด “เลื่อนแผนที่” ถ้าต้องการลากแผนที่")}
         </p>
       </div>

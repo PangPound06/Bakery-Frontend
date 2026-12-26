@@ -10,6 +10,7 @@ import CheckoutSteps from "@/components/checkout/CheckoutSteps";
 import DeliveryPinPicker from "@/components/delivery/DeliveryPinPicker";
 import PaymentPanel from "@/components/checkout/PaymentPanel";
 import ReceiveTimePicker from "@/components/checkout/ReceiveTimePicker";
+import { useAddressFromPin } from "@/components/checkout/useAddressFromPin";
 import { authHeaders, getToken, removeToken } from "@/lib/auth";
 import {
   ASAP,
@@ -105,6 +106,9 @@ function CheckoutInner() {
   const [deliveryPin, setDeliveryPin] = useState<LatLng | null>(null);
   /** ผลตรวจของหมุดไหน — หมุดเปลี่ยนแล้วผลเก่าไม่นับ */
   const [quoted, setQuoted] = useState<{ pin: LatLng; quote: DeliveryQuote } | null>(null);
+  const addressFill = useAddressFromPin(recipient.address, (next) =>
+    setRecipient((r) => ({ ...r, address: next(r.address) })),
+  );
   const [pickedTime, setPickedTime] = useState<string | null>(null);
   const [method, setMethod] = useState<CheckoutMethod | null>(null);
 
@@ -469,11 +473,34 @@ function CheckoutInner() {
                       rows={3}
                       placeholder={t("บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์")}
                       value={recipient.address}
-                      onChange={(e) => setRecipient((r) => ({ ...r, address: e.target.value }))}
+                      onChange={(e) => {
+                        addressFill.onTyped();
+                        setRecipient((r) => ({ ...r, address: e.target.value }));
+                      }}
+                      help={
+                        addressFill.loading
+                          ? t("กำลังหาที่อยู่จากหมุด…")
+                          : addressFill.failed
+                            ? t("หาที่อยู่ของหมุดนี้ไม่ได้ พิมพ์เองได้เลย")
+                            : addressFill.autoFilled
+                              ? t("เติมจากหมุดให้แล้ว (ข้อมูล OpenStreetMap) — เพิ่มบ้านเลขที่ ชื่ออาคาร หรือห้องให้ครบ")
+                              : undefined
+                      }
                     />
+                    {addressFill.canUndo && (
+                      <Button className="mt-2" variant="secondary" size="sm" onClick={addressFill.undo}>
+                        {t("ใช้ที่อยู่เดิม")}
+                      </Button>
+                    )}
                   </div>
                   <div {...fieldAnchor("pin")}>
-                    <DeliveryPinPicker value={deliveryPin} onChange={setDeliveryPin} />
+                    <DeliveryPinPicker
+                      value={deliveryPin}
+                      onChange={(pin, fromCurrentLocation) => {
+                        setDeliveryPin(pin);
+                        void addressFill.fillFrom(pin, fromCurrentLocation);
+                      }}
+                    />
                     {deliveryPin && (
                       <div className="mt-3">
                         <DeliveryBranchNote quote={quote} />

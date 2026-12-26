@@ -163,6 +163,10 @@ export default function PrivacyPage() {
                   <span className="text-brick mt-1">•</span>
                   <span>{t("เพื่อดำเนินการจัดส่งสินค้า (เฉพาะข้อมูลที่จำเป็น)")}</span>
                 </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-brick mt-1">•</span>
+                  <span>{t("เพื่อแปลงหมุดจัดส่งเป็นที่อยู่ เราส่งเฉพาะพิกัดโดยประมาณให้ OpenStreetMap โดยไม่มีชื่อ เบอร์โทร หรืออีเมลของท่าน")}</span>
+                </li>
               </ul>
             </section>
 
