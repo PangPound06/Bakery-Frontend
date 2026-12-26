@@ -235,7 +235,7 @@ export default function ProductDetail({
         setAdded(true);
         setNote(""); // หมายเหตุเป็นของรายการที่เพิ่งเพิ่ม — ชิ้นถัดไปเริ่มว่าง
         window.dispatchEvent(new Event("cartUpdated"));
-        setTimeout(() => setAdded(false), 2000);
+        setTimeout(() => setAdded(false), 3000);
       } else setError(data.error || t("เกิดข้อผิดพลาด"));
     } catch {
       setError(t("ไม่สามารถเชื่อมต่อ server ได้"));
