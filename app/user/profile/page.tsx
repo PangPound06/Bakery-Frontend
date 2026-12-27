@@ -9,8 +9,7 @@ import { UserPageSkeleton } from "@/components/skeletons";
 import UserSidebar from "@/components/user/UserSidebar";
 
 interface Profile {
-  id: number;
-  userId: number;
+  memberCode: string | null;
   fullname: string;
   email: string;
   phone: string;
@@ -287,6 +286,12 @@ export default function ProfilePage() {
                     {formData.fullname || t("ผู้ใช้")}
                   </h2>
                   <p className="text-muted truncate">{profile?.email}</p>
+                  {profile?.memberCode && (
+                    <p className="text-sm text-muted mt-1">
+                      {t("หมายเลขสมาชิก")}{" "}
+                      <span className="font-medium text-body whitespace-nowrap select-all">{profile.memberCode}</span>
+                    </p>
+                  )}
                 </div>
                 <button
                   onClick={() => {
@@ -401,4 +406,4 @@ export default function ProfilePage() {
       </div>
     </div>
   );
-}
+}

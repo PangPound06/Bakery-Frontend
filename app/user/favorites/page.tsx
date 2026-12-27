@@ -5,6 +5,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { t, dateLocale } from "@/lib/i18n";
+import { authHeaders } from "@/lib/auth";
 import { UserPageSkeleton } from "@/components/skeletons";
 import { SkeletonRegion } from "@/components/ds";
 import { ProductGridSkeleton } from "@/components/skeletons";
@@ -12,7 +13,6 @@ import UserSidebar from "@/components/user/UserSidebar";
 
 interface FavoriteItem {
   id: number;
-  userId: number;
   productId: number;
   productName: string;
   productImage: string;
@@ -43,13 +43,14 @@ export default function FavoritesPage() {
 
   const fetchFavorites = async () => {
     try {
-      const user = JSON.parse(localStorage.getItem("user") || "{}");
-      if (!user.id && !user.userId) return;
-
-      const userId = user.id || user.userId;
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/favorites/user/${userId}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/favorites`,
+        { headers: authHeaders() },
       );
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
       if (response.ok) {
         const data = await response.json();
         setFavorites(data);
@@ -63,12 +64,9 @@ export default function FavoritesPage() {
 
   const removeFavorite = async (productId: number) => {
     try {
-      const user = JSON.parse(localStorage.getItem("user") || "{}");
-      const userId = user.id || user.userId;
-
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/favorites/${userId}/${productId}`,
-        { method: "DELETE" },
+        `${process.env.NEXT_PUBLIC_API_URL}/api/favorites/${productId}`,
+        { method: "DELETE", headers: authHeaders() },
       );
       const data = await response.json();
       if (data.success) {

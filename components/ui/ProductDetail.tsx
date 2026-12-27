@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/product-detail/shared";
 import { ProductDetailSkeleton } from "@/components/skeletons";
 import { useLoginPrompt } from "@/components/auth/LoginPrompt";
+import { authHeaders, isLoggedIn } from "@/lib/auth";
 
 interface ProductDetailProps {
   category: string;
@@ -67,12 +68,11 @@ export default function ProductDetail({
   const unit = servingUnit(category);
 
   const checkFavorite = async (productId: number) => {
+    if (!isLoggedIn()) return;
     try {
-      const user = JSON.parse(localStorage.getItem("user") || "{}");
-      const userId = user.id || user.userId;
-      if (!userId) return;
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/favorites/check/${userId}/${productId}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/favorites/check/${productId}`,
+        { headers: authHeaders() },
       );
       if (response.ok) {
         const data = await response.json();
@@ -83,23 +83,19 @@ export default function ProductDetail({
 
   const toggleFavorite = async () => {
     if (!product || togglingFav) return;
-    const token = localStorage.getItem("token");
-    if (!token) {
-      login.ask(t("เข้าสู่ระบบก่อน เพื่อบันทึกสินค้าไว้ในรายการโปรด"));
+    const askLogin = () => login.ask(t("เข้าสู่ระบบก่อน เพื่อบันทึกสินค้าไว้ในรายการโปรด"));
+    if (!isLoggedIn()) {
+      askLogin();
       return;
     }
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const userId = user.id || user.userId;
-    if (!userId) return;
     setTogglingFav(true);
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/favorites/toggle`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...authHeaders() },
           body: JSON.stringify({
-            userId,
             productId: product.id,
             productName: product.name,
             productImage: product.image,
@@ -109,6 +105,10 @@ export default function ProductDetail({
           }),
         },
       );
+      if (response.status === 401) {
+        askLogin();
+        return;
+      }
       const data = await response.json();
       if (data.success) setIsFavorite(data.action === "added");
     } catch (err) {

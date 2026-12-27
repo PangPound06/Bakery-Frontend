@@ -167,6 +167,7 @@ export const EN: Record<string, string> = {
   "ผู้ใช้": "User",
   "✏️ แก้ไข": "✏️ Edit",
   "ชื่อ-นามสกุล": "Full name",
+  "หมายเลขสมาชิก": "Member ID",
   "อีเมล": "Email",
   "ไม่สามารถเปลี่ยนอีเมลได้": "Email can't be changed",
   "เบอร์โทรศัพท์": "Phone number",
