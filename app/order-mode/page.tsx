@@ -199,13 +199,13 @@ export default function OrderModePage() {
         />
 
         {openMeal ? (
-          <section className="flex flex-col gap-4 rounded-[28px] bg-ink p-6 text-cream sm:p-7" aria-label={t("มื้อที่ยังไม่ชำระ")}>
+          <section className="flex flex-col gap-4 rounded-[28px] border border-line bg-white p-6 sm:p-7" aria-label={t("มื้อที่ยังไม่ชำระ")}>
             <p className="m-0 font-display text-2xl font-bold">{t("โต๊ะ")} {openMeal.tableNo} {t("ยังไม่ได้เช็กบิล")}</p>
-            <p className="m-0 text-mist">
+            <p className="m-0 text-subtle">
               {openMeal.branchName && `${openMeal.branchName} · `}
               {openMeal.dineType === "buffet" ? t("บุฟเฟต์") : "A la carte"} {t("· ชำระเงินมื้อนี้ก่อนจึงจะเปิดโต๊ะใหม่หรือสั่งกลับบ้านได้")}
             </p>
-            <Button variant="primaryOnDark" size="lg" block loading={leaving} onClick={() => resumeMeal(openMeal)}>
+            <Button size="lg" block loading={leaving} onClick={() => resumeMeal(openMeal)}>
               {t("กลับไปที่โต๊ะ")} {openMeal.tableNo}
             </Button>
           </section>
