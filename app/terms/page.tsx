@@ -28,7 +28,7 @@ export default function TermsPage() {
               Terms and Conditions — Pound Bakery
             </p>
             <p className="text-muted text-xs mt-1">
-              {t("อัพเดทล่าสุด: 1 มีนาคม 2569")}
+              {t("อัพเดทล่าสุด: 28 ธันวาคม 2569")}
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export default function TermsPage() {
                 <li className="flex items-start gap-2">
                   <span className="text-brick mt-1">•</span>
                   <span>
-                    {t("กรณีชำระผ่าน QR PromptPay ต้องอัพโหลดสลิปการโอนเงินเพื่อยืนยัน")}
+                    {t("การจ่ายด้วย QR พร้อมเพย์ยืนยันอัตโนมัติ ไม่ต้องแนบสลิป ส่วนการโอนพร้อมเพย์เข้าบัญชีร้านต้องแนบสลิปให้ร้านตรวจยอด")}
                   </span>
                 </li>
                 <li className="flex items-start gap-2">

@@ -28,7 +28,7 @@ export default function PrivacyPage() {
               Privacy Policy — Pound Bakery
             </p>
             <p className="text-muted text-xs mt-1">
-              {t("อัพเดทล่าสุด: 1 มีนาคม 2569")}
+              {t("อัพเดทล่าสุด: 28 ธันวาคม 2569")}
             </p>
           </div>
 
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
                 <li className="flex items-start gap-2">
                   <span className="text-brick mt-1">•</span>
                   <span>
-                    {t("รหัสผ่านถูกเข้ารหัสด้วย BCrypt ก่อนจัดเก็บในฐานข้อมูล เราไม่สามารถอ่านรหัสผ่านของท่านได้")}
+                    {t("รหัสผ่านถูกเก็บเป็นค่าแฮชแบบทางเดียวด้วย Argon2id (บัญชีเดิมจะเปลี่ยนให้เมื่อเข้าสู่ระบบ) เราไม่สามารถอ่านรหัสผ่านของท่านได้")}
                   </span>
                 </li>
                 <li className="flex items-start gap-2">

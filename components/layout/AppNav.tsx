@@ -9,7 +9,7 @@ import { loginHref } from "@/lib/loginRedirect";
 import { useOrderMode } from "@/lib/useOrderMode";
 import NavIcon, { type NavIconName } from "./NavIcon";
 import { useCartCount } from "./useCartCount";
-import { t } from "@/lib/i18n";
+import { t, tIn } from "@/lib/i18n";
 
 /** หน้าที่ไม่ใช่หน้าเมนู — นอกจากนี้ถือเป็นหน้าหมวด/หน้าสินค้า (แท็บ "เมนู") */
 const NON_MENU_PREFIXES = [
@@ -70,7 +70,7 @@ export default function AppNav() {
   const onMenu = pathname === "/menu" || (pathname !== "/" && !NON_MENU_PREFIXES.some((p) => startsWith(pathname, p)));
 
   const tabs: Tab[] = [
-    { key: "home", label: t("หน้าแรก"), href: "/", icon: "home", active: pathname === "/" },
+    { key: "home", label: tIn("แถบนำทาง", "หน้าแรก"), href: "/", icon: "home", active: pathname === "/" },
     { key: "menu", label: t("เมนู"), href: "/menu", icon: "menu", active: onMenu },
     { key: "cart", label: t("ตะกร้า"), href: cartHref, icon: "cart", active: onCart, badge: cart.items },
     { key: "orders", label: t("ออเดอร์"), href: loggedIn ? "/user/orders" : loginHref("/user/orders"), icon: "orders", active: onOrders },
