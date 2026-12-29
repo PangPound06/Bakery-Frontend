@@ -129,53 +129,56 @@ export default function PromptPayPanel({
 
   return (
     <div className="bg-white rounded-[28px] border border-line p-6 md:p-8">
-      <div className="text-center mb-6">
-        <h2 className="font-display text-[28px] font-bold text-ink mb-1">
-          {t("สแกนเพื่อชำระเงิน")}
-        </h2>
-        <p className="text-sm text-muted">
-          {t("เปิดแอปธนาคารของคุณแล้วสแกน QR ด้านล่าง")}
-        </p>
-      </div>
+      {/* จอเตี้ย (short): QR ซ้าย ชื่อขั้นตอนกับยอดเงินขวา — เห็นครบโดยไม่ต้องเลื่อน */}
+      <div className="short:mb-5 short:grid short:grid-cols-[auto_minmax(0,1fr)] short:gap-x-5 short:gap-y-3">
+        <div className="text-center mb-6 short:mb-0 short:self-end">
+          <h2 className="font-display text-[28px] short:text-xl font-bold text-ink mb-1">
+            {t("สแกนเพื่อชำระเงิน")}
+          </h2>
+          <p className="text-sm text-muted">
+            {t("เปิดแอปธนาคารของคุณแล้วสแกน QR นี้")}
+          </p>
+        </div>
 
-      {/* ═══ ยอดเงิน ═══ */}
-      <div className="text-center mb-5">
-        <p className="text-4xl font-bold text-ink">
-          {t("฿")}{formatPrice(total)}
-        </p>
-        {ordCode && (
-          <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>
-        )}
-      </div>
-
-      {/* ═══ QR ═══ */}
-      <div className="flex justify-center mb-5">
-        <div
-          className={`relative rounded-2xl border-2 p-4 bg-white ${
-            expired || failed ? "border-line" : "border-warn-line"
-          }`}
-        >
-          <img
-            src={qrImageUrl}
-            alt="PromptPay QR Code"
-            width={260}
-            height={260}
-            className={`w-[260px] h-[260px] object-contain transition ${
-              expired || failed ? "opacity-20 grayscale" : ""
-            }`}
-          />
-
-          {(expired || failed) && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-white/85 px-6 text-center">
-              <span className="text-4xl mb-2">⏰</span>
-              <p className="font-semibold text-body">
-                {failed ? t("ชำระเงินไม่สำเร็จ") : t("QR หมดอายุแล้ว")}
-              </p>
-              <p className="text-xs text-muted mt-1">
-                {t("กดปุ่มด้านล่างเพื่อเริ่มใหม่")}
-              </p>
-            </div>
+        {/* ═══ ยอดเงิน ═══ */}
+        <div className="text-center mb-5 short:mb-0 short:self-start">
+          <p className="text-4xl short:text-3xl font-bold text-ink">
+            {t("฿")}{formatPrice(total)}
+          </p>
+          {ordCode && (
+            <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>
           )}
+        </div>
+
+        {/* ═══ QR ═══ */}
+        <div className="flex justify-center mb-5 short:order-first short:row-span-2 short:mb-0">
+          <div
+            className={`relative rounded-2xl border-2 p-4 short:p-3 bg-white ${
+              expired || failed ? "border-line" : "border-warn-line"
+            }`}
+          >
+            <img
+              src={qrImageUrl}
+              alt="PromptPay QR Code"
+              width={260}
+              height={260}
+              className={`size-[260px] short:size-[200px] object-contain transition ${
+                expired || failed ? "opacity-20 grayscale" : ""
+              }`}
+            />
+
+            {(expired || failed) && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-white/85 px-6 text-center">
+                <span className="text-4xl mb-2">⏰</span>
+                <p className="font-semibold text-body">
+                  {failed ? t("ชำระเงินไม่สำเร็จ") : t("QR หมดอายุแล้ว")}
+                </p>
+                <p className="text-xs text-muted mt-1">
+                  {t("กดปุ่มด้านล่างเพื่อเริ่มใหม่")}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

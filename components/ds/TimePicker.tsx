@@ -118,7 +118,7 @@ function TimeSheet({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="w-full rounded-t-[28px] bg-cream px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom))] font-body text-ink motion-safe:animate-sheet sm:max-w-[400px] sm:rounded-[32px] sm:pb-6 sm:motion-safe:animate-rise"
+        className="max-h-[90dvh] w-full overflow-y-auto rounded-t-[28px] bg-cream px-5 pt-4 pb-[calc(24px+env(safe-area-inset-bottom))] font-body text-ink motion-safe:animate-sheet sm:max-w-[400px] sm:rounded-[32px] sm:pb-6 sm:motion-safe:animate-rise"
       >
         <div className="grid grid-cols-[44px_1fr_44px] items-center gap-3">
           <button
@@ -161,7 +161,8 @@ function TimeSheet({
 }
 
 const ITEM_H = 48;
-const VISIBLE = 5;
+/** สูง 5 แถว (จอเตี้ย 3 แถว) เว้นบน-ล่างให้แถวแรก/สุดท้ายเลื่อนมาอยู่กลางได้ — คิดจาก ITEM_H */
+const WHEEL_SIZE = "h-60 py-24 short:h-36 short:py-12";
 /** หยุดเลื่อนนานเท่านี้ถือว่าเลือกแถวที่อยู่ตรงกลาง */
 const SETTLE_MS = 120;
 
@@ -214,8 +215,11 @@ function Wheel({ label, items, selected, onSelect }: { label: string; items: str
       tabIndex={0}
       onScroll={onScroll}
       onKeyDown={onKeyDown}
-      className="relative w-20 snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-brick [&::-webkit-scrollbar]:hidden"
-      style={{ height: ITEM_H * VISIBLE, paddingBlock: ITEM_H * Math.floor(VISIBLE / 2), maskImage: fade, WebkitMaskImage: fade }}
+      className={cx(
+        WHEEL_SIZE,
+        "relative w-20 snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-brick [&::-webkit-scrollbar]:hidden",
+      )}
+      style={{ maskImage: fade, WebkitMaskImage: fade }}
     >
       {items.map((v, i) => (
         <div

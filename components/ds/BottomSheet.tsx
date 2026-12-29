@@ -26,7 +26,7 @@ export default function BottomSheet({ open, onClose, label, children }: Props) {
         aria-modal="true"
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] motion-safe:animate-sheet"
+        className="max-h-[90dvh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] motion-safe:animate-sheet"
       >
         {children}
       </div>

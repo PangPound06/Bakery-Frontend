@@ -258,9 +258,9 @@ export default function CancelRequestModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
         {/* ─── หัวข้อ ─── */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-6 bg-brick rounded-t-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-6 short:py-3 bg-brick rounded-t-2xl">
           <div className="min-w-0">
             <h2 className="text-xl font-bold text-white">
               {t("❌ ขอยกเลิกคำสั่งซื้อ")}
@@ -475,7 +475,7 @@ export default function CancelRequestModal({
         </div>
 
         {/* ─── ปุ่ม ─── */}
-        <div className="sticky bottom-0 bg-white border-t border-line p-6 pt-4 rounded-b-2xl flex gap-3">
+        <div className="sticky bottom-0 bg-white border-t border-line p-6 pt-4 short:py-3 rounded-b-2xl flex gap-3">
           <button
             onClick={onClose}
             disabled={submitting}

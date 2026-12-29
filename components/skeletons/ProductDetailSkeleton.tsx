@@ -5,7 +5,7 @@ export default function ProductDetailSkeleton() {
   return (
     <SkeletonScreen>
       {/* มือถือ/iPad */}
-      <div className="mx-auto flex max-w-[34rem] flex-col gap-3 px-4 pt-4 pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-8 xl:hidden">
+      <div className="mx-auto flex max-w-[34rem] flex-col gap-3 px-4 pt-4 pb-(--nav-bottom) lg:pb-8 xl:hidden">
         <Skeleton className="h-6 w-24" />
         <div className="overflow-hidden rounded-[24px] border border-line bg-white">
           <Skeleton className="aspect-square rounded-none" />

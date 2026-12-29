@@ -681,9 +681,9 @@ export default function OrdersPage() {
 
       {selectedOrder && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
             {/* หัวติดด้านบนขณะเลื่อน — ปุ่ม × กดปิดได้ตลอด (จึงไม่มีปุ่ม "ปิด" ด้านล่างซ้ำ) */}
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-6 bg-brick rounded-t-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-6 short:py-3 bg-brick rounded-t-2xl">
               <h2 className="min-w-0 text-lg sm:text-xl font-bold text-white break-words">
                 {t("📋 คำสั่งซื้อ #")}{selectedOrder.ordCode}
               </h2>

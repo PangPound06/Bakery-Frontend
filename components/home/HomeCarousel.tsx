@@ -24,6 +24,7 @@ export const AUTOPLAY_SECONDS = 5;
  * - เลื่อนเองทุก AUTOPLAY_SECONDS วินาที (วนกลับภาพแรก) — หยุดเมื่อผู้ใช้แตะ/ชี้ค้าง/แท็บไม่ได้เปิดอยู่
  *   และไม่เลื่อนเองเลยถ้าเครื่องตั้งค่า "ลดการเคลื่อนไหว"
  * - ปัดด้วยนิ้วได้ (scroll-snap) จุดด้านล่างบอกว่าอยู่ภาพไหน และกดจุดเพื่อไปภาพนั้นได้
+ * - จอเตี้ย (low): ความสูงตามข้อความ รูปครอปให้พอดีช่อง ไม่ดันสินค้าด้านล่างตกจอ
  * - ข้อความกับรูปอยู่คนละช่อง ไม่ซ้อนกัน (BUSINESS_RULES.md ข้อ 7)
  */
 export default function HomeCarousel({ slides }: { slides: Slide[] }) {
@@ -83,15 +84,15 @@ export default function HomeCarousel({ slides }: { slides: Slide[] }) {
             href={s.href}
             aria-roledescription="slide"
             aria-label={t("{v0} จาก {count}: {title}", { v0: i + 1, count: count, title: s.title })}
-            className="grid min-h-[168px] w-full flex-none snap-start grid-cols-[minmax(0,1fr)_132px] bg-ink text-cream focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-apricot sm:min-h-[200px] sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:min-h-[240px]"
+            className="grid min-h-[168px] w-full flex-none snap-start grid-cols-[minmax(0,1fr)_132px] bg-ink text-cream focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-apricot sm:min-h-[200px] sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:min-h-[240px] low:min-h-[min(200px,40svh)]"
           >
-            <span className="flex min-w-0 flex-col justify-center gap-2 p-5 sm:p-7">
+            <span className="flex min-w-0 flex-col justify-center gap-2 p-5 sm:p-7 short:p-4">
               <span className="self-start rounded-full bg-apricot px-2.5 py-1 text-[11px] font-bold text-ink sm:text-xs">{s.tag}</span>
-              <span className="font-display text-[21px] leading-snug font-bold break-words sm:text-[28px] md:text-[32px]">{s.title}</span>
+              <span className="font-display text-[21px] leading-snug font-bold break-words sm:text-[28px] md:text-[32px] low:text-[24px] short:text-[20px]">{s.title}</span>
               <span className="text-[13px] leading-normal text-mist sm:text-[15px]">{s.sub}</span>
             </span>
-            <span className="block min-h-full bg-ink-soft">
-              {s.image && <img src={s.image} alt="" className="size-full object-cover" loading={i === 0 ? "eager" : "lazy"} />}
+            <span className="block min-h-full bg-ink-soft low:relative">
+              {s.image && <img src={s.image} alt="" className="size-full object-cover low:absolute low:inset-0" loading={i === 0 ? "eager" : "lazy"} />}
             </span>
           </Link>
         ))}

@@ -53,7 +53,7 @@ export default function DeliveryPinPicker({ value, onChange }: Props) {
       <legend className="mb-1 p-0 text-sm text-muted">
         {t("ปักหมุดตำแหน่งจัดส่ง")} <span className="text-error">*</span>
       </legend>
-      <div className="h-[240px] overflow-hidden rounded-2xl border border-line">
+      <div className="h-[240px] short:h-[180px] overflow-hidden rounded-2xl border border-line">
         <PinMap
           lat={value?.lat ?? null}
           lng={value?.lng ?? null}

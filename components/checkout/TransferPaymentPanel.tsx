@@ -109,57 +109,60 @@ export default function TransferPaymentPanel({
 
   return (
     <div className="bg-white rounded-[28px] border border-line p-6 md:p-8">
-      <div className="text-center mb-6">
-        <h2 className="font-display text-[28px] font-bold text-ink mb-1">{t("โอนผ่านพร้อมเพย์")}</h2>
-        <p className="text-sm text-muted">
-          {t("สแกน QR ด้วยแอปธนาคาร โอนแล้วกด \"แจ้งโอนแล้ว\" ด้านล่าง")}
-        </p>
-      </div>
-
-      {/* ═══ ยอดเงิน ═══ */}
-      <div className="text-center mb-5">
-        <p className="text-4xl font-bold text-ink">{t("฿")}{formatPrice(total)}</p>
-        {ordCode && <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>}
-      </div>
-
-      {/* ═══ QR ═══ */}
-      <div className="flex flex-col items-center mb-5">
-        <div
-          className={`relative rounded-2xl border-2 p-4 bg-white ${
-            expired ? "border-line" : "border-warn-line"
-          }`}
-        >
-          <img
-            src={qrImageUrl}
-            alt={t("QR พร้อมเพย์ของร้าน")}
-            width={260}
-            height={260}
-            className={`w-[260px] h-[260px] object-contain ${expired ? "opacity-20 grayscale" : ""}`}
-          />
-          {expired && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-white/85 px-6 text-center">
-              <span className="text-4xl mb-2">⏰</span>
-              <p className="font-semibold text-body">{t("หมดเวลาโอนแล้ว")}</p>
-              <p className="text-xs text-muted mt-1">{t("ถ้าโอนไปแล้ว กดแจ้งโอนทันที หรือติดต่อร้าน")}</p>
-            </div>
-          )}
+      {/* จอเตี้ย (short): QR ซ้าย ชื่อขั้นตอนกับยอดเงินขวา — เห็นครบโดยไม่ต้องเลื่อน */}
+      <div className="short:mb-5 short:grid short:grid-cols-[auto_minmax(0,1fr)] short:gap-x-5 short:gap-y-3">
+        <div className="text-center mb-6 short:mb-0 short:self-end">
+          <h2 className="font-display text-[28px] short:text-xl font-bold text-ink mb-1">{t("โอนผ่านพร้อมเพย์")}</h2>
+          <p className="text-sm text-muted">
+            {t("สแกน QR ด้วยแอปธนาคาร โอนแล้วกด \"แจ้งโอนแล้ว\" ด้านล่าง")}
+          </p>
         </div>
 
-        {/* มือถือสแกนหน้าจอตัวเองไม่ได้ — บันทึกรูปแล้วเลือกจากแกลเลอรีในแอปธนาคารแทน */}
-        <a
-          href={qrImageUrl}
-          download={`promptpay-${ordCode || orderId}.png`}
-          className="mt-3 text-sm font-medium text-brick underline hover:text-brick-hover"
-        >
-          {t("บันทึกรูป QR (สำหรับสแกนจากแกลเลอรี)")}
-        </a>
+        {/* ═══ ยอดเงิน ═══ */}
+        <div className="text-center mb-5 short:mb-0 short:self-start">
+          <p className="text-4xl short:text-3xl font-bold text-ink">{t("฿")}{formatPrice(total)}</p>
+          {ordCode && <p className="text-xs text-muted mt-1">{t("คำสั่งซื้อ")} {ordCode}</p>}
+        </div>
 
-        {(promptPayId || accountName) && (
-          <p className="mt-2 text-xs text-muted text-center">
-            {t("พร้อมเพย์")} {promptPayId}
-            {accountName ? ` · ${accountName}` : ""}
-          </p>
-        )}
+        {/* ═══ QR ═══ */}
+        <div className="flex flex-col items-center mb-5 short:order-first short:row-span-2 short:mb-0">
+          <div
+            className={`relative rounded-2xl border-2 p-4 short:p-3 bg-white ${
+              expired ? "border-line" : "border-warn-line"
+            }`}
+          >
+            <img
+              src={qrImageUrl}
+              alt={t("QR พร้อมเพย์ของร้าน")}
+              width={260}
+              height={260}
+              className={`size-[260px] short:size-[200px] object-contain ${expired ? "opacity-20 grayscale" : ""}`}
+            />
+            {expired && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-white/85 px-6 text-center">
+                <span className="text-4xl mb-2">⏰</span>
+                <p className="font-semibold text-body">{t("หมดเวลาโอนแล้ว")}</p>
+                <p className="text-xs text-muted mt-1">{t("ถ้าโอนไปแล้ว กดแจ้งโอนทันที หรือติดต่อร้าน")}</p>
+              </div>
+            )}
+          </div>
+
+          {/* มือถือสแกนหน้าจอตัวเองไม่ได้ — บันทึกรูปแล้วเลือกจากแกลเลอรีในแอปธนาคารแทน */}
+          <a
+            href={qrImageUrl}
+            download={`promptpay-${ordCode || orderId}.png`}
+            className="mt-3 text-sm font-medium text-brick underline hover:text-brick-hover"
+          >
+            {t("บันทึกรูป QR (สำหรับสแกนจากแกลเลอรี)")}
+          </a>
+
+          {(promptPayId || accountName) && (
+            <p className="mt-2 text-xs text-muted text-center">
+              {t("พร้อมเพย์")} {promptPayId}
+              {accountName ? ` · ${accountName}` : ""}
+            </p>
+          )}
+        </div>
       </div>
 
       {!expired && (

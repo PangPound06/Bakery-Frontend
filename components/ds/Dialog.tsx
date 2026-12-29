@@ -37,9 +37,10 @@ export default function Dialog({ open, onClose, title, children, footer, dismiss
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
         className={cx(
-          "flex max-h-[90vh] w-full flex-col gap-3.5 overflow-y-auto bg-cream px-5 pt-3 pb-6 font-body text-ink",
+          "flex max-h-[90dvh] w-full flex-col gap-3.5 overflow-y-auto bg-cream px-5 pt-3 pb-6 font-body text-ink",
           "rounded-t-[28px] motion-safe:animate-sheet",
           "sm:max-w-[440px] sm:rounded-[32px] sm:p-8 sm:motion-safe:animate-rise",
+          "short:gap-2.5 short:p-5",
         )}
       >
         <span aria-hidden="true" className="h-[5px] w-10 self-center rounded-full bg-line-strong sm:hidden" />

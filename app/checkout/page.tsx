@@ -366,8 +366,8 @@ function CheckoutInner() {
   // ═══ โหมดกรอกฟอร์ม ═══
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
-      {/* < lg เว้นล่างให้แถบจ่ายเงิน (~84px) + แถบนำทาง (96px) */}
-      <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-[calc(200px+env(safe-area-inset-bottom))] sm:px-6 lg:pt-12 lg:pb-24">
+      {/* < lg เว้นล่างให้แถบจ่ายเงิน (~84px) + แถบนำทาง (--nav-bottom) */}
+      <main className="mx-auto max-w-[1240px] px-4 pt-8 pb-[calc(var(--nav-bottom)+104px)] sm:px-6 lg:pt-12 lg:pb-24">
         <PageHeader className="mb-4" title={t("ชำระเงิน")} backHref="/cart" backLabel={t("กลับไปตะกร้า")} />
         <CheckoutSteps current={2} />
 
@@ -603,7 +603,7 @@ function CheckoutInner() {
       </main>
 
       {/* แถบยอดชำระ + ปุ่มจ่ายติดล่างจอ (< lg) — ลอยเหนือแถบนำทางของ AppNav ไม่ต้องเลื่อนลงไปหาปุ่ม */}
-      <div className="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 px-3 lg:hidden">
+      <div className="fixed right-0 bottom-(--nav-bottom) left-(--nav-left) z-30 px-3 lg:hidden">
         <div className="mx-auto flex max-w-[560px] items-center gap-3 rounded-[24px] border border-line bg-white p-3 shadow-lg">
           <div className="flex-none pl-1">
             <p className="m-0 text-xs text-muted">{t("ยอดชำระ")}</p>

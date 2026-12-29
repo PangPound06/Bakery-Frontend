@@ -369,7 +369,7 @@ export default function ProductDetail({
         </nav>
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-8 xl:hidden">
+      <div className="flex flex-1 flex-col px-4 pt-1 pb-(--nav-bottom) lg:pb-8 xl:hidden">
         <CompactCard {...view} />
       </div>
       <div className="hidden xl:block">

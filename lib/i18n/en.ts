@@ -704,7 +704,7 @@ export const EN: Record<string, string> = {
   "เมนูผู้ใช้": "User menu",
   "การชำระเงินไม่สำเร็จหรือหมดเวลาแล้ว กรุณาเริ่มใหม่อีกครั้ง": "Payment failed or timed out. Please start again",
   "สแกนเพื่อชำระเงิน": "Scan to pay",
-  "เปิดแอปธนาคารของคุณแล้วสแกน QR ด้านล่าง": "Open your banking app and scan the QR below",
+  "เปิดแอปธนาคารของคุณแล้วสแกน QR นี้": "Open your banking app and scan this QR",
   "ชำระเงินไม่สำเร็จ": "Payment failed",
   "QR หมดอายุแล้ว": "QR expired",
   "กดปุ่มด้านล่างเพื่อเริ่มใหม่": "Press the button below to start again",

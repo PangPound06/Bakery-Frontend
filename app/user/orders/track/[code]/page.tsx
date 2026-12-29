@@ -43,7 +43,7 @@ export default function TrackDeliveryPage() {
 
   return (
     <div className="min-h-screen bg-cream py-8 font-body text-ink">
-      <div className="mx-auto max-w-5xl px-4 pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-8">
+      <div className="mx-auto max-w-5xl px-4 pb-(--nav-bottom) lg:pb-8">
         <PageHeader
           className="mb-5 sm:mb-8"
           title={t("ติดตามการจัดส่ง")}
@@ -71,7 +71,7 @@ function Tracking({ delivery: d }: { delivery: Delivery }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="h-[320px] overflow-hidden rounded-[24px] border border-line bg-sand sm:h-[420px] lg:h-[520px]">
+        <div className="h-[320px] overflow-hidden rounded-[24px] border border-line bg-sand sm:h-[420px] lg:h-[520px] short:h-[240px]">
           <DeliveryMap
             origin={d.origin}
             destination={d.destination}
@@ -231,7 +231,7 @@ function Missing() {
 function TrackingSkeleton() {
   return (
     <SkeletonRegion className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <Skeleton className="h-[320px] rounded-[24px] sm:h-[420px] lg:h-[520px]" />
+      <Skeleton className="h-[320px] rounded-[24px] sm:h-[420px] lg:h-[520px] short:h-[240px]" />
       <div className="flex flex-col gap-4">
         <Skeleton className="h-44 rounded-[24px]" />
         <Skeleton className="h-24 rounded-[24px]" />
