@@ -21,7 +21,7 @@ function ChipRowSkeleton({ chipClassName }: { chipClassName: string }) {
 export default function MenuSkeleton() {
   return (
     <SkeletonScreen>
-      <div className="mx-auto max-w-[1240px] px-5 pt-8 pb-44 sm:px-6 lg:pt-14 lg:pb-28 short:pt-5 short:pb-28">
+      <div className="mx-auto max-w-[1240px] px-5 pt-8 pb-44 sm:px-6 lg:pt-14 lg:pb-28 low:pt-5 low:pb-28">
         <Skeleton className="mb-2 h-3.5 w-20" />
         <Skeleton className="mb-6 h-9 w-40 sm:h-12 sm:w-56 xl:h-16 xl:w-72" />
         <Skeleton className="mb-4 h-12 max-w-xl rounded-full" />

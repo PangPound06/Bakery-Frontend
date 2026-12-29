@@ -344,7 +344,7 @@ export default function ProductDetail({
   return (
     // มือถือ/iPad (ต่ำกว่า xl): การ์ดกระชับ หน้าสูงเต็มจอพอดี ที่ว่างที่เหลือยกให้รูป · จอคอม (xl): ดีไซน์เดิม
     <div className="flex min-h-svh flex-col bg-cream xl:block xl:min-h-screen">
-      <div className="mx-auto w-full max-w-[34rem] px-4 pt-4 lg:pt-6 xl:max-w-6xl">
+      <div className="mx-auto w-full max-w-[34rem] px-4 pt-4 lg:pt-6 xl:max-w-6xl low:max-w-[50rem] low:pt-2">
         {/* มือถือ/iPad: ปุ่มย้อนกลับไปหมวดของสินค้า · จอคอม: breadcrumb แบบเดิม */}
         <Link
           href={`/menu?cat=${encodeURIComponent(category)}`}

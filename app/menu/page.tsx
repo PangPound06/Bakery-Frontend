@@ -225,7 +225,7 @@ export default function MenuPage() {
 
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
-      <main className="mx-auto max-w-[1240px] px-5 pt-8 pb-44 sm:px-6 lg:pt-14 lg:pb-28 short:pt-5 short:pb-28">
+      <main className="mx-auto max-w-[1240px] px-5 pt-8 pb-44 sm:px-6 lg:pt-14 lg:pb-28 low:pt-5 low:pb-28">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-6">
           <div className="min-w-0">
             <p className="m-0 mb-1 text-[13px] text-muted sm:mb-2 sm:text-sm">

@@ -8,7 +8,7 @@ const CHIP_WIDTHS = ["w-16", "w-20", "w-24", "w-20", "w-24"];
 export default function HomeSkeleton() {
   return (
     <SkeletonScreen>
-      <div className="mx-auto flex max-w-[920px] flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 md:gap-6 md:pt-10 xl:hidden">
+      <div className="mx-auto flex max-w-[920px] flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 md:gap-6 md:pt-10 xl:hidden low:gap-4 low:pt-5">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-3 w-28" />
           <Skeleton className="h-8 w-56 sm:h-9" />

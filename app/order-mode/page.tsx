@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, ChoiceCard, cx, QuantityStepper, Skeleton, SkeletonRegion } from "@/components/ds";
+import { Button, ChoiceCard, cx, QuantityStepper, Skeleton, SkeletonRegion, SkeletonScreen } from "@/components/ds";
 import PageHeader from "@/components/layout/PageHeader";
 import { readQueryParam } from "@/lib/queryParam";
 import { authHeaders, getToken } from "@/lib/auth";
@@ -25,7 +25,7 @@ import {
 import { useActiveBranches, type StoreBranch } from "@/lib/branches";
 import { t, dateLocale } from "@/lib/i18n";
 import { rememberOrderChoice } from "@/lib/orderChoice";
-import { HomeSkeleton, MenuSkeleton } from "@/components/skeletons";
+import { HomeSkeleton, MenuSkeleton, PageHeaderSkeleton } from "@/components/skeletons";
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { menuHrefNow } from "@/lib/menuHref";
 
@@ -53,6 +53,8 @@ const TABLE_TONE: Record<number, string> = {
 
 /** มาจากหน้าเข้าสู่ระบบโดยตรง (/order-mode?from=login) — ไม่มีหน้าก่อนหน้าให้ย้อนกลับ */
 const readFromLogin = () => readQueryParam("from") === "login";
+/** ยังไม่เข้าสู่ระบบ = ไม่มีมื้อค้างให้เช็ก */
+const readIsGuest = () => !getToken();
 
 /**
  * เลือกแบบการสั่งเสร็จแล้วไปไหน: จอคอม หรือเพิ่งเข้าสู่ระบบ → หน้าแรกเสมอ · มือถือ/iPad → หน้าเมนู
@@ -99,6 +101,9 @@ export default function OrderModePage() {
     else setStep("mode");
   };
   const [openMeal, setOpenMeal] = useState<OpenMeal | null>(null);
+  // รู้แล้วหรือยังว่ามีมื้อค้างไหม — ยังไม่รู้ให้แสดงโครงหน้า ไม่ให้หน้าเลือกโต๊ะแวบก่อนการ์ดมื้อค้าง
+  const isGuest = useSyncExternalStore(subscribeNothing, readIsGuest, () => false);
+  const [mealChecked, setMealChecked] = useState(false);
   const branches = useActiveBranches();
   const [pickedBranch, setPickedBranch] = useState<StoreBranch | null>(null);
   // มีสาขาเดียวไม่ต้องให้เลือก
@@ -139,6 +144,9 @@ export default function OrderModePage() {
       .catch(() => {
         /* เช็กไม่ได้ก็เลือกโหมดตามปกติ — backend กันเปิดบิลซ้อนอยู่แล้ว */
         if (!cancelled && wantOnline) leaveAsOnline();
+      })
+      .finally(() => {
+        if (!cancelled) setMealChecked(true);
       });
     return () => {
       cancelled = true;
@@ -184,6 +192,7 @@ export default function OrderModePage() {
   // ทางลัด "สั่งกลับบ้าน" (?step=online): ระหว่างเช็กมื้อค้างให้แสดงโครงหน้าปลายทางเลย (จอคอม = หน้าแรก · จอเล็ก = เมนู)
   // ไม่โชว์หน้าเลือกแบบแวบหนึ่ง · มีมื้อค้าง → ค่อยแสดงหน้านี้พร้อมปุ่มกลับโต๊ะ
   if (stepParam === "online" && !openMeal) return isDesktop ? <HomeSkeleton /> : <MenuSkeleton />;
+  if (!isGuest && !mealChecked) return <OrderModeSkeleton />;
 
   return (
     <div className="min-h-screen bg-cream px-4 py-10 font-body text-ink sm:py-16">
@@ -350,6 +359,22 @@ export default function OrderModePage() {
         )}
       </div>
     </div>
+  );
+}
+
+/** โครงหน้าระหว่างเช็กมื้อค้าง — ใช้รูปเดียวกันทุกขั้น เพราะยังไม่รู้ว่าจะเป็นหน้าเลือกหรือการ์ดมื้อค้าง */
+function OrderModeSkeleton() {
+  return (
+    <SkeletonScreen>
+      <div className="mx-auto flex w-full max-w-[560px] flex-col gap-6 px-4 py-10 sm:px-0 sm:py-16">
+        <PageHeaderSkeleton />
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-28 rounded-[24px]" />
+          <Skeleton className="h-28 rounded-[24px]" />
+          <Skeleton className="h-28 rounded-[24px]" />
+        </div>
+      </div>
+    </SkeletonScreen>
   );
 }
 

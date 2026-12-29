@@ -5,11 +5,11 @@ export default function ProductDetailSkeleton() {
   return (
     <SkeletonScreen>
       {/* มือถือ/iPad */}
-      <div className="mx-auto flex max-w-[34rem] flex-col gap-3 px-4 pt-4 pb-(--nav-bottom) lg:pb-8 xl:hidden">
+      <div className="mx-auto flex max-w-[34rem] flex-col gap-3 px-4 pt-4 pb-(--nav-bottom) lg:pb-8 xl:hidden low:max-w-[50rem]">
         <Skeleton className="h-6 w-24" />
-        <div className="overflow-hidden rounded-[24px] border border-line bg-white">
-          <Skeleton className="aspect-square rounded-none" />
-          <div className="flex flex-col gap-2.5 px-4 py-3.5 sm:px-5">
+        <div className="overflow-hidden rounded-[24px] border border-line bg-white low:flex">
+          <Skeleton className="aspect-square rounded-none low:aspect-auto low:w-1/3 low:flex-none low:md:w-2/5" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-4 py-3.5 sm:px-5">
             <div className="flex items-start justify-between gap-2">
               <Skeleton className="h-6 w-3/5" />
               <Skeleton className="size-10 rounded-full" />

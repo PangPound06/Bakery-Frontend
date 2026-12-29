@@ -170,20 +170,20 @@ function DineInSummary() {
   return (
     <>
       <SectionLabel icon="table">{t("ทานที่ร้าน")}</SectionLabel>
-      <section className="flex flex-col gap-3.5 rounded-[24px] bg-ink p-4 text-cream sm:p-5" aria-label={t("ทานที่ร้าน โต๊ะ {table}", { table: table })}>
+      <section className="flex flex-col gap-3.5 rounded-[24px] border border-line bg-white p-4 sm:p-5" aria-label={t("ทานที่ร้าน โต๊ะ {table}", { table: table })}>
         <div className="flex items-center gap-3">
-          <span className="flex size-12 flex-none items-center justify-center rounded-2xl bg-ink-line text-apricot">
+          <span className="flex size-12 flex-none items-center justify-center rounded-2xl bg-warn-soft text-warn-ink">
             <NavIcon name="table" size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-xs text-mist">
+            <p className="m-0 text-xs text-muted">
               {buffet ? t("บุฟเฟต์") : "A la carte"} · {allServed ? t("เสิร์ฟครบแล้ว เช็กบิลได้") : t("ครัวกำลังทำ")}
             </p>
             <p className="m-0 text-[17px] font-bold">
               {t("โต๊ะ")} {table} · {rounds.length} {t("รอบ")}
             </p>
           </div>
-          <ButtonLink href={atThisTable ? menuHref : "/order-mode"} variant="primaryOnDark" size="sm" className="flex-none">
+          <ButtonLink href={atThisTable ? menuHref : "/order-mode"} size="sm" className="flex-none">
             {t("ไปที่โต๊ะ")}
           </ButtonLink>
         </div>
@@ -192,22 +192,22 @@ function DineInSummary() {
           .reverse()
           .slice(0, SHOWN_ROUNDS)
           .map(({ r, n }) => (
-            <div key={r.id} className="flex flex-col gap-3.5 rounded-[18px] bg-ink-soft p-3.5">
+            <div key={r.id} className="flex flex-col gap-3.5 rounded-[18px] bg-cream p-3.5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
                 <span className="font-bold">
-                  {t("รอบที่")} {n} <span className="text-xs font-normal text-mist">· {formatClock(r.createdAt)}</span>
+                  {t("รอบที่")} {n} <span className="text-xs font-normal text-muted">· {formatClock(r.createdAt)}</span>
                 </span>
-                <span className="min-w-0 text-xs text-mist">
+                <span className="min-w-0 text-xs text-muted">
                   {r.items.map((it) => `${it.productName} × ${it.quantity}`).join(" · ")}
                 </span>
               </div>
-              <OrderStepper label={t("ขั้นตอนรอบที่ {n}", { n: n })} labels={ROUND_STEPS.map((step) => t(step))} now={ROUND_STEP_OF[r.orderStatus] ?? 0} tone="dark" />
+              <OrderStepper label={t("ขั้นตอนรอบที่ {n}", { n: n })} labels={ROUND_STEPS.map((step) => t(step))} now={ROUND_STEP_OF[r.orderStatus] ?? 0} />
             </div>
           ))}
         {atThisTable && (
           <Link
             href="/dine-in/bill"
-            className="flex min-h-11 items-center justify-center gap-1 text-[13px] font-semibold text-apricot hover:text-apricot-hover"
+            className="flex min-h-11 items-center justify-center gap-1 text-[13px] font-semibold text-brick hover:text-brick-hover"
           >
             {t("ดูทุกรอบและเช็กบิล")} <NavIcon name="chev" size={16} />
           </Link>

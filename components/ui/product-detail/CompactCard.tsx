@@ -8,6 +8,7 @@ import { CAKE_SIZES, cakeSizeConfig, FRESH_MAX_QTY, formatPrice, LOW_STOCK_WARNI
 /**
  * การ์ดสินค้าแบบมือถือ/iPad (ต่ำกว่า xl) — รูปจัตุรัสชนขอบการ์ด เนื้อหากระชับ
  * รูปยืดกินที่ว่างที่เหลือของจอ (ไม่มีช่องว่างก่อน footer) · ข้อความไม่ทับรูป (BUSINESS_RULES.md ข้อ 7)
+ * จอเตี้ย (low): รูปอยู่ซ้าย เนื้อหาอยู่ขวา — เห็นปุ่มใส่ตะกร้าโดยไม่ต้องเลื่อนผ่านรูป
  * ปุ่มที่ต้องกดสูงอย่างน้อย 44px, ตัวอักษรไม่ต่ำกว่า 11px
  */
 export default function CompactCard({
@@ -41,8 +42,8 @@ export default function CompactCard({
   onAddToCart,
 }: ProductDetailView) {
   return (
-    <article className="mx-auto flex w-full max-w-lg flex-1 flex-col overflow-hidden rounded-[24px] border border-line bg-white">
-      <div className="relative aspect-square shrink-0 grow bg-sand">
+    <article className="mx-auto flex w-full max-w-lg flex-1 flex-col overflow-hidden rounded-[24px] border border-line bg-white low:max-w-3xl low:flex-none low:flex-row">
+      <div className="relative aspect-square shrink-0 grow bg-sand low:aspect-auto low:w-1/3 low:grow-0 low:md:w-2/5">
         <img
           src={product.image}
           alt={product.name}
@@ -50,7 +51,7 @@ export default function CompactCard({
         />
       </div>
 
-      <div className="flex flex-col gap-2 px-4 py-3.5 sm:px-5">
+      <div className="flex min-w-0 flex-col gap-2 px-4 py-3.5 sm:px-5 low:flex-1">
         <div className="flex items-start gap-2">
           <h1 className="m-0 min-w-0 flex-1 text-[19px] font-bold break-words text-ink">{product.name}</h1>
           <button
@@ -156,7 +157,7 @@ export default function CompactCard({
               onClick={onAddToCart}
               disabled={cannotAdd}
               className={cx(
-                "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors",
+                "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors low:px-2",
                 added ? "bg-ok text-white" : cannotAdd ? "cursor-not-allowed bg-line text-muted" : "bg-brick text-white hover:bg-brick-hover",
               )}
             >

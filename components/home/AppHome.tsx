@@ -148,7 +148,7 @@ export default function AppHome({ products, categories, popular }: Props) {
 
   return (
     <div className="min-h-screen bg-cream font-body text-ink">
-      <main className="mx-auto flex max-w-[920px] flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 md:gap-6 md:pt-10">
+      <main className="mx-auto flex max-w-[920px] flex-col gap-[18px] px-5 pt-8 pb-10 sm:px-8 md:gap-6 md:pt-10 low:gap-4 low:pt-5">
         {/* ทักทาย ······ กระดิ่งแจ้งเตือน (แสดงเมื่อ login) */}
         <header className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -216,33 +216,36 @@ export default function AppHome({ products, categories, popular }: Props) {
           </form>
         </div>
 
-        <nav aria-label={t("แบบการสั่ง")} className="grid grid-cols-2 gap-3 md:gap-4">
-          {modeTiles.map((tile) => (
-            <ModeTile key={tile.id} {...tile} />
-          ))}
-        </nav>
-
-        {categories.length > 0 && (
-          <nav
-            aria-label={t("หมวดหมู่")}
-            className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
-          >
-            <Link href="/menu" className="flex h-[38px] flex-none items-center rounded-full bg-ink px-[18px] text-sm font-semibold text-cream">
-              {t("ทั้งหมด")}
-            </Link>
-            {categories.map((c) => (
-              <Link
-                key={c.id}
-                href={`/menu?cat=${encodeURIComponent(c.slug)}`}
-                className="flex h-[38px] flex-none items-center rounded-full border border-line-strong bg-white px-4 text-sm whitespace-nowrap text-body hover:border-ink"
-              >
-                {c.name}
-              </Link>
+        {/* จอเตี้ยที่กว้างพอ: ทางลัดเรียงซ้าย แบนเนอร์อยู่ขวา หมวดหมู่ลงมาใต้ทั้งคู่ — เห็นสินค้าในจอแรก */}
+        <div className="flex flex-col gap-[inherit] low:md:grid low:md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <nav aria-label={t("แบบการสั่ง")} className="grid grid-cols-2 gap-3 md:gap-4 low:md:grid-cols-1 low:md:gap-3">
+            {modeTiles.map((tile) => (
+              <ModeTile key={tile.id} {...tile} />
             ))}
           </nav>
-        )}
 
-        <HomeCarousel slides={slides} />
+          {categories.length > 0 && (
+            <nav
+              aria-label={t("หมวดหมู่")}
+              className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden low:md:order-last low:md:col-span-2"
+            >
+              <Link href="/menu" className="flex h-[38px] flex-none items-center rounded-full bg-ink px-[18px] text-sm font-semibold text-cream">
+                {t("ทั้งหมด")}
+              </Link>
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/menu?cat=${encodeURIComponent(c.slug)}`}
+                  className="flex h-[38px] flex-none items-center rounded-full border border-line-strong bg-white px-4 text-sm whitespace-nowrap text-body hover:border-ink"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+
+          <HomeCarousel slides={slides} />
+        </div>
 
         {reorder.length > 0 && (
           <section aria-labelledby="home-reorder" className="flex flex-col gap-3">
